@@ -24,7 +24,7 @@ use serde_json::Value;
 const RUST_IMAGE: &str =
     "rust:1.99.1-bookworm@sha256:e12566d5abc17a0da741628782cdb504b68b8961f5bfcf677936bf3e8b32de29";
 /// The Go release the runtime's `go.mod` names.
-const GO_IMAGE: &str = "golang:1.26.1-bookworm@sha256:ab3d6955bbc813a0f3fdf220c1d817dd89c0b3f283777db8ece4a32fe7858edd";
+const GO_IMAGE: &str = "golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452";
 const CARGO_DENY_VERSION: &str = "0.19.9";
 /// How much of a failed step's output an error keeps, from the end.
 const OUTPUT_TAIL: usize = 16 * 1024;
@@ -33,14 +33,14 @@ const GATES_PASSED: &str = "cargo fmt, check, clippy, doc, test (all and no defa
 /// The repository the acceptance installs the runtime from and builds the client against.
 const REPOSITORY: &str = "github.com/tokeira/dagger-rust-sdk";
 /// The release of the CLI the acceptance drives the engine with: the one the SDK targets.
-const DAGGER_VERSION: &str = "1.0.0-beta.27";
+const DAGGER_VERSION: &str = "1.0.1";
 /// The engine image of that release, pinned by digest as `.dagger/engine.sh` pins it.
-const ENGINE_IMAGE: &str = "registry.dagger.io/engine:v1.0.0-beta.27@sha256:ad121f720ed9bfb8e740f99dd783fa8472965a5e262fc64ff3ef2634cea1e6dd";
+const ENGINE_IMAGE: &str = "registry.dagger.io/engine:v1.0.1@sha256:cf36530e20fcc60306aaaeb2c77506ea72ceb8d630e4862506f7e03f91a57a3f";
 /// The later release that the later-engine step's engine reports.
-const LATER_VERSION: &str = "1.0.0-beta.28";
+const LATER_VERSION: &str = "1.0.2";
 /// The version the later-engine step's engine reports for itself. The override replaces
 /// the whole version string, so it carries the build metadata a release engine adds.
-const LATER_ENGINE_VERSION: &str = "1.0.0-beta.28+1a2b3c4d";
+const LATER_ENGINE_VERSION: &str = "1.0.2+1a2b3c4d";
 /// The description of the acceptance's gate module: the crate documentation of
 /// `acceptance/gate.rs`.
 const GATE_DESCRIPTION: &str = "Release-gate module authored after initialization.\n\n\
@@ -446,11 +446,11 @@ async fn dagger_cli(dag: &Query) -> Result<Container, ModuleError> {
     let (platform, sha256) = match dag.default_platform().await?.as_str() {
         "linux/amd64" => (
             "linux_amd64",
-            "de2a3ca569c3a955d5ce98d2c4879b67a4459c394a7e1684261ba7152bdb6865",
+            "786a1e168683b44cbd98f7a1a53f22d5ee8883cdcfcf0bf99b62af702d80349f",
         ),
         "linux/arm64" => (
             "linux_arm64",
-            "1ef003a4522d4f39c862d6dd360bc2916a605f87aad3dce4988c01f4bcd73358",
+            "0406957995ae64066d90215cb7e8508e42a267c40c49e612753b989560809e4b",
         ),
         other => {
             return Err(ModuleError::new(format!(
@@ -588,7 +588,7 @@ async fn module_flows(
         prints(
             &workspace,
             &["agent", "--list", "--format", "link"],
-            "dag+expertise://?expertise=gate/expert"
+            "dag://#Gate.expert"
         ),
         composed(&workspace, &["flip"], &["expert"]),
     )?;
@@ -1756,7 +1756,7 @@ async fn readme_module(
         prints(
             &service,
             &["agent", "--list", "--format", "link"],
-            "dag+expertise://?expertise=ci/reviewer",
+            "dag://#Ci.reviewer",
         )
         .await?;
         composed(
@@ -1862,9 +1862,6 @@ fn later_engine_service(dag: &Query) -> Service {
     dag.container()
         .from(ENGINE_IMAGE)
         .with_env_variable("_EXPERIMENTAL_DAGGER_VERSION", LATER_ENGINE_VERSION)
-        // An expired cache entry among those the image ships fails every start of the
-        // release, so an empty directory hides them, as in `.dagger/engine.sh`.
-        .with_mounted_temp("/usr/local/share/dagger/entries")
         .with_mounted_cache_opts(
             dag.cache_volume("ci-later-engine-state"),
             "/var/lib/dagger",
@@ -2387,7 +2384,7 @@ fn release_sums(sums: &str) -> Result<ReleaseSums, ModuleError> {
 }
 
 /// A Git repository at `path` that commits whatever the container already holds there, as
-/// beta.27's workspaces require. The engine caches the directories a session syncs by path
+/// exporting a workspace requires. The engine caches the directories a session syncs by path
 /// and by the client ID that the first `dagger` command stores in the container, so
 /// sessions that run at once and sync different contents each need a repository of their
 /// own.

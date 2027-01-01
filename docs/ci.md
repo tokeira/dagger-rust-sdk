@@ -39,12 +39,11 @@ The README module's `publish` needs a registry, so it is checked by hand.
 
 The later-engine step needs an engine of its own. It starts the target release's engine
 image as a service of the engine that calls the module, with `_EXPERIMENTAL_DAGGER_VERSION`
-set so that it reports `v1.0.0-beta.28+1a2b3c4d`. The step's `dagger` commands reach that
+set so that it reports `v1.0.2+1a2b3c4d`. The step's `dagger` commands reach that
 engine through `DAGGER_ENGINE` and have no access to the one that calls the module. Its
 state stays in the module's `ci-later-engine-state` cache volume, within the cache of the
 engine that calls the module, so its own build cache outlives the step; it keeps 5 GB of
-it and collects above 15 GB. Like the engine that `.dagger/engine.sh` starts, it starts with
-an empty directory over the cache entries its image ships.
+it and collects above 15 GB.
 
 `package` and `published` bracket a release, and no CI system runs them: a maintainer
 calls them by hand around publishing, as [maintaining.md](maintaining.md), section 6,
@@ -64,13 +63,11 @@ dagger call ci gates
 ```
 
 The first run downloads the CLI into `~/.cache/dagger-rust-sdk/dagger/`, checks it against
-its pinned SHA-256, and starts the `dagger-rust-sdk-engine-v1.0.0-beta.27` container from
+its pinned SHA-256, and starts the `dagger-rust-sdk-engine-v1.0.1` container from
 the image pinned by digest. Later runs reuse the container. The engine keeps its state in
-the `dagger-rust-sdk-engine-v1.0.0-beta.27-state` volume and collects its cache above
+the `dagger-rust-sdk-engine-v1.0.1-state` volume and collects its cache above
 30 GB, because the disk it sees, such as a container VM's on a Mac, can be far larger than
-the space really free. The engine starts with an empty directory over
-`/usr/local/share/dagger/entries`, which hides the cache entries its image ships: an
-expired one among them fails every start of a v1.0.0-beta.27 engine.
+the space really free.
 
 `.dagger/engine.sh stop` stops the engine and removes its container, keeping the volume.
 Stop it this way rather than with `docker rm -f`: an engine that is killed rather than
