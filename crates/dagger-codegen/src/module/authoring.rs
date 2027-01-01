@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::num::NonZeroU32;
 
-use proc_macro2::{Delimiter, Span, TokenStream, TokenTree};
+use proc_macro2::{Delimiter, Group, Span, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::parse::Parser;
 use syn::spanned::Spanned;
@@ -709,7 +709,7 @@ fn parse_object(
             AuthoringFieldPolicy::Transient => "transient",
             AuthoringFieldPolicy::CollectionBase => "base",
         };
-        let rust_type = canonical_tokens(&field.ty);
+        let rust_type = naming_self(&field.ty, &item.ident);
         parts.extend([
             policy_name.to_owned(),
             name.clone(),
@@ -1088,7 +1088,7 @@ fn parse_methods(
             };
             parameters.push(AuthoringParameter {
                 name: ident.ident.to_string(),
-                rust_type: canonical_tokens(&argument.ty),
+                rust_type: naming_self(&argument.ty, item.self_ty.as_ref()),
                 metadata: metadata.values.clone(),
                 documentation: rustdoc(&argument.attrs),
                 deprecation: rust_deprecation(&argument.attrs),
@@ -1108,7 +1108,7 @@ fn parse_methods(
             name: function.sig.ident.to_string(),
             has_receiver: function.sig.receiver().is_some(),
             is_async: function.sig.asyncness.is_some(),
-            output: canonical_tokens(&function.sig.output),
+            output: naming_self(&function.sig.output, item.self_ty.as_ref()),
             parameters,
             metadata: metadata.values,
             documentation: rustdoc(&function.attrs),
@@ -1523,6 +1523,28 @@ fn coordinate(path: &ModuleSourcePath, span: Span) -> SourceCoordinate {
 
 fn canonical_tokens(tokens: &impl ToTokens) -> String {
     tokens.to_token_stream().to_string()
+}
+
+/// Spells an authored type with the name of the type that `Self` stands for, so that a
+/// signature means the same whether its author wrote `Self` or the name.
+fn naming_self(tokens: &impl ToTokens, self_type: &impl ToTokens) -> String {
+    replace_self(tokens.to_token_stream(), &self_type.to_token_stream()).to_string()
+}
+
+fn replace_self(tokens: TokenStream, self_type: &TokenStream) -> TokenStream {
+    tokens
+        .into_iter()
+        .flat_map(|token| match token {
+            TokenTree::Ident(ident) if ident == "Self" => self_type.clone(),
+            TokenTree::Group(group) => {
+                let mut named =
+                    Group::new(group.delimiter(), replace_self(group.stream(), self_type));
+                named.set_span(group.span());
+                TokenTree::Group(named).into()
+            }
+            token => token.into(),
+        })
+        .collect()
 }
 
 fn fingerprint_tokens(tokens: &impl ToTokens) -> String {

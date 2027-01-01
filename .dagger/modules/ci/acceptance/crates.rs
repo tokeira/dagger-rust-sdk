@@ -11,8 +11,8 @@ pub struct Crates {}
 impl Crates {
     /// Constructs the root object.
     #[dagger(constructor, rename = "crates")]
-    pub fn new() -> Crates {
-        Crates {}
+    pub fn new() -> Self {
+        Self {}
     }
 
     /// What the two crates answer.

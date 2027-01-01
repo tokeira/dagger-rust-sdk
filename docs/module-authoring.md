@@ -85,6 +85,9 @@ impl Greeter {
 }
 ```
 
+In an object's fields and in its constructor and functions, `Self` means the object, as it
+does elsewhere in Rust.
+
 `object`, `interface`, `enum_type`, and `scalar` mark exported type contracts;
 `methods` checks constructors and functions. Nested `field`, `state`, `constructor`,
 `function`, `context`, the [collection](#collections) markers, defaults, target

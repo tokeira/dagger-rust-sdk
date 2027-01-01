@@ -1,0 +1,7 @@
+kind: Fixed
+body: |
+    A module can say `Self` for its own type in an object's fields and in the signatures of its constructor and functions. `dagger generate` refused it with `module.type-unsupported`, although the authoring guide's example returns `Self` from its constructor.
+time: 2027-01-01T23:45:00Z
+custom:
+    Author: iw
+    PR: "81"

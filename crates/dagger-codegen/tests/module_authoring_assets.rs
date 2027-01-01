@@ -653,6 +653,50 @@ fn a_core_type_that_only_a_field_or_an_interface_method_names_registers() {
 }
 
 #[test]
+fn self_means_the_type_it_stands_for() {
+    let module = |branch: &str| {
+        let source = with_contents(source_snapshot(3, false, false), "src/lib.rs", |contents| {
+            format!(
+                r#"{contents}
+#[renamed_sdk::object(rename = "FixtureBranch")]
+pub(crate) struct Branch {{
+    #[dagger(field)]
+    leaves: Vec<{branch}>,
+}}
+
+#[renamed_sdk::methods]
+impl Branch {{
+    #[dagger(function)]
+    pub(crate) fn grow(
+        &self,
+        leaf: {branch},
+        other: Option<{branch}>,
+    ) -> {branch} {{
+        unimplemented!()
+    }}
+
+    #[dagger(function)]
+    pub(crate) async fn prune(&self) -> Result<Vec<{branch}>, renamed_sdk::ModuleError> {{
+        unimplemented!()
+    }}
+}}
+"#
+            )
+        });
+        compile(
+            &source,
+            &target(digest("checked-schema")),
+            &digest("checked-generator"),
+            BTreeSet::new(),
+        )
+        .expect("a module whose signatures name their own type compiles")
+        .registration
+        .types
+    };
+    assert_eq!(module("Self"), module("Branch"));
+}
+
+#[test]
 fn crate_root_documentation_is_the_module_description() {
     let target = target(digest("checked-schema"));
     let generator = digest("checked-generator");
@@ -1422,7 +1466,7 @@ pub(crate) struct Root {{
 #[renamed_sdk::methods]
 impl Root {{
     #[dagger(constructor)]
-    pub(crate) fn new(child: child::Child) -> Root {{ Root {{ child }} }}
+    pub(crate) fn new(child: child::Child) -> Self {{ Self {{ child }} }}
 
     #[dagger(function, cache = "never", role = "check")]
     pub(crate) fn greet(&self, #[dagger(default = "world")] name: String) -> String {{
