@@ -1,0 +1,7 @@
+kind: Breaking
+body: |
+    `ModuleContext::telemetry_context` holds the trace that its call belongs to. It was always empty before. `TelemetryContext` is now a type of the SDK instead of an alias for `opentelemetry::Context`, so an OpenTelemetry release no longer changes the SDK's API. Its `traceparent`, `tracestate` and `baggage` methods return the values of the W3C headers of those names. Code that used the OpenTelemetry type can extract a context from them with a propagator.
+time: 2027-01-01T20:30:00Z
+custom:
+    Author: iw
+    PR: "77"

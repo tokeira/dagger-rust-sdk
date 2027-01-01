@@ -656,7 +656,7 @@ mod tests {
     use crate::connection::{EngineConnection, EngineConnectionError};
     use crate::graphql::{GraphQlError, RawRequest, RawResponse, ResponseData};
     use crate::lifecycle::SessionHandle;
-    use crate::module::context::{CurrentCall, ModuleCancellation};
+    use crate::module::context::{CurrentCall, ModuleCancellation, TelemetryContext};
     use crate::module::view::{ArgumentView, FunctionView};
     use crate::module::wire::{ModuleFunctionName, ModuleWireName, NamedModuleArgument};
     use crate::query::QueryBuilder;
@@ -736,9 +736,6 @@ mod tests {
         PerCall,
     }
 
-    #[derive(Clone, Debug, Eq, PartialEq)]
-    struct TelemetryMarker(String);
-
     struct Registry {
         behavior: Behavior,
         user_events: Arc<AtomicUsize>,
@@ -782,10 +779,7 @@ mod tests {
                     barrier.wait().await;
                 }
                 if matches!(self.behavior, Behavior::PerCall)
-                    && context
-                        .telemetry_context()
-                        .get::<TelemetryMarker>()
-                        .is_none_or(|marker| marker.0 != call.identity.call_id())
+                    && context.telemetry_context().baggage() != Some(call.identity.call_id())
                 {
                     return Err(InvocationError::ParentDecode(coordinate));
                 }
@@ -923,7 +917,7 @@ mod tests {
             ModuleContextBase::new(
                 builder,
                 cancellation,
-                opentelemetry::Context::new().with_value(TelemetryMarker(call_id.to_owned())),
+                TelemetryContext::with_baggage_for_test(call_id),
                 CurrentCall::new(call_id, selector()).expect("fixture identity is valid"),
             ),
             aborts,
@@ -967,7 +961,7 @@ mod tests {
                 None,
             )),
             ModuleCancellation::default(),
-            opentelemetry::Context::new(),
+            TelemetryContext::default(),
             CurrentCall::new("registration", CallSelector::Registration)
                 .expect("static identity is valid"),
         );
@@ -1022,7 +1016,7 @@ mod tests {
                 None,
             )),
             ModuleCancellation::default(),
-            opentelemetry::Context::new(),
+            TelemetryContext::default(),
             CurrentCall::new("registration", CallSelector::Registration)
                 .expect("static identity is valid"),
         );
@@ -1105,7 +1099,7 @@ mod tests {
                     None,
                 )),
                 ModuleCancellation::default(),
-                opentelemetry::Context::new(),
+                TelemetryContext::default(),
                 CurrentCall::new(&call_id, selector).expect("generated current call is bounded"),
             );
             let user_events = Arc::new(AtomicUsize::new(0));

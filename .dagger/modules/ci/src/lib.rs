@@ -600,6 +600,7 @@ async fn module_flows(
             "UDP"
         ),
         prints(&workspace, &["call", "gate", "platform"], "linux/arm64"),
+        prints(&workspace, &["call", "gate", "traced"], "true"),
         prints(&workspace, &["call", "gate", "labels"], "{\"gate\":true}"),
         prints(
             &workspace,

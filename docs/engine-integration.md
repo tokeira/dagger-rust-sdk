@@ -202,7 +202,8 @@ Git workspace:
    `list`, `get` and `subset`; values derived from it, and one passed back by its ID,
    keep their base, so the engine computes their delta against it; and the collection's
    item flag selects which items `dagger check` runs a check for. A second module, whose
-   main object is a collection keyed by an enum, answers the same operations. The engine
+   main object is a collection keyed by an enum, answers the same operations. A
+   call finds in its context the trace that the engine gave it. The engine
    starts the module's socket server for a container, which reaches it by port and by Unix
    socket, and for the module itself. It reads a private Git repository with a credential
    from the module's other server.

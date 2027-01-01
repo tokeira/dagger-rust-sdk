@@ -55,6 +55,13 @@ impl Gate {
             .with_system_prompt("You check releases.")
     }
 
+    /// Says whether the context holds the trace that the engine gave this call.
+    #[dagger(function)]
+    pub fn traced(&self, #[dagger(context)] context: ModuleContext) -> bool {
+        let given = std::env::var("TRACEPARENT").ok();
+        given.is_some() && context.telemetry_context().traceparent() == given.as_deref()
+    }
+
     /// Flips a network protocol, UDP unless another is given.
     #[dagger(function)]
     pub fn flip(

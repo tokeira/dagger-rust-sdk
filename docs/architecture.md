@@ -153,7 +153,9 @@ decoding, GraphQL, and engine-domain failures retain separate typed boundaries.
 Each client owns stateless W3C trace-context and baggage propagators. A valid context
 from the active `tracing` span takes precedence over the environment captured at
 preflight. Context is injected into a new CLI and into each HTTP request without
-reading or changing OpenTelemetry's process-global propagator.
+reading or changing OpenTelemetry's process-global propagator. A module's
+`TelemetryContext` holds the same values as text, so the public API names no type of the
+OpenTelemetry crates.
 
 Before an implicit connection becomes public, a constant raw query of `version` and
 `__schemaVersion` requires a release no older than the compiled target within its major

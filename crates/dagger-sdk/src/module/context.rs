@@ -4,6 +4,7 @@
 //! lifecycle. Generated code receives the hidden context base, clones its existing
 //! query builder, and therefore cannot reconnect or create process-global state.
 
+use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -11,9 +12,75 @@ use tokio::sync::Notify;
 
 use super::wire::CallSelector;
 use crate::QueryBuilder;
+#[cfg(feature = "gen")]
+use crate::propagation::W3cPropagation;
 
-/// OpenTelemetry context inherited by one active module call.
-pub type TelemetryContext = opentelemetry::Context;
+/// The trace that one module call belongs to.
+///
+/// The values have the formats of the W3C headers of the same names, which every tracing
+/// library reads. Send them with a request to another service, or extract them with an
+/// OpenTelemetry propagator, to record work under this call. The SDK's own requests carry
+/// them already.
+///
+/// The `Debug` form shows only which values there are, because baggage can hold anything.
+#[derive(Clone, Default, Eq, PartialEq)]
+pub struct TelemetryContext {
+    traceparent: Option<String>,
+    tracestate: Option<String>,
+    baggage: Option<String>,
+}
+
+impl TelemetryContext {
+    /// Takes the context that the SDK's requests would carry now.
+    #[cfg(feature = "gen")]
+    pub(crate) fn current(propagation: &W3cPropagation) -> Self {
+        let mut values = propagation.values();
+        // The propagator writes an empty `tracestate` when there is none.
+        let mut take = |name| values.remove(name).filter(|value| !value.is_empty());
+        Self {
+            traceparent: take("traceparent"),
+            tracestate: take("tracestate"),
+            baggage: take("baggage"),
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_baggage_for_test(baggage: &str) -> Self {
+        Self {
+            baggage: Some(baggage.to_owned()),
+            ..Self::default()
+        }
+    }
+
+    /// The trace and the span that the call belongs to; none when it is not traced.
+    #[must_use]
+    pub fn traceparent(&self) -> Option<&str> {
+        self.traceparent.as_deref()
+    }
+
+    /// What tracing systems add to `traceparent`.
+    #[must_use]
+    pub fn tracestate(&self) -> Option<&str> {
+        self.tracestate.as_deref()
+    }
+
+    /// Names and values that applications pass along with a trace.
+    #[must_use]
+    pub fn baggage(&self) -> Option<&str> {
+        self.baggage.as_deref()
+    }
+}
+
+impl fmt::Debug for TelemetryContext {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("TelemetryContext")
+            .field("traceparent_present", &self.traceparent.is_some())
+            .field("tracestate_present", &self.tracestate.is_some())
+            .field("baggage_present", &self.baggage.is_some())
+            .finish()
+    }
+}
 
 #[derive(Debug, Default)]
 struct CancellationState {
@@ -190,11 +257,13 @@ mod tests {
     use async_trait::async_trait;
     use proptest::prelude::*;
 
-    use super::{CurrentCall, ModuleCancellation, ModuleContextBase};
+    use super::{CurrentCall, ModuleCancellation, ModuleContextBase, TelemetryContext};
     use crate::connection::{EngineConnection, EngineConnectionError};
     use crate::graphql::{RawRequest, RawResponse, ResponseData};
     use crate::lifecycle::SessionHandle;
     use crate::module::wire::{CallSelector, ModuleFunctionName, ModuleWireName};
+    use crate::preflight::PropagationEnvironment;
+    use crate::propagation::W3cPropagation;
     use crate::query::QueryBuilder;
     use crate::test_support::proptest_config;
 
@@ -240,6 +309,39 @@ mod tests {
         assert!(!sibling.is_cancelled());
     }
 
+    #[cfg(feature = "gen")]
+    fn inherited(
+        traceparent: Option<&str>,
+        tracestate: Option<&str>,
+        baggage: Option<&str>,
+    ) -> TelemetryContext {
+        TelemetryContext::current(&W3cPropagation::new(PropagationEnvironment::for_test(
+            traceparent.map(Into::into),
+            tracestate.map(Into::into),
+            baggage.map(Into::into),
+        )))
+    }
+
+    #[cfg(feature = "gen")]
+    #[test]
+    fn a_call_belongs_to_the_trace_that_its_process_inherits() {
+        const PARENT: &str = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01";
+
+        let traced = inherited(Some(PARENT), Some("vendor=1"), Some("secret=hunter2"));
+        assert_eq!(traced.traceparent(), Some(PARENT));
+        assert_eq!(traced.tracestate(), Some("vendor=1"));
+        assert_eq!(traced.baggage(), Some("secret=hunter2"));
+        assert!(!format!("{traced:?}").contains("hunter2"));
+
+        let bare = inherited(Some(PARENT), None, None);
+        assert_eq!(bare.traceparent(), Some(PARENT));
+        assert_eq!((bare.tracestate(), bare.baggage()), (None, None));
+
+        assert_eq!(inherited(None, None, None), TelemetryContext::default());
+        let malformed = inherited(Some("not a trace"), None, None);
+        assert_eq!(malformed, TelemetryContext::default());
+    }
+
     proptest! {
         #![proptest_config(proptest_config())]
 
@@ -256,13 +358,13 @@ mod tests {
             let context = ModuleContextBase::new(
                 builder,
                 cancellation.clone(),
-                opentelemetry::Context::new(),
+                TelemetryContext::default(),
                 CurrentCall::new(call_id.clone(), selector()).expect("generated identity is valid"),
             );
             let sibling = ModuleContextBase::new(
                 query_builder(),
                 ModuleCancellation::default(),
-                opentelemetry::Context::new(),
+                TelemetryContext::default(),
                 CurrentCall::new(format!("sibling-{call_id}"), selector()).expect("generated identity is valid"),
             );
 

@@ -588,7 +588,7 @@ mod tests {
             ModuleContextBase::new(
                 builder,
                 ModuleCancellation::default(),
-                opentelemetry::Context::new(),
+                crate::TelemetryContext::default(),
                 CurrentCall::new("call", selector).expect("static identity is valid"),
             ),
             requests,

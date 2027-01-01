@@ -131,11 +131,7 @@ impl ProcessInputs {
                 token: std::env::var_os(RUNNER_TOKEN_KEY),
             },
             discovery: NativeDiscoveryInputs::capture(),
-            propagation: PropagationEnvironment {
-                traceparent: std::env::var_os(TRACEPARENT_KEY),
-                tracestate: std::env::var_os(TRACESTATE_KEY),
-                baggage: std::env::var_os(BAGGAGE_KEY),
-            },
+            propagation: PropagationEnvironment::capture(),
         }
     }
 }
@@ -190,6 +186,14 @@ pub(crate) struct PropagationEnvironment {
 }
 
 impl PropagationEnvironment {
+    pub(crate) fn capture() -> Self {
+        Self {
+            traceparent: std::env::var_os(TRACEPARENT_KEY),
+            tracestate: std::env::var_os(TRACESTATE_KEY),
+            baggage: std::env::var_os(BAGGAGE_KEY),
+        }
+    }
+
     pub(crate) fn values(&self) -> [(&'static str, Option<&OsStr>); 3] {
         [
             (TRACEPARENT_KEY, self.traceparent.as_deref()),

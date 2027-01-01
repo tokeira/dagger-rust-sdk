@@ -48,12 +48,16 @@ impl W3cPropagation {
         }
     }
 
-    pub(crate) fn child_environment(&self) -> Vec<(OsString, OsString)> {
+    /// The selected context's values, by the lowercase names of their headers.
+    pub(crate) fn values(&self) -> HashMap<String, String> {
         let mut carrier = StringCarrier::default();
-        let context = self.selected_context();
-        self.propagator.inject_context(&context, &mut carrier);
-        carrier
-            .0
+        self.propagator
+            .inject_context(&self.selected_context(), &mut carrier);
+        carrier.0
+    }
+
+    pub(crate) fn child_environment(&self) -> Vec<(OsString, OsString)> {
+        self.values()
             .into_iter()
             .map(|(key, value)| {
                 (
@@ -65,12 +69,9 @@ impl W3cPropagation {
     }
 
     pub(crate) fn request_headers(&self) -> Result<HeaderMap, PropagationError> {
-        let mut carrier = StringCarrier::default();
-        let context = self.selected_context();
-        self.propagator.inject_context(&context, &mut carrier);
-
-        let mut headers = HeaderMap::with_capacity(carrier.0.len());
-        for (key, value) in carrier.0 {
+        let values = self.values();
+        let mut headers = HeaderMap::with_capacity(values.len());
+        for (key, value) in values {
             let name = HeaderName::from_bytes(key.as_bytes())
                 .map_err(|_| PropagationError::InvalidHeader)?;
             let value =

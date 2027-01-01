@@ -286,6 +286,21 @@ A caller passes the object's socket on, as in
 `query.git_http_auth_provider(credentials.as_socket())`. The documentation of
 `dagger_sdk::registry_auth` and `dagger_sdk::git_http_auth` says when the engine asks.
 
+### Tracing
+
+The engine traces every call. The SDK's own requests belong to the call's trace without
+any code. `context.telemetry_context()` gives the trace to everything else, as the values
+of the W3C headers, so a request to another service can join it:
+
+```rust
+if let Some(trace) = context.telemetry_context().traceparent() {
+    request = request.header("traceparent", trace);
+}
+```
+
+`tracestate()` and `baggage()` give the other two headers, where the engine sent them. An
+OpenTelemetry propagator of any version extracts a context from the three.
+
 ### Dependencies
 
 A module calls another module through typed bindings that `dagger generate` writes into

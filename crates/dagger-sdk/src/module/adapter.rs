@@ -8,9 +8,7 @@
 use std::error::Error;
 use std::fmt;
 
-use tracing_opentelemetry::OpenTelemetrySpanExt;
-
-use super::context::{CurrentCall, ModuleCancellation, ModuleContextBase};
+use super::context::{CurrentCall, ModuleCancellation, ModuleContextBase, TelemetryContext};
 use super::dispatch::{
     CallOutcome, DispatchError, DispatchRegistry, RegistrationSink, ResultPublishError, ResultSink,
     handle_call,
@@ -19,6 +17,8 @@ use super::wire::{
     CallEnvelope, CallIdentity, CallSelector, ModuleFunctionName, ModuleJson, ModuleWireName,
     NamedModuleArgument,
 };
+use crate::preflight::PropagationEnvironment;
+use crate::propagation::W3cPropagation;
 use crate::{Client, CloseError, ConnectError, FunctionCall, Json, Query, QueryError};
 
 /// Failure while adapting one existing-session engine call to module semantics.
@@ -163,7 +163,9 @@ where
     let context = ModuleContextBase::new(
         client.query_builder(),
         cancellation,
-        tracing::Span::current().context(),
+        // The engine gives each call a process of its own, with the call's trace in its
+        // environment.
+        TelemetryContext::current(&W3cPropagation::new(PropagationEnvironment::capture())),
         current_call,
     );
     let registration_sink = make_registration_sink(query.clone());
