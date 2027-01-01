@@ -1,7 +1,0 @@
-kind: Dependencies
-body: |
-    The SDK no longer depends on `base64` 0.21, which only its tests used.
-time: 2027-01-01T12:05:00Z
-custom:
-    Author: iw
-    PR: "68"

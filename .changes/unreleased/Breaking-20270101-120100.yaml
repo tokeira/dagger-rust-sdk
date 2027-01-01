@@ -1,7 +1,0 @@
-kind: Breaking
-body: |
-    The SDK targets the stock Dagger `v1.0.1` release instead of `v1.0.0-beta.27`. Engines from `v1.0.1` run it, and a module must declare `engineVersion = "v1.0.1"` in its `dagger-module.toml`. The generated client follows the `v1.0.1` schema. `Service::endpoint` is gone: name an endpoint with `Service::endpoint_by_name`, `endpoint_by_path` or `endpoint_by_port`, which return a `ServiceEndpoint`. `Host::tunnel` returns a `HostTunnel`, with `start`, `stop` and `address`, instead of a `Service`, and `HostTunnelOpts` loses `native` and `ports`. `WorkspaceSdk::generate` returns a `Generator` instead of a `Changeset`. `Artifacts::dimension_items`, `Artifacts::path_definitions`, `ArtifactPath`, `Llm::without_default_system_prompt`, and the `dimension_keys` and `type_assertion` options of `Artifact::uri_opts` are removed. The client has the types of `v1.0.1`'s sockets and authentication providers, such as `SocketListener`, but the SDK cannot yet serve them from a Rust program.
-time: 2027-01-01T12:01:00Z
-custom:
-    Author: iw
-    PR: "65"

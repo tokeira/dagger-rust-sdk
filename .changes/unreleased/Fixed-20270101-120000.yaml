@@ -1,7 +1,0 @@
-kind: Fixed
-body: |
-    An error the engine sends with an HTTP error status reports the engine's message. Engines from `v1.0.0-beta.28` answer so when they cannot load a session's workspace or modules, and the SDK showed only `the engine returned an unsuccessful HTTP status`. A generated or compositional query now fails with the `QueryError::GraphQl` or `QueryError::Exec` it would have had from a completed response, as in Dagger's Go SDK, so a module function that returns the error reports the engine's message too. Connecting to an engine that cannot serve the session, as when `dagger.toml` is invalid, fails with the new `ConnectError::SessionRefused`, whose source is a `SessionRefusedError` that displays the engine's message, where it was a `ConnectError::Compatibility` that said the engine was not compatible. `allow_unverified_compatibility` does not waive it. `Client::execute` still returns the connection's own error, with the HTTP status.
-time: 2027-01-01T12:00:00Z
-custom:
-    Author: iw
-    PR: "64"

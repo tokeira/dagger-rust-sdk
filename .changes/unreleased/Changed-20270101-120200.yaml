@@ -1,7 +1,0 @@
-kind: Changed
-body: |
-    A module function can set a cache TTL longer than one week, such as `#[dagger(function, cache = "720h")]`. The engine no longer limits it.
-time: 2027-01-01T12:02:00Z
-custom:
-    Author: iw
-    PR: "65"
