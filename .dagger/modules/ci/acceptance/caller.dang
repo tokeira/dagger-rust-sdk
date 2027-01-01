@@ -5,4 +5,20 @@ type Caller {
   pub relay(name: String!): String! {
     gate.greet(name)
   }
+
+  """
+  Asks the gate module's server from a container, by port and by Unix socket, and from
+  the gate module itself.
+  """
+  pub visit: String! {
+    let server = gate.answering("hi").asSocket
+    let host = service.withEndpoint("server", server.asServiceEndpoint.withTcpPort(9000))
+    let script = "for target in 'server 9000' local:/run/server.sock; do printf container | nc -w 10 $target; echo; done"
+    container
+      .from("alpine:3.22")
+      .withServiceBinding("server", host)
+      .withUnixSocket("/run/server.sock", server)
+      .withExec(["sh", "-ec", script])
+      .stdout + gate.ask(server)
+  }
 }

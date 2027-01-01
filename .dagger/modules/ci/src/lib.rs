@@ -506,8 +506,8 @@ async fn dagger_cli(dag: &Query) -> Result<Container, ModuleError> {
 
 /// Steps 1 to 5 of the acceptance: install the runtime, initialize a module, load it before
 /// regeneration, give it another module as its dependency with `dagger module client add`,
-/// regenerate it twice, call its exports, among them the ones that call its dependency, and
-/// call it from a module that depends on it.
+/// regenerate it twice, call its exports, among them the ones that call its dependency,
+/// call it from a module that depends on it, and connect to the socket it serves.
 async fn module_flows(
     cli: &Container,
     fixtures: &Directory,
@@ -612,6 +612,12 @@ async fn module_flows(
             "dag://#Gate.expert"
         ),
         composed(&workspace, &["flip"], &["expert"]),
+        // The engine starts the gate module's server for a container and for the module.
+        prints(
+            &workspace,
+            &["-m", ".dagger/modules/caller", "call", "visit"],
+            "hi, container\nhi, container\nhi, module"
+        ),
     )?;
     dependency_calls(&workspace).await?;
     collections(&workspace).await
@@ -1207,8 +1213,8 @@ fn recorded_clients(config: &str, scope: &str) -> Vec<String> {
 
 /// Steps 6 and 12: plain clients, built from the commit, run under `dagger run`. One makes
 /// Void calls and exports an image; another makes each kind of generated Core call and meets
-/// each kind of failure the client reports; the third keeps a query through a lost reply to
-/// a keepalive probe.
+/// each kind of failure the client reports; the third connects to sockets and serves them;
+/// the last keeps a query through a lost reply to a keepalive probe.
 async fn plain_clients(
     dag: &Query,
     cli: &Container,
@@ -1241,6 +1247,7 @@ async fn plain_clients(
         }
     };
     let conformance = format!("ACCEPTANCE-CONFORMANCE-OK {engine}");
+    let sockets = format!("ACCEPTANCE-SOCKETS-OK {engine}");
     let keepalive = format!("ACCEPTANCE-KEEPALIVE-OK {engine}");
     tokio::try_join!(
         canary,
@@ -1249,6 +1256,12 @@ async fn plain_clients(
             "conformance",
             ContainerWithExecOpts::default(),
             &conformance
+        ),
+        client_run(
+            &client,
+            "sockets",
+            ContainerWithExecOpts::default(),
+            &sockets
         ),
         // iptables needs the network administration capability.
         client_run(

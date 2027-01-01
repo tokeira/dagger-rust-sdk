@@ -10,6 +10,9 @@ use dagger_generated::{
     QueryGreeterOpts,
 };
 
+use dagger_sdk::socket;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
 #[dagger_sdk::object(root, rename = "Gate")]
 pub struct Gate {}
 
@@ -100,6 +103,29 @@ impl Gate {
             selection: None,
             ..items
         }
+    }
+
+    /// Returns a server that answers what it is sent with a greeting.
+    #[dagger(function)]
+    pub fn answering(&self, greeting: String) -> Answering {
+        Answering { greeting }
+    }
+
+    /// Returns what a socket answers this module.
+    #[dagger(function)]
+    pub async fn ask(&self, socket: dagger_sdk::Socket) -> Result<String, dagger_sdk::ModuleError> {
+        let mut connection = socket::dial(&socket).await?;
+        let mut answer = String::new();
+        let exchange = async {
+            connection.write_all(b"module").await?;
+            connection.shutdown().await?;
+            connection.read_to_string(&mut answer).await
+        };
+        exchange
+            .await
+            .map_err(|error| dagger_sdk::ModuleError::new(error.to_string()))?;
+        connection.close().await?;
+        Ok(answer)
     }
 
     /// Greets a name through the greeter, the module this one depends on.
@@ -222,6 +248,36 @@ fn style_name(style: GreeterStyle) -> String {
     match style {
         GreeterStyle::Plain => "PLAIN".to_owned(),
         GreeterStyle::Loud => "LOUD".to_owned(),
+    }
+}
+
+/// A server the engine starts when something connects to its socket.
+#[dagger_sdk::object]
+pub struct Answering {
+    #[dagger(state)]
+    greeting: String,
+}
+
+#[dagger_sdk::methods]
+impl Answering {
+    /// Answers connections until the engine stops the server.
+    #[dagger(function)]
+    pub async fn serve(
+        &self,
+        listener: dagger_sdk::SocketListener,
+    ) -> Result<(), dagger_sdk::ModuleError> {
+        let server = socket::listen(&listener).await?;
+        loop {
+            let mut connection = server.accept().await?;
+            let greeting = self.greeting.clone();
+            tokio::spawn(async move {
+                let mut name = String::new();
+                connection.read_to_string(&mut name).await?;
+                let answer = format!("{greeting}, {name}");
+                connection.write_all(answer.as_bytes()).await?;
+                connection.shutdown().await
+            });
+        }
     }
 }
 
