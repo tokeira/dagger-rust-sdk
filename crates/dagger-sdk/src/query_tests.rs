@@ -1,5 +1,6 @@
 //! Shared-session query tests keep recording machinery inside the crate boundary.
 
+use std::error::Error;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -10,6 +11,7 @@ use crate::config::ClientConfig;
 use crate::connection::{EngineConnection, EngineConnectionError, EngineConnectionErrorKind};
 use crate::errors::{QueryError, RequestError};
 use crate::graphql::{GraphQlError, RawRequest, RawResponse, ResponseData};
+use crate::runtime_errors::ExecError;
 use crate::test_support::proptest_config;
 
 #[derive(Clone, Default)]
@@ -132,6 +134,51 @@ async fn graphql_errors_are_classified_alike_whatever_their_http_status() {
             }
         }
     }
+}
+
+// A `main` that returns an error prints its `Debug`, and most programs print its chain.
+// Both give the engine's reason, and neither the failed command's output.
+#[test]
+fn a_query_error_prints_the_engine_message_and_not_the_command_output() {
+    const MESSAGE: &str = "loading workspace: module legacy needs migration";
+    let response = |extensions: serde_json::Value| {
+        RawResponse::new(ResponseData::Null).with_errors(vec![
+            GraphQlError::new(MESSAGE)
+                .with_extensions(extensions.as_object().expect("an object").clone()),
+            GraphQlError::new("a second error"),
+        ])
+    };
+    let graphql = QueryError::GraphQl {
+        response: response(serde_json::json!({ "code": "WORKSPACE_ERROR" })),
+    };
+    let failed = response(serde_json::json!({
+        "_type": "EXEC_ERROR", "exitCode": 17, "cmd": ["false"],
+        "stdout": "captured-stdout", "stderr": "captured-stderr",
+    }));
+    let exec = QueryError::Exec {
+        error: ExecError::from_response(&failed).expect("an execution failure"),
+        response: failed,
+    };
+
+    assert_eq!(graphql.to_string(), MESSAGE);
+    assert_eq!(
+        exec.source().map(ToString::to_string).as_deref(),
+        Some(MESSAGE)
+    );
+    for error in [graphql, exec] {
+        let debug = format!("{error:?}");
+        assert!(debug.contains(MESSAGE), "{debug}");
+        assert!(!debug.contains("captured-"), "{debug}");
+    }
+}
+
+#[test]
+fn a_graphql_error_without_errors_still_has_a_message() {
+    let error = QueryError::GraphQl {
+        response: RawResponse::new(ResponseData::Null),
+    };
+
+    assert_eq!(error.to_string(), "the engine returned GraphQL errors");
 }
 
 #[tokio::test]

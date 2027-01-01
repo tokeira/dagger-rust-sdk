@@ -942,6 +942,8 @@ pub enum QueryError {
     /// Raw request execution failed.
     Request(RequestError),
     /// The engine returned GraphQL errors; partial data remains in the response.
+    ///
+    /// The message is the engine's own, from the first error.
     GraphQl {
         /// The complete raw response, including partial data and extensions.
         response: RawResponse,
@@ -966,7 +968,9 @@ impl fmt::Display for QueryError {
         formatter.write_str(match self {
             Self::Build(_) => "the GraphQL query could not be built",
             Self::Request(_) => "the GraphQL query request failed",
-            Self::GraphQl { .. } => "the engine returned GraphQL errors",
+            Self::GraphQl { response } => response
+                .engine_message()
+                .unwrap_or("the engine returned GraphQL errors"),
             Self::Exec { .. } => "the engine execution failed",
             Self::Decode(_) => "the selected GraphQL data could not be decoded",
             Self::ModuleClient(error) => return error.fmt(formatter),
@@ -981,6 +985,7 @@ impl fmt::Debug for QueryError {
             Self::Request(error) => formatter.debug_tuple("Request").field(error).finish(),
             Self::GraphQl { response } => formatter
                 .debug_struct("GraphQl")
+                .field("message", &response.engine_message().unwrap_or_default())
                 .field("error_count", &response.errors().len())
                 .field("data_kind", &response.data().kind_name())
                 .finish(),

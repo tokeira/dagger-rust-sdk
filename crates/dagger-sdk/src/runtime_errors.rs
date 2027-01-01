@@ -12,7 +12,7 @@ use std::sync::Arc;
 use semver::Version;
 use serde_json::{Map, Value};
 
-use crate::graphql::{GraphQlError, RawResponse};
+use crate::graphql::RawResponse;
 
 type SharedError = Arc<dyn Error + Send + Sync + 'static>;
 
@@ -437,7 +437,8 @@ impl Error for CompatibilityError {
 ///
 /// An engine that cannot load a session's workspace, as when its `dagger.toml` is
 /// invalid, answers every request with the reason, the SDK's first one included.
-/// `Display` is that reason. The complete response is an opt-in inspection field.
+/// `Display` is that reason, and `Debug` includes it. The complete response is an opt-in
+/// inspection field.
 #[derive(Clone)]
 pub struct SessionRefusedError {
     response: Arc<RawResponse>,
@@ -453,9 +454,8 @@ impl SessionRefusedError {
     /// Returns the engine-authored message of the response's first error.
     pub fn message(&self) -> &str {
         self.response
-            .errors()
-            .first()
-            .map_or("the engine gave no reason", GraphQlError::message)
+            .engine_message()
+            .unwrap_or("the engine gave no reason")
     }
 
     /// Returns the complete response, with every error the engine reported.
@@ -474,6 +474,7 @@ impl fmt::Debug for SessionRefusedError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("SessionRefusedError")
+            .field("message", &self.message())
             .field("error_count", &self.response.errors().len())
             .finish_non_exhaustive()
     }
@@ -648,6 +649,7 @@ impl fmt::Debug for ExecError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("ExecError")
+            .field("message", &self.inner.message)
             .field("exit_code", &self.inner.exit_code)
             .field("command_present", &self.inner.command.is_some())
             .field("stdout_present", &self.inner.stdout.is_some())

@@ -51,9 +51,10 @@
 //! # Typed execution failures
 //!
 //! Generated execution preserves the complete GraphQL response while projecting a
-//! conservatively recognized engine `EXEC_ERROR` into [`ExecError`]. Standard output
-//! and standard error remain opt-in inspection fields and are omitted from ordinary
-//! `Display` and `Debug` output.
+//! conservatively recognized engine `EXEC_ERROR` into [`ExecError`]. `Display` and
+//! `Debug` give the engine's message, so a `main` that returns the error prints the
+//! reason. Standard output and standard error remain opt-in inspection fields and are
+//! omitted from both.
 //!
 //! ```no_run
 //! # #[cfg(feature = "gen")]

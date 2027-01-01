@@ -719,7 +719,7 @@ fn an_engine_that_cannot_serve_the_session_is_reported_in_its_own_words() {
             };
             assert_eq!(refused.message(), REASON, "{name}");
             assert_eq!(refused.response(), &refusal, "{name}");
-            assert!(!format!("{refused:?}").contains(REASON), "{name}");
+            assert!(format!("{refused:?}").contains(REASON), "{name}");
         }
     }
 }

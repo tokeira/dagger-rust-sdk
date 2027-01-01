@@ -1,0 +1,7 @@
+kind: Changed
+body: |
+    An error that carries the engine's message shows it. `QueryError::GraphQl` displays the message of the engine's first error, where it said only `the engine returned GraphQL errors`, and the `Debug` output of `QueryError::GraphQl`, `ExecError` and `SessionRefusedError` includes the message. A program whose `main` returns one of them now prints the reason. A failed command's standard output and standard error stay out of both.
+time: 2027-01-01T12:04:00Z
+custom:
+    Author: iw
+    PR: "67"

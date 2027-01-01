@@ -301,6 +301,12 @@ impl RawResponse {
         self.extensions.as_ref()
     }
 
+    /// Returns the engine's message for the response: its first error's, as Dagger's Go
+    /// SDK reports it.
+    pub(crate) fn engine_message(&self) -> Option<&str> {
+        self.errors.first().map(GraphQlError::message)
+    }
+
     #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn encode_wire(&self) -> Result<Vec<u8>, ResponseDecodingError> {
         let mut object = Map::new();
