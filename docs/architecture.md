@@ -176,9 +176,11 @@ a stalled peer never slows another connection.
 
 To serve, the SDK opens one connection to the session, which the engine then uses in
 reverse, as the client of a gRPC server inside this process. All the session's listeners
-share it, and a listener that starts after it was lost opens another. Its flow-control
-window as a whole is larger than any number of streams can fill, so a connection that the
-application does not read holds back only its own sender.
+share it, and a listener that starts after it was lost opens another. The SDK registers no
+listener before the engine has started HTTP/2 on it, because a call that the engine makes
+earlier than that can break the connection. Its flow-control window as a whole is larger
+than any number of streams can fill, so a connection that the application does not read
+holds back only its own sender.
 
 Every connection and server holds a lease on the session, as generated handles do, and
 closing the client ends them all before the session itself closes. A caller-supplied

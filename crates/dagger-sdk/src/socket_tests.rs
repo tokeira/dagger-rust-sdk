@@ -5,7 +5,7 @@
 //! sdk/go/core/socket, and add what only this implementation can get wrong: severed
 //! connections, session leases, and the windows that streams share.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::convert::Infallible;
 use std::io;
 use std::sync::{Arc, Mutex};
@@ -82,6 +82,10 @@ struct Engine {
     listeners: Arc<Mutex<HashMap<String, Channel>>>,
     /// Severs the reversed connections opened so far.
     cut: Arc<Mutex<Vec<oneshot::Sender<()>>>>,
+    /// How long the fixture leaves the byte unread that ends the upgrade.
+    unread: Arc<Mutex<Duration>>,
+    /// The reversed connections on which the fixture has started HTTP/2.
+    started: Arc<Mutex<HashSet<String>>>,
 }
 
 impl Engine {
@@ -100,6 +104,8 @@ impl Engine {
             reversed: Arc::default(),
             listeners: Arc::default(),
             cut: Arc::default(),
+            unread: Arc::default(),
+            started: Arc::default(),
         };
         let serving = engine.clone();
         tokio::spawn(async move {
@@ -156,7 +162,10 @@ impl Engine {
         tcp.write_all(response.as_bytes())
             .await
             .expect("fixture write");
+        let unread = *self.unread.lock().expect("lock");
+        tokio::time::sleep(unread).await;
         assert_eq!(tcp.read_u8().await.expect("the ready byte"), 0);
+        self.started.lock().expect("lock").insert(id.clone());
 
         // A relay lets a test cut the connection as a lost session would.
         let (near, mut far) = tokio::io::duplex(64 * 1024);
@@ -339,6 +348,15 @@ impl StreamingService<ListenRequest> for Engine {
             let id = registration.listener_id;
             if id == "refused" {
                 return Err(Status::failed_precondition("no such listener"));
+            }
+            // The engine would call at once, which takes the ready byte for HTTP/2.
+            if !engine
+                .started
+                .lock()
+                .expect("lock")
+                .contains(&registration.server_id)
+            {
+                return Err(Status::internal("registered before HTTP/2 started"));
             }
             // The SDK can register before the fixture has finished its handshake.
             let channel = loop {
@@ -838,6 +856,17 @@ async fn a_lost_reversed_connection_ends_its_listeners_and_the_next_opens_anothe
     let (_client, _replies) = within(engine.connect("other")).await.expect("connected");
     within(server.accept()).await.expect("accepted");
     assert_eq!(engine.reversed.lock().expect("lock").len(), 2);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_listener_registers_only_once_the_engine_can_call() {
+    let engine = Engine::idle().await;
+    *engine.unread.lock().expect("lock") = Duration::from_millis(300);
+    let session = engine.session();
+    let server = within(listen_id(&session, "listener"))
+        .await
+        .expect("registered after the engine was ready");
+    within(server.close()).await.expect("released");
 }
 
 #[tokio::test(flavor = "multi_thread")]

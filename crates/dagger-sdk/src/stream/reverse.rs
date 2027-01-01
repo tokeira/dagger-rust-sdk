@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 use std::convert::Infallible;
-use std::io;
+use std::io::{self, Cursor};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll, ready};
@@ -18,7 +18,7 @@ use futures::{FutureExt, Stream, StreamExt, stream};
 use prost::bytes::Bytes;
 use reqwest::StatusCode;
 use reqwest::header::{CONNECTION, UPGRADE};
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::oneshot;
 use tonic::body::Body;
@@ -78,6 +78,19 @@ impl ReverseServer {
         // The engine starts its side only once this byte says that the response was read.
         io.write_all(&[0]).await.map_err(transport_error)?;
         io.flush().await.map_err(transport_error)?;
+        // The engine also starts its side for the first call it makes here, even when it has
+        // not read that byte yet. It then takes the byte for HTTP/2, and the connection fails.
+        // No call comes before a listener is registered, so wait for HTTP/2 to start first.
+        let first = tokio::time::timeout(streams.connect_timeout, io.read_u8())
+            .await
+            .map_err(|_| {
+                SocketError::Transport(EngineConnectionError::new(
+                    EngineConnectionErrorKind::ConnectTimeout,
+                ))
+            })?
+            .map_err(transport_error)?;
+        let (rest, writer) = tokio::io::split(io);
+        let io = tokio::io::join(Cursor::new([first]).chain(rest), writer);
 
         let handlers = Arc::new(Handlers(Mutex::new(Some(HashMap::new()))));
         let ending = EndHandlers(Arc::clone(&handlers));
