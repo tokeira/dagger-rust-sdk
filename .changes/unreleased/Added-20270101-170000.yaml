@@ -1,7 +1,0 @@
-kind: Added
-body: |
-    Live connections to and from Dagger sockets, in the new `socket` module. `socket::dial` connects to a service's port, a process's standard input and output, or any other `Socket`, and returns a Tokio stream. `socket::listen` makes the program the server of a `SocketListener`, so containers can connect to it without a port of the host, and `socket::forward` gives a socket a local port. An object of a module with a `serve(listener)` function serves a socket.
-time: 2027-01-01T17:00:00Z
-custom:
-    Author: iw
-    PR: "72"

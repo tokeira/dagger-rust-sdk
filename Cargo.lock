@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "dagger-bootstrap"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "clap",
  "dagger-codegen",
@@ -289,7 +289,7 @@ dependencies = [
 
 [[package]]
 name = "dagger-codegen"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "convert_case",
  "graphql-parser",
@@ -309,7 +309,7 @@ dependencies = [
 
 [[package]]
 name = "dagger-sdk-engine"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "clap",
  "convert_case",
@@ -1914,7 +1914,7 @@ checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
 
 [[package]]
 name = "tokeira-dagger-sdk"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "async-trait",
  "base64",
@@ -1953,7 +1953,7 @@ dependencies = [
 
 [[package]]
 name = "tokeira-dagger-sdk-macros"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "proc-macro2",
  "proptest",

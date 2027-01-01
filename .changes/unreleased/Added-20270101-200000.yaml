@@ -1,7 +1,0 @@
-kind: Added
-body: |
-    Credentials for private registries and Git repositories that the program looks up when the engine needs them. `registry_auth::serve` and `git_http_auth::serve` answer the engine's requests on a `SocketListener`, and `Query::container_registry_auth_provider` and `Query::git_http_auth_provider` turn its socket into a provider for pulling, publishing, and Git over HTTP. The pipeline never contains the password, and a short-lived token is fetched only when it is needed. An object of a module can give out credentials too.
-time: 2027-01-01T20:00:00Z
-custom:
-    Author: iw
-    PR: "76"

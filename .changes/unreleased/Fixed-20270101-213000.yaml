@@ -1,7 +1,0 @@
-kind: Fixed
-body: |
-    The error of a module's function keeps the whole output of a command that failed. An error holds up to 1 MiB of details, as in Dagger's Go SDK. It held 8 KiB, so the output of a failed command was often left out. A detail of the engine that is still too large keeps the end of each long text.
-time: 2027-01-01T21:30:00Z
-custom:
-    Author: iw
-    PR: "78"

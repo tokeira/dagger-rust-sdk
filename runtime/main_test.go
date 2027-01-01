@@ -265,14 +265,14 @@ func TestPackageClientsRequestIsTheDocumentRustDecodes(t *testing.T) {
 		Repository:       "https://github.com/dagger/dagger",
 		DaggerRevision:   "ac669653c462624f8d14a656e209b40791fba451",
 		EngineVersion:    "1.0.1",
-		RustSDKVersion:   "0.10.0",
+		RustSDKVersion:   "1.0.0",
 		RustToolchain:    "1.101.0",
 		CoreSchemaDigest: "sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78",
 		SDKDependency: metadata.PublishedSDKDependency{
 			Source:       "registry",
 			Registry:     "crates-io",
 			Package:      "tokeira-dagger-sdk",
-			ExactVersion: "0.10.0",
+			ExactVersion: "1.0.0",
 		},
 	}
 	clientRoot, err := rebasePath("services/app")

@@ -263,7 +263,11 @@ crate versions, the Git tag `vX.Y.Z`, the changelog section, and the checked tar
 `rust_sdk_version` with its approved pin all state it, and each release moves them
 together.
 
+From `1.0.0` the version follows the SDK's own public API, by
+[Semantic Versioning](https://semver.org). The generated API is part of it, so a target
+refresh that removes or changes a generated function needs a new major version.
+
 The engine and CLI are stock Dagger releases, versioned independently of the SDK.
-`codegen/target.json` names the exact Dagger version and revision an SDK release
-targets, and the connector refuses an engine with a different version or revision. A
-target refresh (section 3) moves them deliberately.
+`codegen/target.json` names the Dagger version and revision an SDK release targets, and
+the connector refuses an engine older than that version. A target refresh (section 3)
+moves them deliberately.
