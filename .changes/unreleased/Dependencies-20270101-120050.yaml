@@ -1,0 +1,7 @@
+kind: Dependencies
+body: |
+    The repository builds resolve `serde_json` 1.0.158, which fixes RUSTSEC-2026-0650 and RUSTSEC-2026-0659, and `url` 2.5.9, which fixes RUSTSEC-2026-0592. Crates that depend on the SDK resolve their own releases, and `cargo update -p serde_json -p url` moves them to fixed ones.
+time: 2027-01-01T12:00:50Z
+custom:
+    Author: iw
+    PR: "64"
