@@ -1207,8 +1207,14 @@ fn render_dispatch_arm(
     } else {
         ""
     };
+    // Binding the result of a function that returns nothing would trip
+    // `clippy::let_unit_value` in the module that compiles this.
+    let (binding, value) = match function.compiled.return_type.success() {
+        RustModuleType::Void => ("", "()"),
+        _ => ("let value = ", "value"),
+    };
     output.push_str(&format!(
-        "                        let value = {associated}{bridge}({}){await_suffix}",
+        "                        {binding}{associated}{bridge}({}){await_suffix}",
         call_arguments.join(", ")
     ));
     if matches!(
@@ -1220,7 +1226,7 @@ fn render_dispatch_arm(
     output.push_str(";\n");
     let success = rust_type(function.compiled.return_type.success(), generated_types)?;
     output.push_str(&format!(
-        "                        <{success} as super::__private::ModuleOutputCodec>::encode_output(value, &context).await.map_err(|_| super::__private::InvocationError::Encode {{ coordinate, result_type: {success:?}.to_owned() }})\n"
+        "                        <{success} as super::__private::ModuleOutputCodec>::encode_output({value}, &context).await.map_err(|_| super::__private::InvocationError::Encode {{ coordinate, result_type: {success:?}.to_owned() }})\n"
     ));
     Ok(())
 }

@@ -991,6 +991,8 @@ fn generated_registry_runs_through_the_production_wrapper_without_an_engine() {
                 serde_json::json!(["aGk="]),
             ),
             ("entry", "entry", Vec::new(), serde_json::json!({"kind": "REGULAR"})),
+            ("check", "verify", Vec::new(), serde_json::Value::Null),
+            ("nothing", "touch", Vec::new(), serde_json::Value::Null),
             // A fresh collection is its own base, so its JSON names none.
             (
                 "collection",
@@ -1466,6 +1468,15 @@ impl Root {
     pub(crate) fn refuse(&self) -> Result<String, renamed_sdk::ModuleError> {
         Err(renamed_sdk::ModuleError::new("refused"))
     }
+
+    // A function that returns nothing, whether or not it can fail.
+    #[dagger(function, role = "check")]
+    pub(crate) async fn verify(&self) -> Result<(), renamed_sdk::ModuleError> {
+        Ok(())
+    }
+
+    #[dagger(function)]
+    pub(crate) fn touch(&self) {}
 
     #[dagger(function)]
     pub(crate) fn tree(&self, source: renamed_sdk::Directory) -> renamed_sdk::Directory {

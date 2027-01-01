@@ -1,0 +1,7 @@
+kind: Fixed
+body: |
+    A module with a function that returns nothing, as every check does, compiles without Clippy's `let_unit_value` warning in its generated code.
+time: 2027-01-01T15:35:00Z
+custom:
+    Author: iw
+    PR: "71"
