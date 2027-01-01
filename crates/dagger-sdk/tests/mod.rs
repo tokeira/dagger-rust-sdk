@@ -60,16 +60,11 @@ async fn test_error_parsing() {
         .await
         .expect_err("command should fail");
 
-    let QueryError::GraphQl { response } = err else {
-        panic!("expected a GraphQL error response");
+    let QueryError::Exec { error, .. } = err else {
+        panic!("expected a failed command, got {err:?}");
     };
-    let error = response.errors().first().expect("engine error");
-    let extensions = error.extensions().expect("exec metadata");
-    assert!(
-        extensions
-            .values()
-            .any(|value| value.to_string().contains("exit"))
-    );
+    assert_eq!(error.exit_code(), Some(1));
+    assert_eq!(error.stdout(), Some("test"));
     client.close().await.expect("close test session");
 }
 
