@@ -105,6 +105,16 @@ pub fn command_spec(plan: &PostWorkPlan) -> CommandSpec {
                 manifest_path.to_string(),
             ],
         },
+        PostWorkPlan::UpdateLockfile { manifest_path } => CommandSpec {
+            executable: CARGO,
+            arguments: vec![
+                "update".to_owned(),
+                // Without it Cargo moves every dependency to its latest version.
+                "--workspace".to_owned(),
+                "--manifest-path".to_owned(),
+                manifest_path.to_string(),
+            ],
+        },
         PostWorkPlan::VerifyLockedMetadata { manifest_path } => CommandSpec {
             executable: CARGO,
             arguments: vec![

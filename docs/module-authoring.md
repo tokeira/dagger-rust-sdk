@@ -37,8 +37,8 @@ release or of any later 1.x release. To move a module to a new SDK release:
    hand, because `dagger module update` leaves it unchanged, and set `engineVersion` to
    the new SDK's target release, such as `"v1.0.1"`.
 3. Change the module's `Cargo.toml` dependency to the SDK that `<ref>` names, as
-   [engine-integration.md](engine-integration.md#sdk-content) describes, then run
-   `cargo update -p tokeira-dagger-sdk` in the module.
+   [engine-integration.md](engine-integration.md#sdk-content) describes. `dagger generate`
+   brings `Cargo.lock` in step with it.
 4. Run `dagger module client add <source>` once for each dependency the module's
    `dagger-module.toml` states and `dagger.toml` does not record as a client, as
    [Dependencies](#dependencies) describes. Generation removes a dependency that is
@@ -499,6 +499,39 @@ Compared with a Go module, these are left out:
   implements, build the interface's handle from the value's ID:
   `context.query().r#ref::<GreeterNamedClient>(message.id().await?)`. The same call
   passes a Core object where a dependency's interface is expected.
+
+### Crates
+
+A module's crate depends on other crates as any Rust package does. Add one with
+`cargo add`, or write it into the module's `Cargo.toml`. The runtime builds the module
+with the versions in `Cargo.lock`, so commit that file. `dagger generate` adds to it what
+`Cargo.toml` now asks for and drops what it no longer does. It keeps every other version,
+so only `cargo update` moves a crate that is already there.
+
+Dagger loads a module with the files of its own directory. To depend on a crate elsewhere
+in the workspace, add that crate's directory to `include` in `dagger-module.toml`, as a
+path from the module's directory:
+
+```toml
+name = "gate"
+engineVersion = "v1.0.1"
+include = ["../../../libs/shared"]
+```
+
+```toml
+# Cargo.toml
+[dependencies]
+shared = { path = "../../../libs/shared" }
+```
+
+A crate that inherits settings from its Cargo workspace, such as `version.workspace = true`,
+needs the workspace's `Cargo.toml` in `include` as well. Without the directory in `include`,
+generation fails and names the dependency:
+
+```text
+the path dependency `shared` is not among the files that Dagger loads with the module; if
+its directory is outside the module's, add it to `include` in dagger-module.toml
+```
 
 ## Descriptor and generated ownership
 

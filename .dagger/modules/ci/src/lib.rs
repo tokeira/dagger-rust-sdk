@@ -116,7 +116,8 @@ impl Ci {
     /// the runtime installed from it, a module initialized, given another module as its
     /// dependency with `dagger module client add`, regenerated, loaded and called, its calls
     /// to that module, a module that depends on it, collections, plain clients, a Cargo
-    /// package that calls two modules through generated clients, an existing crate adopted,
+    /// package that calls two modules through generated clients, an existing crate adopted, a
+    /// module whose crate depends on others,
     /// the refusals of broken modules and unsafe initializations,
     /// a legacy module, the README module's test and build, a plain client's query through a
     /// lost keepalive reply, and the later-engine step. It needs an engine of the release the
@@ -147,6 +148,7 @@ impl Ci {
             plain_clients(dag, &cli, &fixtures, &tree, &engine),
             package_clients(dag, &cli, &fixtures, &tree, &runtime, &dependency, &commit),
             adoption(&cli, &fixtures, &runtime, &dependency),
+            crate_dependencies(&cli, &fixtures, &runtime),
             load_refusals(&cli, &fixtures, &runtime),
             init_refusals(&cli, &fixtures, &runtime, &commit),
             legacy_module(&cli, &fixtures, &runtime),
@@ -170,7 +172,9 @@ impl Ci {
              kept the name of a type with an acronym; updating its client changed nothing, \
              a deleted generated file was restored, a removed client's files were pruned \
              and an edited generated file was refused; an \
-             existing crate was adopted and one without a root object refused; modules with \
+             existing crate was adopted and one without a root object refused; a module got \
+             crates from crates.io and from elsewhere in the workspace, once it included the \
+             latter's files, with no step but generation; modules with \
              missing or stale generated files, too old a toolchain, a misshapen agent or \
              a function that takes its dependency's object \
              failed to load, and one that declares an earlier release's engineVersion failed \
@@ -1424,6 +1428,71 @@ async fn adoption(
 
     tokio::try_join!(adopted, rootless)?;
     Ok(())
+}
+
+/// Step 14: a module's crate gains two dependencies in its `Cargo.toml` alone: one on crates.io and
+/// one elsewhere in the workspace. Generation refuses the second by name while the module
+/// does not include its files. Once it does, generation brings `Cargo.lock` in step, the
+/// module answers with both crates, and a second generation changes nothing.
+async fn crate_dependencies(
+    cli: &Container,
+    fixtures: &Directory,
+    runtime: &str,
+) -> Result<(), ModuleError> {
+    let module = initialized(cli, "crates", runtime);
+    let root = "/crates/.dagger/modules/crates";
+    let cargo = file_contents(&module, format!("{root}/Cargo.toml")).await?;
+    let configuration = file_contents(&module, format!("{root}/dagger-module.toml")).await?;
+    let module = module
+        .with_new_file(crate_manifest("shared"), "/crates/libs/shared/Cargo.toml")
+        .with_new_file(
+            "//! A crate of the workspace.\n\n/// Answers the module.\n\
+             pub fn word() -> &'static str {\n    \"shared\"\n}\n",
+            "/crates/libs/shared/src/lib.rs",
+        )
+        .with_file(format!("{root}/src/lib.rs"), fixtures.file("crates.rs"))
+        .with_new_file(
+            cargo.replacen(
+                "[dependencies]\n",
+                "[dependencies]\nhex = \"0.4\"\nshared = { path = \"../../../libs/shared\" }\n",
+                1,
+            ),
+            format!("{root}/Cargo.toml"),
+        );
+    refused(
+        &module,
+        &["generate", "-y"],
+        "the path dependency `shared` is not among the files that Dagger loads with the module",
+    )
+    .await?;
+
+    // A key before the file's first table.
+    let module = dagger(
+        &module.with_new_file(
+            format!("include = [\"../../../libs/shared\"]\n{configuration}"),
+            format!("{root}/dagger-module.toml"),
+        ),
+        &["generate", "-y"],
+    );
+    let lockfile = file_contents(&module, format!("{root}/Cargo.lock")).await?;
+    for name in ["hex", "shared"] {
+        if !lockfile.contains(&format!("\nname = \"{name}\"\n")) {
+            return Err(check_failed(
+                "dagger generate",
+                format!(
+                    "left {name} out of the module's Cargo.lock:\n{}",
+                    tail(&lockfile)
+                ),
+            ));
+        }
+    }
+    let module = commit_all(&module, "depend on two crates");
+    prints(&module, &["call", "crates", "answer"], "shared 6372617465").await?;
+    unchanged(
+        &dagger(&module, &["generate", "-y"]),
+        "a second dagger generate after adding crates",
+    )
+    .await
 }
 
 /// Step 9: a module whose generated files are missing, or which changed after its last

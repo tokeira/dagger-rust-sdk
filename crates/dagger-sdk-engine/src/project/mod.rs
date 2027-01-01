@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 use sha2::{Digest as _, Sha256};
+use toml_edit::{DocumentMut, Item, TableLike};
 
 use crate::canonical::{DigestDomain, canonical_digest};
 use crate::diagnostic::{EngineDiagnostic, EngineDiagnosticCode};
@@ -290,11 +291,13 @@ pub async fn discover_project(
     )
     .await?;
     if !outcome.success {
-        return Err(diagnostic(
-            EngineDiagnosticCode::DependencyResolutionFailed,
-            "cargo-metadata",
-            "Cargo metadata failed while resolving the selected local workspace",
-        ));
+        return Err(absent_path_dependency(root, manifest).unwrap_or_else(|| {
+            diagnostic(
+                EngineDiagnosticCode::DependencyResolutionFailed,
+                "cargo-metadata",
+                "Cargo metadata failed while resolving the selected local workspace",
+            )
+        }));
     }
     if outcome.truncated {
         return Err(diagnostic(
@@ -328,6 +331,78 @@ pub async fn discover_project(
         lockfile,
         toolchain: select_toolchain(toolchains)?,
     })
+}
+
+/// The failure to report when Cargo cannot resolve a package because a path dependency
+/// that its manifest states is not among the operation's files, or `None` when each is.
+///
+/// Dagger loads a module with the files of its own directory and those that its
+/// configuration includes, so a crate elsewhere in the workspace is absent here although
+/// Cargo finds it in the author's checkout. Cargo's metadata would name the dependencies,
+/// but Cargo can refuse to produce it while one is absent.
+#[must_use]
+pub fn absent_path_dependency(
+    root: &OperationRoot,
+    manifest: &RelativeOperationPath,
+) -> Option<EngineDiagnostic> {
+    let document: DocumentMut = String::from_utf8(root.read(manifest).ok()?)
+        .ok()?
+        .parse()
+        .ok()?;
+    let targets = document
+        .get("target")
+        .and_then(Item::as_table_like)
+        .into_iter()
+        .flat_map(|targets| targets.iter())
+        .filter_map(|(_, target)| target.as_table_like());
+    let name = std::iter::once(document.as_table() as &dyn TableLike)
+        .chain(targets)
+        .flat_map(|table| {
+            ["dependencies", "build-dependencies", "dev-dependencies"]
+                .into_iter()
+                .filter_map(|kind| table.get(kind)?.as_table_like())
+        })
+        .flat_map(|dependencies| dependencies.iter())
+        .find(|(_, dependency)| {
+            dependency
+                .get("path")
+                .and_then(Item::as_str)
+                .is_some_and(|path| !path_dependency_exists(root, manifest, path))
+        })
+        .map(|(name, _)| name)?;
+    Some(diagnostic(
+        EngineDiagnosticCode::DependencyResolutionFailed,
+        manifest.as_str(),
+        &format!(
+            "the path dependency `{name}` is not among the files that Dagger loads with the \
+             module; if its directory is outside the module's, add it to `include` in \
+             dagger-module.toml"
+        ),
+    ))
+}
+
+/// Whether `path`, as `manifest` states it, holds a package among the operation's files.
+fn path_dependency_exists(
+    root: &OperationRoot,
+    manifest: &RelativeOperationPath,
+    path: &str,
+) -> bool {
+    // A path out of the operation root names nothing that the operation can read.
+    let mut components: Vec<&str> = manifest.as_str().split('/').collect();
+    components.pop();
+    for component in path.split('/') {
+        match component {
+            "" | "." => {}
+            ".." => {
+                if components.pop().is_none() {
+                    return false;
+                }
+            }
+            name => components.push(name),
+        }
+    }
+    components.push("Cargo.toml");
+    RelativeOperationPath::parse(&components.join("/")).is_ok_and(|package| root.exists(&package))
 }
 
 /// Promotes discovery only after every checked-runtime prerequisite is proved.

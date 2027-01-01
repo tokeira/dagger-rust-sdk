@@ -86,9 +86,10 @@ func (sdk *RustSDK) FindClientRoot(ctx context.Context, ws *dagger.Workspace) (*
 // that FindClientRoot returned. Each client is generated into the package.
 //
 // A module scope is scaffolded and given its module configuration on first use.
-// Its dependencies are then made exactly the clients recorded for it, and its
-// generated code is refreshed through the engine's module code generation, which
-// calls back into Codegen with the module's visible schema.
+// Its dependencies are then made exactly the clients recorded for it, its Cargo
+// lockfile is brought in step with its manifests, and its generated code is refreshed
+// through the engine's module code generation, which calls back into Codegen with the
+// module's visible schema.
 func (sdk *RustSDK) GenerateScope(
 	ctx context.Context,
 	ws *dagger.Workspace,
@@ -137,6 +138,11 @@ func (sdk *RustSDK) GenerateScope(
 		}
 	}
 	configured, err = sdk.moduleScopeDependencies(ctx, configured, scope, clients)
+	if err != nil {
+		return nil, err
+	}
+	// The source digest that generation records covers the lockfile, so it comes first.
+	configured, err = sdk.moduleScopeLockfile(ctx, configured, scope)
 	if err != nil {
 		return nil, err
 	}

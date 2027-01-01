@@ -270,6 +270,11 @@ Git workspace:
     second engine container as above, with
     `-e _EXPERIMENTAL_DAGGER_VERSION=1.0.2+1a2b3c4d`: the value replaces the
     engine's whole version, so it must carry a revision.
+14. A module's `Cargo.toml` gains a crate from crates.io and one elsewhere in the
+    workspace, and nothing else changes. `dagger generate` fails and names the second crate
+    until the module's `dagger-module.toml` includes its directory. Then it brings
+    `Cargo.lock` in step, the module answers with both crates, and a second run changes
+    nothing.
 
 The README's `ci` module is a fuller module check: `test` against PostgreSQL, `build`,
 and `publish` to a registry that only the engine can reach
@@ -300,8 +305,10 @@ crate, create a tag, or authorize a hosted release.
 
 Start with the owning direct Cargo test and deterministic fixture. Repair generated
 ownership through scoped generation; never delete caller-authored Cargo, source, VCS,
-or workspace files. Missing or stale lockfiles are repaired by generation, never by an
-unlocked runtime build.
+or workspace files. Generation repairs a missing or stale lockfile, and an unlocked runtime
+build never does: before a module's code is generated, `cargo update --workspace` runs over
+the files that the engine loads with the module, and the lockfile is the only file the
+operation may change. It comes first because the module's source digest covers the lockfile.
 
 Operation manifests, not filenames or Go symbols, own generated files. The runtime
 manifest is finalized only after the stripped binary exists, so input validation cannot

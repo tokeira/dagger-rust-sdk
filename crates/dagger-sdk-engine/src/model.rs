@@ -208,6 +208,8 @@ pub enum EngineExecutionRequest {
     GeneratePackageClients(PackageClientsRequest),
     /// Make a module's dependencies exactly the clients recorded for its scope.
     WriteModuleDependencies(crate::module_dependencies::ModuleDependenciesRequest),
+    /// Bring a module's Cargo lockfile in step with its Cargo manifests.
+    UpdateLockfile(crate::lockfile::LockfileRequest),
 }
 
 /// Result class emitted by the private operation runner.
@@ -222,6 +224,8 @@ pub enum ExecutionResultKind {
     PackageClients,
     /// A module configuration whose dependencies are its scope's clients.
     ModuleDependencies,
+    /// A Cargo lockfile in step with its manifests.
+    Lockfile,
 }
 
 /// Canonical data-only result consumed by the Go engine adapter.
@@ -305,6 +309,11 @@ pub enum PostWorkPlan {
     },
     /// Generate a lockfile for one engine-selected manifest.
     GenerateLockfile {
+        /// Manifest selected by project discovery.
+        manifest_path: RelativeOperationPath,
+    },
+    /// Bring a lockfile in step with its manifests, and keep every version it still can.
+    UpdateLockfile {
         /// Manifest selected by project discovery.
         manifest_path: RelativeOperationPath,
     },

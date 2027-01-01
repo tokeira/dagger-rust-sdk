@@ -118,7 +118,7 @@ proptest! {
     #[test]
     fn property_13_post_work_closed_bounded_convergent(
         seed in any::<u8>(),
-        variant in 0_u8..3,
+        variant in 0_u8..4,
         converges in any::<bool>(),
     ) {
         let manifest = RelativeOperationPath::parse("module/Cargo.toml").unwrap();
@@ -130,6 +130,7 @@ proptest! {
                 ]),
             },
             1 => PostWorkPlan::GenerateLockfile { manifest_path: manifest },
+            2 => PostWorkPlan::UpdateLockfile { manifest_path: manifest },
             _ => PostWorkPlan::VerifyLockedMetadata { manifest_path: manifest },
         };
         let command = command_spec(&plan);

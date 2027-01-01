@@ -12,6 +12,7 @@ pub mod cli;
 pub mod descriptor;
 pub mod diagnostic;
 pub mod initialization;
+pub mod lockfile;
 pub mod model;
 pub mod module_dependencies;
 pub mod package_clients;
@@ -30,6 +31,7 @@ pub use canonical::{
     CanonicalError, DigestDomain, canonical_bytes, canonical_digest, decode_canonical,
 };
 pub use diagnostic::{EngineDiagnostic, EngineDiagnosticCode};
+pub use lockfile::{LockfileRequest, execute_lockfile, execute_lockfile_with_post_work};
 pub use model::*;
 pub use module_dependencies::{
     MODULE_MANIFEST, ModuleClient, ModuleDependenciesRequest, execute_module_dependencies,

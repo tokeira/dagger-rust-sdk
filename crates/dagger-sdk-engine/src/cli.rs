@@ -13,6 +13,7 @@ use clap::{Arg, Command};
 use crate::DigestDomain;
 use crate::diagnostic::{EngineDiagnostic, EngineDiagnosticCode};
 use crate::initialization::execute_initialization;
+use crate::lockfile::execute_lockfile;
 use crate::module_dependencies::execute_module_dependencies;
 use crate::package_clients::execute_package_clients;
 use crate::post_work::Cancellation;
@@ -131,6 +132,15 @@ async fn execute(matches: &clap::ArgMatches) -> Result<(), EngineDiagnostic> {
                 ));
             }
             execute_module_dependencies(&root, &request)?
+        }
+        EngineExecutionRequest::UpdateLockfile(request) => {
+            if matches.get_one::<String>("schema").is_some() {
+                return Err(invalid(
+                    "schema",
+                    "updating a lockfile must not receive a visible schema",
+                ));
+            }
+            execute_lockfile(&root, &request, &Cancellation::default()).await?
         }
     };
     write_control(

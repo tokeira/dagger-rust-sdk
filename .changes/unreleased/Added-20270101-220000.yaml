@@ -1,0 +1,7 @@
+kind: Added
+body: |
+    `dagger generate` brings a module's `Cargo.lock` in step with its `Cargo.toml`, as Dagger's Go SDK does for `go.sum`. Versions that are already locked stay. Before, a dependency added without running Cargo made the module fail to load, with a message that said to run `dagger generate`. When a crate elsewhere in the workspace is missing from the module's files, the message now names it and says to add its directory to `include`.
+time: 2027-01-01T22:00:00Z
+custom:
+    Author: iw
+    PR: "79"

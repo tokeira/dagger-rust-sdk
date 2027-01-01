@@ -15,7 +15,9 @@ use crate::canonical::decode_canonical;
 use crate::diagnostic::{EngineDiagnostic, EngineDiagnosticCode};
 use crate::post_work::{Cancellation, CommandSpec, current_allowlisted_environment, execute_fixed};
 use crate::project::toolchain::ToolchainDeclaration;
-use crate::project::{discover_project, promote_runtime_project, toolchain_declarations};
+use crate::project::{
+    absent_path_dependency, discover_project, promote_runtime_project, toolchain_declarations,
+};
 use crate::{
     ArtifactOwnership, CargoTarget, EngineSourceDescriptor, ExactRustToolchain, FormatVersion,
     GenerationMode, OperationManifest, OperationRoot, RelativeOperationPath, RuntimeBuildPlan,
@@ -161,6 +163,9 @@ pub async fn verify_runtime(
     )
     .await?;
     if !locked.success {
+        if let Some(absent) = absent_path_dependency(root, &manifest_path) {
+            return Err(absent);
+        }
         return Err(runtime_error(
             EngineDiagnosticCode::LockfileStale,
             lockfile.as_str(),
