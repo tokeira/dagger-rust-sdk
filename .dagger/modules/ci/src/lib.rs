@@ -16,7 +16,7 @@ use dagger_generated::ModuleContext;
 use dagger_sdk::{
     CacheSharingMode, Container, ContainerAsServiceOpts, ContainerWithExecOpts,
     ContainerWithMountedCacheOpts, Directory, File, ModuleError, Query, QueryError, QueryHttpOpts,
-    ReturnType, Service,
+    ReturnType, Service, Workspace,
 };
 use serde_json::Value;
 
@@ -181,6 +181,27 @@ impl Ci {
              a plain client's query outlasted a lost reply to a \
              keepalive probe; and in the later-engine step, {later}"
         ))
+    }
+
+    /// Passes when `gates` passes on the workspace.
+    #[dagger(function, role = "check")]
+    pub async fn gates_check(
+        &self,
+        #[dagger(context)] context: ModuleContext,
+    ) -> Result<(), ModuleError> {
+        self.gates(context).await.map(drop)
+    }
+
+    /// Passes when `acceptance` passes for the workspace's commit, which must be pushed.
+    #[dagger(function, role = "check")]
+    pub async fn acceptance_check(
+        &self,
+        #[dagger(context)] context: ModuleContext,
+        #[dagger(doc = "The workspace whose commit is checked; Dagger supplies it.")]
+        workspace: Workspace,
+    ) -> Result<(), ModuleError> {
+        let commit = workspace.git().head().commit_sha().await?;
+        self.acceptance(context, commit).await.map(drop)
     }
 
     /// Runs the later-engine step for a pushed commit. The engine of the release the commit

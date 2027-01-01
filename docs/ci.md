@@ -27,6 +27,7 @@ to the workspace root without `.git` and build output; pass
 | --- | --- |
 | `gates` | Runs the engine-free acceptance of [maintaining.md](maintaining.md), section 5: `cargo fmt`, `check`, `clippy -D warnings`, `doc -D warnings`, the test suite with all and with no default features, `cargo deny check`, and the generated-output check, alongside the runtime's Go tests |
 | `acceptance --commit=<commit>` | Runs the [stock-engine acceptance](engine-integration.md#stock-engine-acceptance) for a commit pushed to this repository: installs the runtime from it, drives module and client flows, checks what initialization and loading refuse, runs the README module's `test` and `build`, and runs the later-engine step |
+| `gates-check`, `acceptance-check` | Run `gates`, and `acceptance` for the workspace's commit, as the checks that `dagger check` runs |
 | `later-engine --commit=<commit>` | Runs the acceptance's later-engine step alone: an engine of the target release that reports a later release, while it serves the target's API view, runs a module made with the commit's runtime and a plain client built from the commit |
 | `package --commit=<commit>` | Packages the crates a release publishes from a pushed commit, verifies each by building it from its archive, then builds and runs an application against the archives; returns the archives, their `SHA256SUMS`, and each crate's file list |
 | `published --sums=<file>` | Proves a release on crates.io: each archive crates.io serves matches the `SHA256SUMS` that `package` returned, and an application that depends on the version alone resolves both crates from crates.io, builds, and runs |
@@ -77,6 +78,14 @@ The acceptance installs the runtime from GitHub, so push the commit first:
 
 ```console
 dagger call ci acceptance --commit "$(git rev-parse HEAD)"
+```
+
+`dagger check` runs both as checks, beside the one that the module's generated files are
+current, and takes the acceptance's commit from the checkout:
+
+```console
+dagger check
+dagger check --check=gates-check
 ```
 
 If your global Git configuration rewrites `https://github.com/` to SSH, run `dagger` with

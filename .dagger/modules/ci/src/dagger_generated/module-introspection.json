@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "sha256:15cd362915ec3564d5537b0c0b8b2846bd9f8dfc663a088f669245c91bf00cb9",
+  "descriptor_digest": "sha256:35dfab56d27dfe3b8f0deaecc54f4e64f817ba75ccb18c0ed5be4964d605be2e",
   "documentation": "Continuous integration for the Rust SDK for Dagger, built with the SDK itself.\n\nEvery function runs inside the Dagger engine, so the same calls work from a laptop, a CI\nrunner, or a managed engine. Orchestration, secrets, and engine provisioning stay outside\nthe module, in `.dagger/engine.sh` and the pipelines that call it. The one engine the\nmodule starts itself is the later-engine step's, a service of the engine that runs it.\nPublishing stays outside too: `package` prepares a release's archives, and `published`\nproves the release afterwards.",
   "format_version": 1,
   "types": {
@@ -52,6 +52,46 @@
           "wire_name": "acceptance"
         },
         {
+          "arguments": [
+            {
+              "default": null,
+              "default_address": null,
+              "default_path": null,
+              "deprecation": null,
+              "documentation": "The workspace whose commit is checked; Dagger supplies it.",
+              "ignore": [],
+              "optional": false,
+              "source": {
+                "column": 9,
+                "line": 201,
+                "path": "src/lib.rs"
+              },
+              "ty": {
+                "kind": "named",
+                "name": "Workspace",
+                "nullable": false
+              },
+              "wire_name": "workspace"
+            }
+          ],
+          "cache": {
+            "kind": "default"
+          },
+          "constructor": false,
+          "deprecation": null,
+          "documentation": "Passes when `acceptance` passes for the workspace's commit, which must be pushed.",
+          "return_type": {
+            "kind": "void"
+          },
+          "role": "check",
+          "source": {
+            "column": 18,
+            "line": 197,
+            "path": "src/lib.rs"
+          },
+          "wire_name": "acceptanceCheck"
+        },
+        {
           "arguments": [],
           "cache": {
             "kind": "default"
@@ -73,6 +113,25 @@
           "wire_name": "gates"
         },
         {
+          "arguments": [],
+          "cache": {
+            "kind": "default"
+          },
+          "constructor": false,
+          "deprecation": null,
+          "documentation": "Passes when `gates` passes on the workspace.",
+          "return_type": {
+            "kind": "void"
+          },
+          "role": "check",
+          "source": {
+            "column": 18,
+            "line": 188,
+            "path": "src/lib.rs"
+          },
+          "wire_name": "gatesCheck"
+        },
+        {
           "arguments": [
             {
               "default": null,
@@ -84,7 +143,7 @@
               "optional": false,
               "source": {
                 "column": 9,
-                "line": 199,
+                "line": 220,
                 "path": "src/lib.rs"
               },
               "ty": {
@@ -109,7 +168,7 @@
           "role": "ordinary",
           "source": {
             "column": 18,
-            "line": 195,
+            "line": 216,
             "path": "src/lib.rs"
           },
           "wire_name": "laterEngine"
@@ -126,7 +185,7 @@
               "optional": false,
               "source": {
                 "column": 9,
-                "line": 225,
+                "line": 246,
                 "path": "src/lib.rs"
               },
               "ty": {
@@ -151,7 +210,7 @@
           "role": "ordinary",
           "source": {
             "column": 18,
-            "line": 219,
+            "line": 240,
             "path": "src/lib.rs"
           },
           "wire_name": "package"
@@ -168,7 +227,7 @@
               "optional": false,
               "source": {
                 "column": 89,
-                "line": 244,
+                "line": 265,
                 "path": "src/lib.rs"
               },
               "ty": {
@@ -193,7 +252,7 @@
           "role": "ordinary",
           "source": {
             "column": 18,
-            "line": 241,
+            "line": 262,
             "path": "src/lib.rs"
           },
           "wire_name": "published"
