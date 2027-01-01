@@ -510,6 +510,9 @@ pub struct RuntimeCargoProject {
     pub target_binary: CargoTarget,
     /// Required committed lockfile.
     pub lockfile: RelativeOperationPath,
+    /// Names of the packages that the lockfile gives no source: the module's own and every
+    /// path dependency, whose files are in the project.
+    pub local_packages: BTreeSet<StableCoordinate>,
     /// Exact verified compiler toolchain.
     pub toolchain: ExactRustToolchain,
     /// Digest of the compatible operation manifest.
@@ -620,6 +623,9 @@ pub struct RuntimeBuildPlan {
     pub manifest: OperationManifest,
     /// Runner-authored Cargo arguments; the executable remains fixed in the adapter.
     pub cargo_args: Vec<String>,
+    /// Cargo arguments that remove what an earlier build of the module's local packages
+    /// left in the target directory. The adapter runs them before `cargo_args`.
+    pub clean_args: Vec<String>,
     /// Fixed binary path relative to the SDK-owned Cargo target directory.
     pub binary_relative_path: RelativeOperationPath,
     /// Complete non-secret provenance known before compilation.

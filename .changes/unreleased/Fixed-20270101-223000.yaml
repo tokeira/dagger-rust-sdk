@@ -1,0 +1,7 @@
+kind: Fixed
+body: |
+    After an edit of a module, the engine compiles only the module's own crate and its path dependencies. Each version of a module had caches of its own, so every edit downloaded and compiled all of its dependencies again. Versions of one module now share them, and a build first removes the earlier output of the local crates, so it never brings back an earlier version's binary.
+time: 2027-01-01T22:30:00Z
+custom:
+    Author: iw
+    PR: "80"

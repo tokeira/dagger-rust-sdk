@@ -197,6 +197,7 @@ pub async fn verify_runtime(
     let lockfile_digest = bytes_digest(&root.read(&project.lockfile)?);
     let operation_manifest_digest = project.operation_manifest_digest.clone();
     let cargo_args = runtime_cargo_arguments(&project, &request.rust_target);
+    let clean_args = runtime_clean_arguments(&project, &request.rust_target);
     let provenance_input = RuntimeProvenanceInput {
         format_version: FormatVersion,
         engine_source: descriptor.clone(),
@@ -214,6 +215,7 @@ pub async fn verify_runtime(
         mode: request.mode,
         manifest,
         cargo_args,
+        clean_args,
         binary_relative_path: RelativeOperationPath::parse("release/dagger-module")
             .expect("fixed runtime binary path is canonical"),
         provenance_input,
@@ -230,6 +232,7 @@ pub fn finalize_runtime(
     if plan.format_version != FormatVersion
         || plan.binary_relative_path.as_str() != "release/dagger-module"
         || plan.cargo_args != runtime_cargo_arguments(&plan.project, &plan.provenance_input.target)
+        || plan.clean_args != runtime_clean_arguments(&plan.project, &plan.provenance_input.target)
         || binary != Path::new(policy.runtime_binary_path.as_str())
     {
         return Err(runtime_error(
@@ -436,6 +439,35 @@ pub fn runtime_cargo_arguments(
         "--target-dir".to_owned(),
         FIXED_CARGO_TARGET_DIR.to_owned(),
     ]
+}
+
+/// Returns the Cargo vector that removes an earlier build of the project's local packages.
+///
+/// The target directory outlives a build, so that the next one compiles no dependency
+/// again. Cargo decides from file times whether a local package has changed since, and the
+/// engine may give a changed file an older time than the earlier build's output. Cargo
+/// would then promote the earlier binary. Without that output it compiles the local
+/// packages each time, and only those: it never expects a registry or Git package to change.
+#[must_use]
+pub fn runtime_clean_arguments(
+    project: &crate::RuntimeCargoProject,
+    target: &crate::RustTarget,
+) -> Vec<String> {
+    let mut arguments = vec![
+        "clean".to_owned(),
+        "--manifest-path".to_owned(),
+        project.discovered.target_package.manifest_path.to_string(),
+        "--release".to_owned(),
+        "--locked".to_owned(),
+        "--target".to_owned(),
+        target.to_string(),
+        "--target-dir".to_owned(),
+        FIXED_CARGO_TARGET_DIR.to_owned(),
+    ];
+    for package in &project.local_packages {
+        arguments.extend(["--package".to_owned(), package.to_string()]);
+    }
+    arguments
 }
 
 fn selected_toolchain(selection: &crate::ToolchainSelection) -> &ExactRustToolchain {

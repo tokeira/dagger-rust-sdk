@@ -420,13 +420,14 @@ pub fn promote_runtime_project(
             "checked runtime requires a committed lockfile",
         )
     })?;
-    root.regular_file(&lockfile).map_err(|_| {
+    let locked = root.read(&lockfile).map_err(|_| {
         diagnostic(
             EngineDiagnosticCode::CargoManifestMissing,
             lockfile.as_str(),
             "checked runtime lockfile is missing or not regular",
         )
     })?;
+    let local_packages = local_packages(&lockfile, &locked)?;
     let selected_toolchain = match &discovered.toolchain {
         ToolchainSelection::Declared { toolchain, .. }
         | ToolchainSelection::TargetDefault { toolchain } => toolchain,
@@ -474,9 +475,43 @@ pub fn promote_runtime_project(
         discovered,
         target_binary,
         lockfile,
+        local_packages,
         toolchain,
         operation_manifest_digest,
     })
+}
+
+/// The packages that a lockfile gives no source, which are the workspace's members and the
+/// path dependencies.
+fn local_packages(
+    lockfile: &RelativeOperationPath,
+    bytes: &[u8],
+) -> Result<BTreeSet<StableCoordinate>, EngineDiagnostic> {
+    let invalid = || {
+        diagnostic(
+            EngineDiagnosticCode::LockfileStale,
+            lockfile.as_str(),
+            "Cargo.lock does not list its packages; run `dagger generate`",
+        )
+    };
+    let document: DocumentMut = std::str::from_utf8(bytes)
+        .map_err(|_| invalid())?
+        .parse()
+        .map_err(|_| invalid())?;
+    document
+        .get("package")
+        .and_then(Item::as_array_of_tables)
+        .ok_or_else(invalid)?
+        .iter()
+        .filter(|package| !package.contains_key("source"))
+        .map(|package| {
+            package
+                .get("name")
+                .and_then(Item::as_str)
+                .and_then(|name| name.parse().ok())
+                .ok_or_else(invalid)
+        })
+        .collect()
 }
 
 fn hash(bytes: &[u8]) -> Sha256Digest {

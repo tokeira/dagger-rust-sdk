@@ -101,9 +101,15 @@ func TestEngineDiagnosticDecoderAcceptsOnlyBoundedCanonicalSafeContent(t *testin
 	require.Error(t, err)
 }
 
-func TestRuntimePlanAllowsOnlyTheVerifierAuthoredCargoVector(t *testing.T) {
+func TestRuntimePlanAllowsOnlyTheVerifierAuthoredCargoVectors(t *testing.T) {
 	t.Parallel()
 
+	clean := func(packages ...string) []string {
+		return append([]string{
+			"clean", "--manifest-path", "workspace/Cargo.toml", "--release", "--locked",
+			"--target", "x86_64-unknown-linux-gnu", "--target-dir", "/var/lib/dagger/rust/target",
+		}, packages...)
+	}
 	plan := map[string]any{
 		"binary_relative_path": "release/dagger-module",
 		"cargo_args": []string{
@@ -111,6 +117,7 @@ func TestRuntimePlanAllowsOnlyTheVerifierAuthoredCargoVector(t *testing.T) {
 			"--package", "example", "--bin", "dagger-module", "--release", "--locked",
 			"--target", "x86_64-unknown-linux-gnu", "--target-dir", "/var/lib/dagger/rust/target",
 		},
+		"clean_args":       clean("--package", "example", "--package", "shared-crate"),
 		"format_version":   1,
 		"manifest":         map[string]any{},
 		"mode":             "checked-generated",
@@ -122,6 +129,23 @@ func TestRuntimePlanAllowsOnlyTheVerifierAuthoredCargoVector(t *testing.T) {
 	decoded, err := DecodeRuntimeBuildPlan(encoded)
 	require.NoError(t, err)
 	require.Equal(t, "dagger-module", decoded.CargoArgs[6])
+	require.Equal(t, "shared-crate", decoded.CleanArgs[12])
+
+	for _, refused := range [][]string{
+		nil,
+		clean(),
+		clean("--package"),
+		clean("--package", "--doc"),
+		clean("--workspace", "example"),
+		append([]string{"clean", "--manifest-path", "other/Cargo.toml"}, clean("--package", "example")[3:]...),
+	} {
+		plan["clean_args"] = refused
+		encoded, err = CanonicalJSON(plan)
+		require.NoError(t, err)
+		_, err = DecodeRuntimeBuildPlan(encoded)
+		require.Error(t, err, refused)
+	}
+	plan["clean_args"] = clean("--package", "example")
 
 	plan["cargo_args"].([]string)[6] = "caller-selected"
 	encoded, err = CanonicalJSON(plan)

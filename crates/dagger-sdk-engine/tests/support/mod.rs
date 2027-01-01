@@ -218,6 +218,7 @@ fn build_corpus(seed: u8, use_registry: bool, operation: u8, content: Vec<u8>) -
         discovered: discovered.clone(),
         target_binary: cargo_target.clone(),
         lockfile: path(&format!("{root}/Cargo.lock")),
+        local_packages: BTreeSet::from([value("module"), value("shared")]),
         toolchain: value("1.101.0"),
         operation_manifest_digest: digest(seed, 10),
     };
@@ -273,6 +274,10 @@ fn build_corpus(seed: u8, use_registry: bool, operation: u8, content: Vec<u8>) -
         mode: provenance_input.mode,
         manifest: manifest.clone(),
         cargo_args: dagger_sdk_engine::runtime::runtime_cargo_arguments(
+            &runtime_project,
+            &provenance_input.target,
+        ),
+        clean_args: dagger_sdk_engine::runtime::runtime_clean_arguments(
             &runtime_project,
             &provenance_input.target,
         ),

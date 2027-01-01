@@ -506,7 +506,9 @@ A module's crate depends on other crates as any Rust package does. Add one with
 `cargo add`, or write it into the module's `Cargo.toml`. The runtime builds the module
 with the versions in `Cargo.lock`, so commit that file. `dagger generate` adds to it what
 `Cargo.toml` now asks for and drops what it no longer does. It keeps every other version,
-so only `cargo update` moves a crate that is already there.
+so only `cargo update` moves a crate that is already there. Once built, a crate from
+crates.io or Git stays in the engine's cache: after an edit, the engine compiles only the
+module's own crate and its path dependencies.
 
 Dagger loads a module with the files of its own directory. To depend on a crate elsewhere
 in the workspace, add that crate's directory to `include` in `dagger-module.toml`, as a

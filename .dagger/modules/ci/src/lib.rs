@@ -174,7 +174,8 @@ impl Ci {
              and an edited generated file was refused; an \
              existing crate was adopted and one without a root object refused; a module got \
              crates from crates.io and from elsewhere in the workspace, once it included the \
-             latter's files, with no step but generation; modules with \
+             latter's files, with no step but generation, and an edit of the latter was built \
+             without the former compiled again; modules with \
              missing or stale generated files, too old a toolchain, a misshapen agent or \
              a function that takes its dependency's object \
              failed to load, and one that declares an earlier release's engineVersion failed \
@@ -1433,7 +1434,8 @@ async fn adoption(
 /// Step 14: a module's crate gains two dependencies in its `Cargo.toml` alone: one on crates.io and
 /// one elsewhere in the workspace. Generation refuses the second by name while the module
 /// does not include its files. Once it does, generation brings `Cargo.lock` in step, the
-/// module answers with both crates, and a second generation changes nothing.
+/// module answers with both crates, and a second generation changes nothing. An edit of the
+/// workspace's crate reaches the answer without the other crate compiled again.
 async fn crate_dependencies(
     cli: &Container,
     fixtures: &Directory,
@@ -1445,11 +1447,7 @@ async fn crate_dependencies(
     let configuration = file_contents(&module, format!("{root}/dagger-module.toml")).await?;
     let module = module
         .with_new_file(crate_manifest("shared"), "/crates/libs/shared/Cargo.toml")
-        .with_new_file(
-            "//! A crate of the workspace.\n\n/// Answers the module.\n\
-             pub fn word() -> &'static str {\n    \"shared\"\n}\n",
-            "/crates/libs/shared/src/lib.rs",
-        )
+        .with_new_file(shared_crate("shared"), "/crates/libs/shared/src/lib.rs")
         .with_file(format!("{root}/src/lib.rs"), fixtures.file("crates.rs"))
         .with_new_file(
             cargo.replacen(
@@ -1492,7 +1490,33 @@ async fn crate_dependencies(
         &dagger(&module, &["generate", "-y"]),
         "a second dagger generate after adding crates",
     )
-    .await
+    .await?;
+
+    // The builds share a target directory, which spares the next one the other crate.
+    let edited = module.with_new_file(shared_crate("edited"), "/crates/libs/shared/src/lib.rs");
+    let args = ["generate", "-y", "--progress=plain", "-vvvv"];
+    let edited = dagger(&edited, &args);
+    let progress = edited.combined_output().await.map_err(step_failure)?;
+    if progress.contains("Compiling hex ") {
+        return Err(check_failed(
+            "dagger generate after an edit",
+            format!(
+                "compiled a crate from crates.io again:\n{}",
+                tail(&progress)
+            ),
+        ));
+    }
+    prints(&edited, &["call", "crates", "answer"], "edited 6372617465").await?;
+    Ok(())
+}
+
+/// The source of the crate that `crate_dependencies` adds to the workspace, which answers
+/// the module with `word`.
+fn shared_crate(word: &str) -> String {
+    format!(
+        "//! A crate of the workspace.\n\n/// Answers the module.\n\
+         pub fn word() -> &'static str {{\n    \"{word}\"\n}}\n"
+    )
 }
 
 /// Step 9: a module whose generated files are missing, or which changed after its last

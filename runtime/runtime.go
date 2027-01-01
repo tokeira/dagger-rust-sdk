@@ -4,21 +4,34 @@ import (
 	"context"
 	"fmt"
 	"path"
+	"slices"
+	"strconv"
 	"strings"
 
 	"rust-sdk/internal/dagger"
 	"rust-sdk/internal/metadata"
 )
 
-// runtimeBuildScript runs the verified Cargo vector and promotes its binary in the
-// same exec. Every path and Cargo argument arrives as a positional parameter, so the
-// shell never interprets caller-derived text.
+// runtimeBuildScript runs the two verified Cargo vectors, the one that cleans before the
+// one that builds, and promotes the binary. All of it is one exec, which holds the lock of
+// the target volume, so no other build of the module can put its output there in between.
+// Every path and Cargo argument arrives as a positional parameter, so the shell never
+// interprets caller-derived text.
+//
+// Cargo cleans only a directory that is marked as a cache, and marks one only when it
+// creates it, which it never does for a mounted volume.
 const runtimeBuildScript = `set -eu
 compiled=$1
 promoted=$2
-shift 2
-"$@"
+target=$3
+cleaning=$4
+shift 4
+printf 'Signature: 8a477f597d28d172789f06886806bc55\n' > "$target/CACHEDIR.TAG"
+"${@:1:cleaning}"
+"${@:cleaning + 1}"
 install -D -m 0755 "$compiled" "$promoted"`
+
+const cargoPath = "/usr/local/cargo/bin/cargo"
 
 // ModuleRuntime verifies committed generation for current modules and regenerates
 // only inside a private snapshot for legacy modules before compiling the fixed target.
@@ -88,7 +101,15 @@ func (sdk *RustSDK) ModuleRuntime(
 		return nil, fmt.Errorf("encode Rust runtime request: %w", err)
 	}
 
+	cacheKey := buildCacheKey(policy.BuildImage, rustTarget, identity)
+	// Cargo's package-cache lock lives in each container's own CARGO_HOME, outside these
+	// shared volumes, so concurrent builds of one module would unpack crates into the same
+	// registry at once; locked sharing serializes them.
+	lockedCache := dagger.ContainerWithMountedCacheOpts{Sharing: dagger.CacheSharingModeLocked}
 	builder := dag.Container().From(policy.BuildImage).
+		// Verification resolves the locked graph, for which Cargo downloads every crate.
+		WithMountedCache("/usr/local/cargo/registry", dag.CacheVolume("rust-registry-"+cacheKey), lockedCache).
+		WithMountedCache("/usr/local/cargo/git", dag.CacheVolume("rust-git-"+cacheKey), lockedCache).
 		WithFile(operationToolPath, sdk.engineTool(), dagger.ContainerWithFileOpts{Permissions: 0o755}).
 		WithFile(operationDescriptorPath, sdk.engineDescriptor()).
 		WithFile(runtimePolicyMountPath, sdk.SDKSourceDir.File(runtimePolicyPath)).
@@ -129,27 +150,20 @@ func (sdk *RustSDK) ModuleRuntime(
 		return nil, err
 	}
 
-	cacheKey := strings.TrimPrefix(metadata.DigestBytes([]byte(
-		descriptor.RustToolchain+"\x00"+rustTarget+"\x00"+identity.SourceDigest,
-	)), "sha256:")
 	// Cross-target Cargo output includes the target triple, and it lands in the target
 	// cache volume, which Dagger never reads files back out of. The exec that builds
 	// therefore promotes that exact file to the fixed path outside every mount, so
 	// finalization reads only container state and rejects every alternate binary.
 	compiledPath := path.Join(policy.CargoTargetDir, rustTarget, plan.BinaryRelativePath)
-	// Cargo's package-cache lock lives in each container's own CARGO_HOME, outside these
-	// shared volumes, so concurrent first builds of one module would unpack crates into
-	// the same registry at once; locked sharing serializes them.
-	lockedCache := dagger.ContainerWithMountedCacheOpts{Sharing: dagger.CacheSharingModeLocked}
+	clean := append([]string{cargoPath}, plan.CleanArgs...)
+	build := append([]string{cargoPath}, plan.CargoArgs...)
 	builder = verified.
-		WithMountedCache("/usr/local/cargo/registry", dag.CacheVolume("rust-registry-"+cacheKey), lockedCache).
-		WithMountedCache("/usr/local/cargo/git", dag.CacheVolume("rust-git-"+cacheKey), lockedCache).
 		WithMountedCache(policy.CargoTargetDir, dag.CacheVolume("rust-target-"+cacheKey), lockedCache).
 		WithWorkdir(operationProjectPath).
-		WithExec(append([]string{
-			"/bin/sh", "-c", runtimeBuildScript, "dagger-rust-runtime-build",
-			compiledPath, policy.RuntimeBinaryPath, "/usr/local/cargo/bin/cargo",
-		}, plan.CargoArgs...))
+		WithExec(slices.Concat([]string{
+			"/bin/bash", "-c", runtimeBuildScript, "dagger-rust-runtime-build",
+			compiledPath, policy.RuntimeBinaryPath, policy.CargoTargetDir, strconv.Itoa(len(clean)),
+		}, clean, build))
 	built, err := builder.Sync(ctx)
 	if err != nil {
 		return nil, safeRuntimeFailure("Cargo build", err)
@@ -175,6 +189,20 @@ func (sdk *RustSDK) ModuleRuntime(
 		WithoutDefaultArgs().
 		WithEntrypoint([]string{policy.RuntimeInstallPath}).
 		WithWorkdir("/scratch"), nil
+}
+
+// buildCacheKey identifies the cache volumes that the builds of one module share. It holds
+// what an earlier build's output depends on apart from the module's source: the image,
+// with its toolchain and system libraries, and the target. Leaving the source out is what
+// lets a build start from the dependencies that the build before the last edit compiled.
+//
+// The module itself is part of it because a build runs code, such as a dependency's build
+// script, that can write to the volumes: a module from one repository never builds from
+// what another repository's module left.
+func buildCacheKey(buildImage, rustTarget string, module scopedModuleIdentity) string {
+	return strings.TrimPrefix(metadata.DigestBytes([]byte(strings.Join([]string{
+		buildImage, rustTarget, module.Origin, module.SourceSubpath, module.OriginalName,
+	}, "\x00"))), "sha256:")
 }
 
 func runtimeTarget(ctx context.Context, policy metadata.RuntimePolicy) (string, error) {

@@ -665,6 +665,9 @@ type scopedModuleIdentity struct {
 	SourceDigest  string
 	ConfigFormat  string
 	ResolvedPin   string
+	// Origin says where the module comes from, whatever its version: its kind of source
+	// and, for a Git source, the repository.
+	Origin string
 }
 
 type operationExecution struct {
@@ -896,7 +899,13 @@ func moduleIdentity(ctx context.Context, source *dagger.ModuleSource, configForm
 		return scopedModuleIdentity{}, err
 	}
 	resolvedPin := ""
+	origin := string(kind)
 	if requiresPin {
+		repository, err := source.CloneRef(ctx)
+		if err != nil {
+			return scopedModuleIdentity{}, fmt.Errorf("read module repository: %w", err)
+		}
+		origin += "\x00" + repository
 		resolvedPin, err = source.Pin(ctx)
 		if err != nil {
 			return scopedModuleIdentity{}, fmt.Errorf("read resolved module pin: %w", err)
@@ -908,6 +917,7 @@ func moduleIdentity(ctx context.Context, source *dagger.ModuleSource, configForm
 	return scopedModuleIdentity{
 		Name: name, OriginalName: originalName, SourceSubpath: rebased,
 		SourceDigest: digest, ConfigFormat: configFormat, ResolvedPin: resolvedPin,
+		Origin: origin,
 	}, nil
 }
 

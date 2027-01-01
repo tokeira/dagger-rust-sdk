@@ -14,11 +14,20 @@ Dagger SDKs while keeping implementation policy in Rust.
 | Generation modes are explicit | Missing introspection selects checked committed generation; present introspection selects private legacy generation. Neither mode silently falls through. |
 | Dependency resolution is locked | Runtime verification requires `Cargo.lock`, checks with `cargo metadata --locked`, and builds with `cargo build --locked`. |
 | Mutable inputs arrive late | Schema, project, and request inputs are mounted after immutable tools and policy. |
-| Build caches are not runtime state | Cargo registry, Git, and target caches remain on the builder. A fresh digest-pinned runtime receives only the stripped binary and runtime manifest. |
+| Builds of one module share caches | Cargo registry, Git, and target caches are keyed by the build image, the target, and the module's origin, path and name, not by its source. A build first removes the local packages' earlier output, because Cargo compares file times and would otherwise keep a binary of an earlier version. |
+| Build caches are not runtime state | Those caches remain on the builder. A fresh digest-pinned runtime receives only the stripped binary and runtime manifest. |
 | Credentials cannot become artifacts | Control data, runtime identity, cache keys, and generated files contain no credentials. Unsafe Cargo output becomes a bounded typed diagnostic; no socket, secret, Cargo home, or cache enters the runtime. |
 | Runtime shape is fixed | The image clears inherited arguments, installs one entrypoint, and uses the engine-owned work directory and platform target. |
 
-`crates/dagger-sdk-engine/tests/runtime_properties.rs` exercises these decisions: the
+A build runs code: the build scripts and procedural macros of the module and its
+dependencies can write to the module's caches, which its later builds read. A module from a
+Git source shares them only with other versions from the same repository. Modules in a local
+workspace with one path and one name share them, as successive commits on a CI engine do, so
+give untrusted changes an engine of their own.
+
+`crates/dagger-sdk-engine/tests/runtime_rebuild.rs` builds versions of a module in one
+target directory with the host's Cargo and runs each.
+`crates/dagger-sdk-engine/tests/runtime_properties.rs` exercises the other decisions: the
 generation-mode state machine, the locked build on the pinned toolchain and target,
 secret-free provenance and redacted output, and a runtime that receives only its binary
 and provenance. `runtime/main_test.go` checks that a module's identity leaves out only
@@ -274,7 +283,8 @@ Git workspace:
     workspace, and nothing else changes. `dagger generate` fails and names the second crate
     until the module's `dagger-module.toml` includes its directory. Then it brings
     `Cargo.lock` in step, the module answers with both crates, and a second run changes
-    nothing.
+    nothing. An edit of the workspace's crate changes the answer without compiling the one
+    from crates.io again.
 
 The README's `ci` module is a fuller module check: `test` against PostgreSQL, `build`,
 and `publish` to a registry that only the engine can reach

@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "sha256:d3bebbbb9ef09800610b4d3ece4a029cc02211d29f0f2157dbe2652c6c6310a3",
+  "descriptor_digest": "sha256:77b8ce74ce5cfd241a91743fe2b4b3abb607a310c9ba9be2a26d4297a7a22daa",
   "documentation": "Continuous integration for the Rust SDK for Dagger, built with the SDK itself.\n\nEvery function runs inside the Dagger engine, so the same calls work from a laptop, a CI\nrunner, or a managed engine. Orchestration, secrets, and engine provisioning stay outside\nthe module, in `.dagger/engine.sh` and the pipelines that call it. The one engine the\nmodule starts itself is the later-engine step's, a service of the engine that runs it.\nPublishing stays outside too: `package` prepares a release's archives, and `published`\nproves the release afterwards.",
   "format_version": 1,
   "types": {
@@ -63,7 +63,7 @@
               "optional": false,
               "source": {
                 "column": 9,
-                "line": 205,
+                "line": 206,
                 "path": "src/lib.rs"
               },
               "ty": {
@@ -86,7 +86,7 @@
           "role": "check",
           "source": {
             "column": 18,
-            "line": 201,
+            "line": 202,
             "path": "src/lib.rs"
           },
           "wire_name": "acceptanceCheck"
@@ -126,7 +126,7 @@
           "role": "check",
           "source": {
             "column": 18,
-            "line": 192,
+            "line": 193,
             "path": "src/lib.rs"
           },
           "wire_name": "gatesCheck"
@@ -143,7 +143,7 @@
               "optional": false,
               "source": {
                 "column": 9,
-                "line": 224,
+                "line": 225,
                 "path": "src/lib.rs"
               },
               "ty": {
@@ -168,7 +168,7 @@
           "role": "ordinary",
           "source": {
             "column": 18,
-            "line": 220,
+            "line": 221,
             "path": "src/lib.rs"
           },
           "wire_name": "laterEngine"
@@ -185,7 +185,7 @@
               "optional": false,
               "source": {
                 "column": 9,
-                "line": 250,
+                "line": 251,
                 "path": "src/lib.rs"
               },
               "ty": {
@@ -210,7 +210,7 @@
           "role": "ordinary",
           "source": {
             "column": 18,
-            "line": 244,
+            "line": 245,
             "path": "src/lib.rs"
           },
           "wire_name": "package"
@@ -227,7 +227,7 @@
               "optional": false,
               "source": {
                 "column": 89,
-                "line": 269,
+                "line": 270,
                 "path": "src/lib.rs"
               },
               "ty": {
@@ -252,7 +252,7 @@
           "role": "ordinary",
           "source": {
             "column": 18,
-            "line": 266,
+            "line": 267,
             "path": "src/lib.rs"
           },
           "wire_name": "published"

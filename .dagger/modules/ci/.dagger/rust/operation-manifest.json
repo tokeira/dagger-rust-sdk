@@ -1,7 +1,7 @@
 {
   "artifacts": {
     "workspace/.dagger/modules/ci/src/bin/dagger-module.rs": {
-      "digest": "sha256:6b930d22abc860d4a4c61a0bc81a599b4c32aea9883834b3df5e17293a33b212",
+      "digest": "sha256:e5ac2cfff18d5312304009a0cc8c6c7b96fa77c7375f86a20359a7101bc81d2d",
       "kind": "rust-source",
       "ownership": "generator"
     },
@@ -11,42 +11,42 @@
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/generated-module-assets.json": {
-      "digest": "sha256:065030af2814b7b33f60a10fbe13e07412de1a9d28233c57504583faa51bb898",
+      "digest": "sha256:b3b4488cba604ce7ecc60bf7cbf096597376d9467150059ea80a6ed8eaed2033",
       "kind": "control-manifest",
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/mod.rs": {
-      "digest": "sha256:078d709eb398ce13daf01658f7b076369e5db07d379211a63b96f54bc177225d",
+      "digest": "sha256:9bd09bd6e48ae7aadb8485999018866d4202cba5ee4f8b78fd4de991980632df",
       "kind": "rust-source",
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/module-introspection.json": {
-      "digest": "sha256:360e0d4d76d2bf5b22b568f139c09390e1fc9871edeef8329f4787d9858a6b8a",
+      "digest": "sha256:d260bb6c0c1f300839400c80aebfc643490c68fc05e5fa592b06e8451e2a2ccc",
       "kind": "control-manifest",
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/module_codec.rs": {
-      "digest": "sha256:b27873e2427a19552d3a14fa03d1afa812b24a803ec81c04b0cfb725b26c956b",
+      "digest": "sha256:cd95e60c60822340fb257ee8a2be87640d06076edef867e13e56759e2932dcef",
       "kind": "rust-source",
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/module_context.rs": {
-      "digest": "sha256:09b103bba38592248cdf41cdaae993bc8210e4d013b2e3261f82ad1e19677d29",
+      "digest": "sha256:82a3063943e596e7eaca7cae9abeab7f10b14e29e9b6c7aba334d9a35b0335a6",
       "kind": "rust-source",
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/module_descriptor.rs": {
-      "digest": "sha256:056fba26c67a6accd6620224b4b165217a0291c8eb114e4bd6e1de719208a054",
+      "digest": "sha256:83eff6a5b473d8dd9a5cdcbfba208524acb2aa13581257c9cf9bc982ea849023",
       "kind": "rust-source",
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/module_dispatch.rs": {
-      "digest": "sha256:fa85271e105246ec135c162c4155657daec1099d33751953b8b2a4dfb641f314",
+      "digest": "sha256:59f2a2faf67485ad4fd460129c8deb91fc2373010fa31ec264ee5f236c69951c",
       "kind": "rust-source",
       "ownership": "generator"
     },
     "workspace/.dagger/modules/ci/src/dagger_generated/module_registration.rs": {
-      "digest": "sha256:a6aa33fc76a6efc873c3f57c32eda6bdccb0dcb6c65688e1c1b28b81edb7d5c3",
+      "digest": "sha256:a36c5e75af724bcb2d913d8da31624e392ea2d8d5897691f32c037539c8ba482",
       "kind": "rust-source",
       "ownership": "generator"
     }
@@ -56,9 +56,9 @@
     "engine_source_digest": "sha256:b18385058db7535240e4076b5c675cc127694bd356e0d3a8ac418878a3acbd7b",
     "version": "0.10.0"
   },
-  "input_digest": "sha256:9a5ecdbd8e66808c66906ea8283a73c8a8a599411cd621071744fdc45aa93c0a",
+  "input_digest": "sha256:fefbbd2d2fe5d5898897af06828c15c2258dbb402518a5f1986afef8a23a71c5",
   "mode": "checked-generated",
-  "module_source_digest": "sha256:b06465de78510a7346851b3b8153a48172352c4457b8fd5b1c85a9d090ad2425",
+  "module_source_digest": "sha256:c849b83cf9b2428b9e7d4f3f02fcc7b193b58ea0dfca33683dd7c1ab48ef4661",
   "operation": "generate-module",
   "output_root": "workspace/.dagger/modules/ci",
   "post_work": [
@@ -76,7 +76,7 @@
         ],
         "toolchain": "1.101.0"
       },
-      "result_digest": "sha256:fafa9a2196a3feedacec828751139fff8696fa40b320a18745eb52f00e636dc6"
+      "result_digest": "sha256:8ae0e2541f4bd637e700210e5dd74db57e5762ddd60b869ab3352ab667e2db37"
     }
   ],
   "sdk_dependency": {

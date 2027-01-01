@@ -8,9 +8,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
+
+// packageName is a Cargo package name, which Cargo never reads as an option.
+var packageName = regexp.MustCompile(`^[\p{L}_][\p{L}\p{N}_-]*$`)
 
 // PublishedSDKDependency is the immutable public crate source selected while the
 // SDK content is built. Fields which do not belong to the selected source stay empty.
@@ -77,6 +82,7 @@ type EngineDiagnostic struct {
 type RuntimeBuildPlan struct {
 	FormatVersion      uint32   `json:"format_version"`
 	CargoArgs          []string `json:"cargo_args"`
+	CleanArgs          []string `json:"clean_args"`
 	BinaryRelativePath string   `json:"binary_relative_path"`
 }
 
@@ -176,7 +182,7 @@ func validateEngineDiagnostic(diagnostic EngineDiagnostic, depth int) error {
 	return nil
 }
 
-// DecodeRuntimeBuildPlan admits only the Cargo vector authored by the Rust verifier.
+// DecodeRuntimeBuildPlan admits only the Cargo vectors authored by the Rust verifier.
 func DecodeRuntimeBuildPlan(data []byte) (RuntimeBuildPlan, error) {
 	var complete map[string]any
 	if err := decodeCanonical(data, &complete); err != nil {
@@ -186,7 +192,8 @@ func DecodeRuntimeBuildPlan(data []byte) (RuntimeBuildPlan, error) {
 	if err := json.Unmarshal(data, &value); err != nil {
 		return RuntimeBuildPlan{}, fmt.Errorf("project runtime plan: %w", err)
 	}
-	if value.FormatVersion != 1 || value.BinaryRelativePath != "release/dagger-module" || !validCargoArgs(value.CargoArgs) {
+	if value.FormatVersion != 1 || value.BinaryRelativePath != "release/dagger-module" || !validCargoArgs(value.CargoArgs) ||
+		!validCleanArgs(value.CleanArgs, value.CargoArgs) {
 		return RuntimeBuildPlan{}, fmt.Errorf("runtime plan differs from the closed Cargo contract")
 	}
 	return value, nil
@@ -312,6 +319,22 @@ func validCargoArgs(args []string) bool {
 		args[3] == "--package" && args[4] != "" && args[5] == "--bin" && args[6] == "dagger-module" &&
 		args[7] == "--release" && args[8] == "--locked" && args[9] == "--target" && args[10] != "" &&
 		args[11] == "--target-dir" && args[12] == "/var/lib/dagger/rust/target"
+}
+
+// validCleanArgs admits the removal of named packages from the place where the build
+// puts its output, and nothing else. Without a package Cargo would empty the directory.
+func validCleanArgs(args, build []string) bool {
+	const fixed = 9
+	if len(args) <= fixed || (len(args)-fixed)%2 != 0 ||
+		args[0] != "clean" || !slices.Equal(args[1:3], build[1:3]) || !slices.Equal(args[3:fixed], build[7:]) {
+		return false
+	}
+	for index := fixed; index < len(args); index += 2 {
+		if args[index] != "--package" || !packageName.MatchString(args[index+1]) {
+			return false
+		}
+	}
+	return true
 }
 
 func normalizedOrDot(candidate string) bool {

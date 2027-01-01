@@ -307,7 +307,13 @@ fn runtime_typestate_requires_lock_toolchain_manifest_and_owned_binary() {
     let temporary = tempfile::tempdir().unwrap();
     let root_path = temporary.path().canonicalize().unwrap();
     fs::create_dir_all(root_path.join("workspace-5/src/bin")).unwrap();
-    fs::write(root_path.join("workspace-5/Cargo.lock"), "# locked\n").unwrap();
+    fs::write(
+        root_path.join("workspace-5/Cargo.lock"),
+        "version = 4\n\n[[package]]\nname = \"example\"\nversion = \"1.0.0\"\n\
+         source = \"registry+https://github.com/rust-lang/crates.io-index\"\n\n\
+         [[package]]\nname = \"module\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
     let source = b"fn main() {}\n";
     fs::write(
         root_path.join("workspace-5/src/bin/dagger-module.rs"),
@@ -340,4 +346,8 @@ fn runtime_typestate_requires_lock_toolchain_manifest_and_owned_binary() {
     )
     .unwrap();
     assert_eq!(promoted.toolchain.as_str(), "1.101.0");
+    assert_eq!(
+        promoted.local_packages,
+        BTreeSet::from(["module".parse().unwrap()])
+    );
 }

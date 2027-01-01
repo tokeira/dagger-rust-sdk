@@ -6,7 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use dagger_sdk_engine::project::toolchain::{ToolchainDeclaration, select_toolchain};
 use dagger_sdk_engine::runtime::{
-    redact_runtime_output, runtime_boundary_is_clean, runtime_cargo_arguments, runtime_codegen_mode,
+    redact_runtime_output, runtime_boundary_is_clean, runtime_cargo_arguments,
+    runtime_clean_arguments, runtime_codegen_mode,
 };
 use dagger_sdk_engine::*;
 use proptest::prelude::*;
@@ -77,6 +78,14 @@ proptest! {
         prop_assert_eq!(&args[3..8], &["--package", corpus.runtime_project.discovered.target_package.name.as_str(), "--bin", "dagger-module", "--release"]);
         prop_assert_eq!(&args[8..], &["--locked", "--target", "x86_64-unknown-linux-gnu", "--target-dir", "/var/lib/dagger/rust/target"]);
         prop_assert!(!args.iter().any(|argument| argument.contains(';') || argument.contains("--workspace")));
+
+        // The cleaning vector differs from it only in what it does: it reads the same
+        // manifest and lockfile and names the same profile, target and directory.
+        let clean = runtime_clean_arguments(&corpus.runtime_project, &corpus.provenance_input.target);
+        prop_assert_eq!(clean[0].as_str(), "clean");
+        prop_assert_eq!(&clean[1..3], &args[1..3]);
+        prop_assert_eq!(&clean[3..9], &args[7..]);
+        prop_assert_eq!(&clean[9..], &["--package", "module", "--package", "shared"]);
     }
 
     // Semantically equal ordered models retain one canonical plan regardless of map
