@@ -836,36 +836,31 @@ async fn selected_checks(workspace: &Container) -> Result<(), ModuleError> {
         .stdout()
         .await
         .map_err(step_failure)?;
-    let check = format!("dagger {}", listing.join(" "));
-    // Each row selects one item with `--<module> --<item flag>=<key>`, followed by the
-    // check's description as a `#` comment.
-    let mut selectors: Vec<(&str, &str)> = output
+    // Each row is the command that runs one item's check, followed by the check's
+    // description as a `#` comment.
+    let mut rows: Vec<&str> = output
         .lines()
         .filter(|line| !line.starts_with('#'))
-        .filter_map(|line| {
-            let selection = line
-                .split_once('#')
-                .map_or(line, |(selection, _)| selection);
-            selection.split_whitespace().last()?.split_once('=')
-        })
         .collect();
-    selectors.sort_by_key(|(_, key)| *key);
-    let flag = match selectors.as_slice() {
-        [(flag, "a"), (b, "b"), (c, "c")] if flag == b && flag == c => *flag,
-        _ => {
-            return Err(check_failed(
-                &check,
-                format!("printed {output:?}, not one row for each of a, b and c"),
-            ));
-        }
-    };
+    rows.sort_unstable();
+    let listed = rows.len() == 3
+        && ["a", "b", "c"].iter().zip(&rows).all(|(key, row)| {
+            row.starts_with(&format!(
+                "dagger check 'dag://#GateItem.verify&gate-item={key}'"
+            ))
+        });
+    if !listed {
+        return Err(check_failed(
+            &format!("dagger {}", listing.join(" ")),
+            format!("printed {output:?}, not one row for each of a, b and c"),
+        ));
+    }
     let selected = [
-        "check".to_owned(),
-        "gate/items/verify".to_owned(),
-        format!("{flag}=a"),
-        format!("{flag}=b"),
+        "check",
+        "gate/items/verify",
+        "--gate-item=a",
+        "--gate-item=b",
     ];
-    let selected: Vec<&str> = selected.iter().map(String::as_str).collect();
     let (run, _) = tokio::try_join!(
         async {
             dagger(workspace, &selected)
