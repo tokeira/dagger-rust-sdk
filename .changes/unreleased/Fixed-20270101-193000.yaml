@@ -1,0 +1,7 @@
+kind: Fixed
+body: |
+    A program can connect while another client's session is open. When the SDK started the Dagger CLI from its own cache, it kept the cache locked until the session ended, so a second client, in the same program or in another one, waited until the first was closed. The lock now ends when the CLI has started.
+time: 2027-01-01T19:30:00Z
+custom:
+    Author: iw
+    PR: "75"

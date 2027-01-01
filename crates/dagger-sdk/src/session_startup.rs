@@ -2,9 +2,9 @@
 //!
 //! The first stdout record is consumed into session parameters under a 64 KiB bound;
 //! those bytes never enter the diagnostic router. From successful spawn until explicit
-//! transfer, one armed owner contains the child, all pipes, the selected executable
-//! lease, and every worker handle. Failure and cancellation therefore share one cleanup
-//! path instead of relying on detached Tokio tasks.
+//! transfer, one armed owner contains the child, all pipes, and every worker handle.
+//! Failure and cancellation therefore share one cleanup path instead of relying on
+//! detached Tokio tasks.
 
 use std::error::Error;
 use std::fmt;
@@ -22,7 +22,6 @@ use tokio::task::JoinHandle;
 
 use crate::connection::{EngineConnectionError, EngineConnectionErrorKind};
 use crate::diagnostic::{DiagnosticFailureKind, DiagnosticRouter, DiagnosticSnapshot, StreamKind};
-use crate::discovery::LaunchExecutable;
 use crate::launch::{
     CliSessionStart, ProcessSpawner, RetryClock, SessionSpawnError, SpawnSuccess, SpawnedProcess,
     spawn_with_retry,
@@ -544,7 +543,6 @@ pub(crate) struct PendingResources {
     stderr: Option<ChildStderr>,
     stdout_task: Option<JoinHandle<StreamOutcome>>,
     stderr_task: Option<JoinHandle<StreamOutcome>>,
-    executable: Option<LaunchExecutable>,
     router: Arc<DiagnosticRouter>,
     armed: bool,
 }
@@ -555,9 +553,7 @@ impl PendingResources {
         options: CliLaunchRequest,
         initial_secrets: Vec<Vec<u8>>,
     ) -> Self {
-        let SpawnSuccess {
-            output, executable, ..
-        } = spawned;
+        let SpawnSuccess { output, .. } = spawned;
         let SpawnedProcess {
             child,
             stdin,
@@ -579,7 +575,6 @@ impl PendingResources {
             stderr: Some(stderr),
             stdout_task: None,
             stderr_task: None,
-            executable: Some(executable),
             router,
             armed: true,
         };
@@ -640,7 +635,6 @@ impl PendingResources {
             stdin: self.stdin.take(),
             stdout_task: self.stdout_task.take(),
             stderr_task: self.stderr_task.take(),
-            executable: self.executable.take(),
             router: Arc::clone(&self.router),
         }
     }
@@ -659,7 +653,6 @@ impl PendingResources {
                 let _ = handle.await;
             }
         }
-        self.executable.take();
     }
 }
 
@@ -673,7 +666,6 @@ impl Drop for PendingResources {
             self.stdin.take(),
             self.stdout_task.take(),
             self.stderr_task.take(),
-            self.executable.take(),
         );
     }
 }
@@ -714,7 +706,6 @@ pub(crate) struct SessionResources {
     stdin: Option<ChildStdin>,
     stdout_task: Option<JoinHandle<StreamOutcome>>,
     stderr_task: Option<JoinHandle<StreamOutcome>>,
-    executable: Option<LaunchExecutable>,
     router: Arc<DiagnosticRouter>,
 }
 
@@ -841,7 +832,6 @@ impl SessionResources {
             }
         }
         order_outcomes(&mut outcomes);
-        self.executable.take();
         let report = SessionCloseReport {
             stream_outcomes: outcomes,
             child_failure,
@@ -885,7 +875,6 @@ impl Drop for SessionResources {
             self.stdin.take(),
             self.stdout_task.take(),
             self.stderr_task.take(),
-            self.executable.take(),
         );
     }
 }
@@ -895,7 +884,6 @@ fn reap_on_drop(
     stdin: Option<ChildStdin>,
     stdout_task: Option<JoinHandle<StreamOutcome>>,
     stderr_task: Option<JoinHandle<StreamOutcome>>,
-    executable: Option<LaunchExecutable>,
 ) {
     drop(stdin);
     if let Some(child) = &mut child {
@@ -918,9 +906,8 @@ fn reap_on_drop(
             if let Some(task) = stderr_task {
                 let _ = task.await;
             }
-            drop(executable);
         });
     }
     // Outside a runtime, kill-on-drop and aborted worker handles are the synchronous
-    // backstop. The lease is released only after termination has at least begun.
+    // backstop.
 }

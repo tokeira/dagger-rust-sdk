@@ -2,6 +2,7 @@
 
 use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
+use std::fs::{File, TryLockError};
 use std::future::Future;
 use std::io;
 use std::path::PathBuf;
@@ -18,7 +19,8 @@ use crate::discovery::{
 use crate::errors::{CliDiscoveryError, CliDiscoveryErrorKind, DiscoveryPathRole};
 use crate::launch::{
     CliLaunchProjection, CliProvisioner, CliSessionStart, CompatibilityResolver, ProcessSpawner,
-    RetryClock, SessionSpawnError, SpawnErrorKind, select_compiled_cli, spawn_with_retry,
+    RetryClock, SessionSpawnError, SpawnErrorKind, TokioRetryClock, select_compiled_cli,
+    spawn_with_retry,
 };
 use crate::preflight::{ConnectionPlan, PreflightContext, ProcessInputs, preflight_with};
 use crate::provisioning_control::ProvisioningCancellation;
@@ -579,4 +581,62 @@ fn compatibility_warning_names_the_version_and_the_caveat() {
     .into_owned();
     assert!(warning.contains("1.0.1"));
     assert!(warning.contains("version compatibility is not guaranteed"));
+}
+
+/// Starts nothing, and records whether another process could have taken the cache's lock.
+struct LockProbe {
+    contender: File,
+    held: bool,
+}
+
+impl ProcessSpawner<()> for LockProbe {
+    fn spawn(&mut self, _projection: &CliLaunchProjection) -> io::Result<()> {
+        self.held = matches!(self.contender.try_lock(), Err(TryLockError::WouldBlock));
+        Ok(())
+    }
+}
+
+// Every client that takes the CLI from the cache locks it. A lock kept any longer than the
+// start of the CLI makes the second client wait until the first one's session ends.
+#[test]
+fn a_started_cli_leaves_the_cache_to_the_next_client() {
+    let cache = tempfile::tempdir().expect("cache fixture");
+    let open = || {
+        File::options()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(cache.path().join("lock"))
+            .expect("lock file opens")
+    };
+    let lock = open();
+    lock.try_lock().expect("the client locks the cache");
+    let mut spawner = LockProbe {
+        contender: open(),
+        held: false,
+    };
+    let start = CliSessionStart::new(
+        crate::launch::SelectedCli::explicit(LaunchExecutable::cached(
+            cache.path().join("dagger"),
+            lock,
+        )),
+        launch_request(None, None, None, None, None, None, None),
+    );
+    let projection = start.projection();
+    let (selected, _) = start.into_parts();
+    let (executable, _) = selected.into_parts();
+    let _running = runtime()
+        .block_on(spawn_with_retry(
+            executable,
+            &projection,
+            &mut spawner,
+            &TokioRetryClock,
+            &ProvisioningCancellation::new(),
+        ))
+        .expect("the CLI starts");
+    assert!(spawner.held, "the lock is held while the CLI starts");
+    spawner
+        .contender
+        .try_lock()
+        .expect("the next client can lock the cache");
 }

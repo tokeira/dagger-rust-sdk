@@ -3,7 +3,8 @@
 //! A compiled release has one compatibility escape hatch: checksum-manifest 403/404
 //! may select the canonical `dagger` executable from the captured PATH snapshot. The
 //! selected executable and any cache lease then remain one owned value through the
-//! bounded spawn state machine; neither fallback nor retry can reconsider a source.
+//! bounded spawn state machine; neither fallback nor retry can reconsider a source. The
+//! lease ends with the spawn, because every other client of the cache waits for it.
 
 use std::error::Error;
 use std::ffi::{OsStr, OsString};
@@ -496,11 +497,10 @@ impl RetryClock for TokioRetryClock {
     }
 }
 
-/// Successful spawn plus the selected executable whose lease remains owned.
+/// Successful spawn.
 #[derive(Debug)]
 pub(crate) struct SpawnSuccess<T> {
     pub(crate) output: T,
-    pub(crate) executable: LaunchExecutable,
     #[cfg_attr(
         not(test),
         expect(dead_code, reason = "read only through test-observation accessors")
@@ -666,6 +666,8 @@ impl Error for SessionSpawnError {
 }
 
 /// Spawns once for ordinary failures and at most ten times for native executable-busy.
+///
+/// The executable's cache lease is held until the process has started, and no longer.
 pub(crate) async fn spawn_with_retry<T, S, C>(
     executable: LaunchExecutable,
     projection: &CliLaunchProjection,
@@ -685,11 +687,8 @@ where
         attempts += 1;
         match spawner.spawn(projection) {
             Ok(output) => {
-                return Ok(SpawnSuccess {
-                    output,
-                    executable,
-                    attempts,
-                });
+                drop(executable);
+                return Ok(SpawnSuccess { output, attempts });
             }
             Err(error) if error.kind() == io::ErrorKind::ExecutableFileBusy => {
                 if attempts == MAX_SPAWN_ATTEMPTS {

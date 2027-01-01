@@ -122,8 +122,8 @@ never joins an archive-controlled path to the cache root.
 Cache hits are validated without following symlinks and need no network access. Cache
 misses download outside the cross-process lock, then lock, revalidate, flush, set native
 permissions, and atomically publish. The executable and lock lease remain owned through
-spawn so retention cannot replace the file between validation and execution. Retention
-runs under the same lock and may remove only older SDK-managed entries; failure is a
+spawn so retention cannot replace the file between validation and execution, and end
+there, so that clients with sessions of their own can run side by side. Retention runs under the same lock and may remove only older SDK-managed entries; failure is a
 non-fatal redacted diagnostic.
 
 ## Session control and diagnostics
