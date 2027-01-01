@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 
@@ -25,10 +26,10 @@ impl SchemaName {
     }
 }
 
-impl TryFrom<&str> for SchemaName {
-    type Error = ();
+impl FromStr for SchemaName {
+    type Err = ();
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         let mut bytes = value.bytes();
         let Some(first) = bytes.next() else {
             return Err(());
@@ -39,6 +40,14 @@ impl TryFrom<&str> for SchemaName {
             return Err(());
         }
         Ok(Self(value.to_owned()))
+    }
+}
+
+impl TryFrom<&str> for SchemaName {
+    type Error = ();
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        value.parse()
     }
 }
 

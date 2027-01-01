@@ -13,7 +13,7 @@ import (
 const (
 	// rustSDKBuildImage matches the digest-pinned builder the engine-packaged content
 	// uses, so a self-built content root compiles the same helper from the same inputs.
-	rustSDKBuildImage = "rust:1.99.1-bookworm@sha256:e12566d5abc17a0da741628782cdb504b68b8961f5bfcf677936bf3e8b32de29"
+	rustSDKBuildImage = "rust:1.101.0-bookworm@sha256:2c873f08f668851095c2df73442a1a3097ba696d5a3ad46b05b52b69cf6b2e19"
 	// releaseRepository publishes the SDK's crates.io releases, each from its tag.
 	// Forks carry the same tags, so only this repository's tags name a release.
 	releaseRepository = "https://github.com/tokeira/dagger-rust-sdk"

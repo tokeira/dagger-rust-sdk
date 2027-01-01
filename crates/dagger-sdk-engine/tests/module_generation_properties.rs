@@ -52,7 +52,7 @@ impl OperationPostWork for HostRustfmt {
             panic!("module rendering admits only formatter post-work")
         };
         let mut command = Command::new("rustup");
-        command.args(["run", "1.99.1", "rustfmt", "--edition", "2024"]);
+        command.args(["run", "1.101.0", "rustfmt", "--edition", "2024"]);
         for file in files {
             command.arg(root.regular_file(file).unwrap());
         }
@@ -446,7 +446,7 @@ async fn an_edited_generated_file_that_generation_would_rewrite_is_refused() {
 fn initialize(directory: &Path) -> String {
     let module_root = RelativeOperationPath::parse(MODULE_ROOT).unwrap();
     let toolchain = ToolchainSelection::TargetDefault {
-        toolchain: "1.99.1".parse().unwrap(),
+        toolchain: "1.101.0".parse().unwrap(),
     };
     let plan = plan_initialization(InitializationInputs {
         module_root: &module_root,
@@ -557,7 +557,7 @@ fn target() -> TargetIdentity {
         dagger_revision: FullRevision::new(REVISION).unwrap(),
         engine_version: ExactVersion::new("1.0.1").unwrap(),
         rust_sdk_version: ExactVersion::new("0.9.0").unwrap(),
-        rust_toolchain: ExactRustToolchain::new("1.99.1").unwrap(),
+        rust_toolchain: ExactRustToolchain::new("1.101.0").unwrap(),
         core_schema_digest: Sha256Digest::new(CORE_SCHEMA_DIGEST).unwrap(),
     }
 }

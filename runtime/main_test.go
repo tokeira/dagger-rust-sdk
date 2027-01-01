@@ -23,7 +23,7 @@ func TestGenerationRequestKeepsAuthoringSemanticsInRust(t *testing.T) {
 		DaggerRevision:   strings.Repeat("a", 40),
 		EngineVersion:    "1.0.0-beta.11.rust.5",
 		RustSDKVersion:   "1.0.0-beta.11.rust.5",
-		RustToolchain:    "1.99.1",
+		RustToolchain:    "1.101.0",
 		CoreSchemaDigest: "sha256:" + strings.Repeat("b", 64),
 		SDKDependency: metadata.PublishedSDKDependency{
 			Source:       "registry",
@@ -131,7 +131,7 @@ func TestGenerationRequestForwardsOnlyAnAdmissibleEngineRelease(t *testing.T) {
 	descriptor := metadata.EngineSource{
 		FormatVersion: 1, Repository: "https://github.com/dagger/dagger",
 		DaggerRevision: strings.Repeat("a", 40), EngineVersion: "1.0.1",
-		RustSDKVersion: "1.0.0-beta.11.rust.5", RustToolchain: "1.99.1",
+		RustSDKVersion: "1.0.0-beta.11.rust.5", RustToolchain: "1.101.0",
 		CoreSchemaDigest: "sha256:" + strings.Repeat("b", 64),
 		SDKDependency: metadata.PublishedSDKDependency{
 			Source: "registry", Registry: "crates-io", Package: "tokeira-dagger-sdk", ExactVersion: "1.0.0-beta.11.rust.5",
@@ -266,7 +266,7 @@ func TestPackageClientsRequestIsTheDocumentRustDecodes(t *testing.T) {
 		DaggerRevision:   "ac669653c462624f8d14a656e209b40791fba451",
 		EngineVersion:    "1.0.1",
 		RustSDKVersion:   "0.9.0",
-		RustToolchain:    "1.99.1",
+		RustToolchain:    "1.101.0",
 		CoreSchemaDigest: "sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78",
 		SDKDependency: metadata.PublishedSDKDependency{
 			Source:       "registry",

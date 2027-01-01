@@ -4,7 +4,7 @@
 [![crates.io](https://img.shields.io/crates/v/tokeira-dagger-sdk)](https://crates.io/crates/tokeira-dagger-sdk)
 [![docs.rs](https://img.shields.io/docsrs/tokeira-dagger-sdk)](https://docs.rs/tokeira-dagger-sdk)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![MSRV 1.99.1](https://img.shields.io/badge/MSRV-1.99.1-orange?logo=rust)](Cargo.toml)
+[![MSRV 1.101.0](https://img.shields.io/badge/MSRV-1.101.0-orange?logo=rust)](Cargo.toml)
 [![Dagger v1.0.1 or later](https://img.shields.io/badge/Dagger-v1.0.1%20or%20later-informational)](https://github.com/dagger/dagger/tree/v1.0.1)
 [![Built with Codex & Claude](https://img.shields.io/badge/built%20with-Codex%20%26%20Claude-blueviolet)](#built-with-claude)
 
@@ -32,7 +32,7 @@ use std::process::ExitCode;
 use dagger_sdk::{Container, HostDirectoryOpts, Query, QueryError};
 
 /// Every check runs on one toolchain, pinned like the project's `rust-toolchain.toml`.
-const RUST_IMAGE: &str = "rust:1.99.1-bookworm";
+const RUST_IMAGE: &str = "rust:1.101.0-bookworm";
 
 // The gate a change must pass. Each check is one Cargo subcommand with a target
 // directory of its own, so the checks run concurrently without waiting on Cargo's
@@ -147,7 +147,7 @@ use dagger_sdk::{
 };
 
 /// Every step builds on one toolchain, pinned like the service's `rust-toolchain.toml`.
-const RUST_IMAGE: &str = "rust:1.99.1-bookworm";
+const RUST_IMAGE: &str = "rust:1.101.0-bookworm";
 
 /// What the reviewer holds each change to.
 const STANDARDS: &str = "You review changes to the api service before they merge. \

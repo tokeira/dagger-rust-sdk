@@ -15,7 +15,6 @@ note: required by a bound in `require_expected_fingerprint`
   --> tests/fixtures/module_authoring/fail/fingerprint_mismatch.rs:16:13
    |
 13 | fn require_expected_fingerprint<T>()
-   |    ---------------------------- required by a bound in this function
 ...
 16 |             Fingerprint = dagger_sdk::__private::AuthoringFingerprint<0>,
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `require_expected_fingerprint`

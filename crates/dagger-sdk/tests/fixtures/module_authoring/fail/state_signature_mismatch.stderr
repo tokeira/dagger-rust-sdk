@@ -15,7 +15,6 @@ note: required by a bound in `require_expected_state`
   --> tests/fixtures/module_authoring/fail/state_signature_mismatch.rs:15:50
    |
 13 | fn require_expected_state<T>()
-   |    ---------------------- required by a bound in this function
 14 | where
 15 |     T: dagger_sdk::__private::ModuleObjectBridge<PersistentState = (u64,)>,
    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `require_expected_state`

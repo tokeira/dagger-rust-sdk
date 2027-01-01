@@ -350,8 +350,8 @@ fn repository_security_inputs_cover_derived_shipped_graph() {
             "go:sdk/rust/runtime" => {
                 RUNTIME_GO_MOD.contains("module rust-sdk") && !RUNTIME_GO_SUM.is_empty()
             }
-            "image:rust-1.99.1" => RUNTIME_POLICY.contains(
-                "rust:1.99.1-bookworm@sha256:e12566d5abc17a0da741628782cdb504b68b8961f5bfcf677936bf3e8b32de29",
+            "image:rust-1.101.0" => RUNTIME_POLICY.contains(
+                "rust:1.101.0-bookworm@sha256:2c873f08f668851095c2df73442a1a3097ba696d5a3ad46b05b52b69cf6b2e19",
             ),
             "distribution:rust-sdk" => {
                 CI_MODULE.contains("pub async fn gates(")
@@ -524,7 +524,7 @@ fn package_identity(seed: u8, fork: bool) -> PackageIdentity {
         dagger_revision,
         engine_version: value("1.0.0-beta.11.rust.5"),
         rust_sdk_version: value("1.0.0-beta.11.rust.5"),
-        rust_toolchain: value("1.99.1"),
+        rust_toolchain: value("1.101.0"),
         sdk_dependency,
         core_schema_digest: digest(seed, 200),
     }

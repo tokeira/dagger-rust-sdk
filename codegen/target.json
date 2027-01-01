@@ -5,7 +5,7 @@
   "engine_version": "v1.0.1",
   "rust_edition": "2024",
   "rust_sdk_version": "0.9.0",
-  "rust_version": "1.99.1",
+  "rust_version": "1.101.0",
   "schema_digest": "sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78",
   "schema_version": "v1.0.1"
 }

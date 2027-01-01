@@ -22,7 +22,7 @@ use serde_json::Value;
 
 /// The runtime's digest-pinned builder, so CI compiles with the inputs module builds use.
 const RUST_IMAGE: &str =
-    "rust:1.99.1-bookworm@sha256:e12566d5abc17a0da741628782cdb504b68b8961f5bfcf677936bf3e8b32de29";
+    "rust:1.101.0-bookworm@sha256:2c873f08f668851095c2df73442a1a3097ba696d5a3ad46b05b52b69cf6b2e19";
 /// The Go release the runtime's `go.mod` names.
 const GO_IMAGE: &str = "golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452";
 const CARGO_DENY_VERSION: &str = "0.19.9";
@@ -65,7 +65,7 @@ const GREETER_DEPENDENCY: &str = "[[dependencies]]\nname = \"greeter\"\nsource =
 /// The manifest of an existing crate that `dagger module init` adopts, with a dependency
 /// of its own.
 const EXISTING_MANIFEST: &str = "[package]\nname = \"existing\"\nversion = \"0.1.0\"\n\
-    edition = \"2024\"\nrust-version = \"1.99.1\"\n\n[dependencies]\nserde = \"1\"\n";
+    edition = \"2024\"\nrust-version = \"1.101.0\"\n\n[dependencies]\nserde = \"1\"\n";
 /// A toolchain file naming a Rust release older than the SDK's minimum.
 const OLD_TOOLCHAIN: &str = "[toolchain]\nchannel = \"1.96.0\"\nprofile = \"minimal\"\n";
 /// The password in a dependency URL that `dagger module init` must refuse without printing.
@@ -1600,7 +1600,7 @@ async fn init_refusals(
 
     let credential = async {
         let manifest = format!(
-            "{}rust-version = \"1.99.1\"\n\n[dependencies]\n\
+            "{}rust-version = \"1.101.0\"\n\n[dependencies]\n\
              dagger-sdk = {{ package = \"tokeira-dagger-sdk\", \
              git = \"https://user:{CREDENTIAL}@{REPOSITORY}\", rev = \"{commit}\" }}\n",
             crate_manifest("credential")
