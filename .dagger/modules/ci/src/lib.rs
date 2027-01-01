@@ -1715,6 +1715,10 @@ async fn readme_module(
         "/api",
         runtime,
     );
+    let replay = format!(
+        "--model={}",
+        approving_replay(&reviewer_standards(&module)?)
+    );
     let service = commit_all(
         &dagger(&service, &["-y", "module", "init", "rust", "--name", "ci"]),
         "initialize ci module",
@@ -1751,7 +1755,6 @@ async fn readme_module(
         ],
         "api 0.1.0",
     );
-    let replay = format!("--model={}", approving_replay());
     let reviewer = async {
         prints(
             &service,
@@ -1776,12 +1779,26 @@ const APPROVAL: &str = "The change is sound.\n\nAPPROVE";
 
 /// A model for the README module's `review` that replays a recorded conversation in which
 /// the reviewer approves: one of the engine's `recording/` models, which need no provider.
-fn approving_replay() -> String {
+/// The engine compares a recording with the whole conversation, so it opens with the
+/// reviewer's system prompt.
+fn approving_replay(standards: &str) -> String {
     let conversation = serde_json::json!([
+        {"role": "SYSTEM", "content": [{"kind": "TEXT", "text": standards}]},
         {"role": "USER", "content": [{"kind": "TEXT", "text": "Review the change."}]},
         {"role": "ASSISTANT", "content": [{"kind": "TEXT", "text": APPROVAL}]},
     ]);
     format!("recording/{}", base64(conversation.to_string().as_bytes()))
+}
+
+/// The system prompt of the README module's reviewer: its `STANDARDS` literal, with the
+/// continued lines joined as the compiler joins them.
+fn reviewer_standards(module: &str) -> Result<String, ModuleError> {
+    let missing = || ModuleError::new("the README's module has no STANDARDS literal".to_owned());
+    let (_, text) = module
+        .split_once("const STANDARDS: &str = \"")
+        .ok_or_else(missing)?;
+    let (literal, _) = text.split_once("\";").ok_or_else(missing)?;
+    Ok(literal.split("\\\n").map(str::trim_start).collect())
 }
 
 /// Standard base64, with padding.
