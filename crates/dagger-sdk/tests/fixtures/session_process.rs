@@ -120,7 +120,7 @@ fn serve_request(mut stream: TcpStream) {
     }
 
     let body =
-        br#"{"data":{"version":"v1.0.0-beta.27+400b82d6","__schemaVersion":"v1.0.0-beta.27"}}"#;
+        br#"{"data":{"version":"v1.0.1+ac669653","__schemaVersion":"v1.0.1"}}"#;
     let response = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()

@@ -146,7 +146,7 @@ pub fn render_module_client(
 // than as a compiler error in the package's generated code. The engine names a
 // module's types and constructor after the module (`Namer.NamespaceObject` in
 // core/gqlformat.go and `ModuleObject.Install` in core/object.go of dagger/dagger at
-// v1.0.0-beta.27), so nothing in the package can rename them.
+// v1.0.1), so nothing in the package can rename them.
 fn refuse_client_collisions(plan: &VisibleSchemaPlan) -> Result<(), DiagnosticSet> {
     let mut diagnostics = Vec::new();
     let mut owned = 0_usize;

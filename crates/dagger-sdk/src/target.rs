@@ -73,7 +73,7 @@ impl ExactTarget {
         &self.revision
     }
 
-    /// Returns the API view the compiled bindings consume, such as `v1.0.0-beta.27`.
+    /// Returns the API view the compiled bindings consume, such as `v1.0.1`.
     pub(crate) fn schema_version(&self) -> &str {
         &self.schema_version
     }

@@ -18,17 +18,17 @@ fn checked_target_compiles_complete_coordinate_inventory() {
     let inventory = plan.schema().inventory();
 
     assert_eq!(inventory.query_roots, 1);
-    assert_eq!(inventory.named_types, 139);
+    assert_eq!(inventory.named_types, 153);
     assert_eq!(inventory.scalars, 9);
-    assert_eq!(inventory.objects, 94);
-    assert_eq!(inventory.interfaces, 3);
-    assert_eq!(inventory.enums, 28);
+    assert_eq!(inventory.objects, 105);
+    assert_eq!(inventory.interfaces, 4);
+    assert_eq!(inventory.enums, 30);
     assert_eq!(inventory.input_objects, 5);
-    assert_eq!(inventory.fields, 935);
-    assert_eq!(inventory.arguments, 815);
+    assert_eq!(inventory.fields, 1018);
+    assert_eq!(inventory.arguments, 871);
     assert_eq!(inventory.input_fields, 22);
-    assert_eq!(inventory.enum_values, 118);
-    assert_eq!(inventory.interface_edges, 109);
+    assert_eq!(inventory.enum_values, 129);
+    assert_eq!(inventory.interface_edges, 119);
     assert_eq!(inventory.directives, 18);
     assert_eq!(inventory.directive_arguments, 15);
 }

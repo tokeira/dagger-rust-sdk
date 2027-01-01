@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `Workspace` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "A Dagger workspace detected from the current working directory or constructed from a Directory."]
 #[derive(Clone)]
 pub struct Workspace {
@@ -10,7 +10,7 @@ pub struct Workspace {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceArtifactsOpts {
-    #[doc = "Only include artifacts matching these path patterns, as with checks and services. A path selects that path and its children.\n\n`None` omits GraphQL field `include`."]
+    #[doc = "Include whole matrix addresses or path patterns. A path selects itself and its children.\n\n`None` omits GraphQL field `include`."]
     pub include: Option<Vec<String>>,
 }
 impl WorkspaceArtifactsOpts {
@@ -216,7 +216,7 @@ pub struct WorkspaceSearchOpts {
     pub globs: Option<Vec<String>>,
     #[doc = "Enable case-insensitive matching.\n\n`None` omits GraphQL field `insensitive` and preserves engine default `Boolean(false)`."]
     pub insensitive: Option<bool>,
-    #[doc = "Limit the number of results to return\n\n`None` omits GraphQL field `limit`."]
+    #[doc = "Limit the number of results to return.\n\nWithout a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.\n\n`None` omits GraphQL field `limit`."]
     pub limit: Option<i64>,
     #[doc = "Interpret the pattern as a literal string instead of a regular expression.\n\n`None` omits GraphQL field `literal` and preserves engine default `Boolean(false)`."]
     pub literal: Option<bool>,
@@ -318,9 +318,9 @@ impl WorkspaceWithClientOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceWithCommitOpts {
-    #[doc = "Author and committer email. Defaults to git config user.email in the calling client's working directory, otherwise dagger@localhost.\n\n`None` omits GraphQL field `authorEmail`."]
+    #[doc = "Author and committer email. Defaults to git config user.email in the calling client's working directory, otherwise dagger@localhost. A module or agent gets that default only with the owner's approval, otherwise &lt;agent&gt;@&lt;trace ID&gt;.\n\n`None` omits GraphQL field `authorEmail`."]
     pub author_email: Option<String>,
-    #[doc = "Author and committer name. Defaults to git config user.name in the calling client's working directory, otherwise Dagger.\n\n`None` omits GraphQL field `authorName`."]
+    #[doc = "Author and committer name. Defaults to git config user.name in the calling client's working directory, otherwise Dagger. A module or agent gets that default only with the owner's approval, otherwise the asking agent's name.\n\n`None` omits GraphQL field `authorName`."]
     pub author_name: Option<String>,
     #[doc = "Add a Signed-off-by trailer using the commit author's name and email.\n\n`None` omits GraphQL field `signoff` and preserves engine default `Boolean(false)`."]
     pub signoff: Option<bool>,
@@ -1288,7 +1288,7 @@ impl Workspace {
             selection: query,
         }
     }
-    #[doc = "Create a Git commit from a changeset and return a stable workspace with HEAD advanced.\n\nThe changeset is three-way merged into both HEAD and the frozen working tree. Compatible unselected edits remain uncommitted; incoming changes need not already be in the working tree. Conflicts with either tree fail without modifying the workspace. Empty changesets, or changes already present in HEAD, fail with nothing to commit.\n\nA local workspace is snapshotted automatically before committing; untracked files require interactive approval. The host checkout is not modified.\n\nMissing author fields are resolved from Git config in the calling client's working directory at commit time, then recorded explicitly for reproducible commits. Unconfigured fields default to Dagger and dagger@localhost.\n\nSelects GraphQL field `withCommit` on `Workspace`."]
+    #[doc = "Create a Git commit from a changeset and return a stable workspace with HEAD advanced.\n\nThe changeset is three-way merged into both HEAD and the frozen working tree. Compatible unselected edits remain uncommitted; incoming changes need not already be in the working tree. Conflicts with either tree fail without modifying the workspace. Empty changesets, or changes already present in HEAD, fail with nothing to commit.\n\nA local workspace is snapshotted automatically before committing; untracked files require interactive approval. The host checkout is not modified.\n\nMissing author fields are resolved from Git config in the calling client's working directory at commit time, then recorded explicitly for reproducible commits. Unconfigured fields default to Dagger and dagger@localhost. When a module or an agent commits, that identity is used only with the owner's approval; if it is denied or cannot be asked, the commit is attributed to the agent that asked, as &lt;agent&gt;@&lt;trace ID&gt; named for the agent (for a module without an agent, the module's name; otherwise dagger), or as Dagger &lt;dagger@localhost&gt; outside a trace.\n\nSelects GraphQL field `withCommit` on `Workspace`."]
     #[must_use]
     pub fn with_commit(
         &self,
@@ -1338,7 +1338,7 @@ impl Workspace {
             selection: query,
         }
     }
-    #[doc = "Integrate source commits into this workspace and return the result, preserving this workspace's uncommitted changes and metadata.\n\nFast-forward when the selected commits include all new ancestors of their tip; otherwise cherry-pick them oldest first. Already integrated commits and patches already present are skipped. Any conflict fails the operation. Source uncommitted changes are not transferred; merge them explicitly if needed. Use compareCommitsFrom to preview the integration.\n\nA local receiver is snapshotted automatically; untracked files require interactive approval. The checkout is not modified. Export the result with an explicit path to write it to a checkout.\n\nCherry-picks preserve the source author and author date, use the calling client's Git config for committer identity, and reuse the source committer date for reproducible hashes. Origin trailers track cherry-picked commits. Divergent merge commits require manual integration.\n\nSelects GraphQL field `withCommitsFrom` on `Workspace`."]
+    #[doc = "Integrate source commits into this workspace and return the result, preserving this workspace's uncommitted changes and metadata.\n\nFast-forward when the selected commits include all new ancestors of their tip; otherwise cherry-pick them oldest first. Already integrated commits and patches already present are skipped. Any conflict fails the operation. Source uncommitted changes are not transferred; merge them explicitly if needed. Use compareCommitsFrom to preview the integration.\n\nA local receiver is snapshotted automatically; untracked files require interactive approval. The checkout is not modified. Export the result with an explicit path to write it to a checkout.\n\nCherry-picks preserve the source author and author date, use the calling client's Git config for committer identity, and reuse the source committer date for reproducible hashes. When a module or an agent pulls, that identity is used only with the owner's approval, otherwise the commits are attributed to the agent that asked (see withCommit); a fast-forward commits nothing and needs no committer. Origin trailers track cherry-picked commits. Divergent merge commits require manual integration.\n\nSelects GraphQL field `withCommitsFrom` on `Workspace`."]
     #[must_use]
     pub fn with_commits_from(
         &self,
@@ -1639,7 +1639,7 @@ impl Workspace {
             selection: query,
         }
     }
-    #[doc = "Return this workspace with a directory mounted read-only at the given path, without mutating the source.\n\nMounted content is readable through the normal workspace file tools but shadows the source at the mount path and stays out of the pending changeset: it never appears in changes, is never exported, and cannot be modified.\n\nSelects GraphQL field `withMountedDirectory` on `Workspace`."]
+    #[doc = "Return this workspace with a directory mounted at the given path, without mutating the source.\n\nMounted content is readable and editable through the normal workspace file tools but shadows the source at the mount path and stays out of the pending changeset: neither it nor edits to it appear in changes or are exported. Use withoutMount to remove the mount.\n\nSelects GraphQL field `withMountedDirectory` on `Workspace`."]
     #[must_use]
     pub fn with_mounted_directory(
         &self,
@@ -1654,7 +1654,7 @@ impl Workspace {
             selection: query,
         }
     }
-    #[doc = "Return this workspace with a file mounted read-only at the given path, without mutating the source.\n\nMounted content is readable through the normal workspace file tools but shadows the source at the mount path and stays out of the pending changeset: it never appears in changes, is never exported, and cannot be modified.\n\nSelects GraphQL field `withMountedFile` on `Workspace`."]
+    #[doc = "Return this workspace with a file mounted at the given path, without mutating the source.\n\nMounted content is readable and editable through the normal workspace file tools but shadows the source at the mount path and stays out of the pending changeset: neither it nor edits to it appear in changes or are exported. Use withoutMount to remove the mount.\n\nSelects GraphQL field `withMountedFile` on `Workspace`."]
     #[must_use]
     pub fn with_mounted_file(
         &self,
@@ -1720,7 +1720,7 @@ impl Workspace {
             selection: query,
         }
     }
-    #[doc = "Return this workspace with the given Git-compatible patch file applied, without mutating the source.\n\nPaths in the patch are relative to the workspace root, whatever its cwd, as `git diff` writes them. Patching a path at or under a mount is an error.\n\nSelects GraphQL field `withPatchFile` on `Workspace`.\n\n**Experimental:** This API is highly experimental and may be removed or replaced entirely."]
+    #[doc = "Return this workspace with the given Git-compatible patch file applied, without mutating the source.\n\nPaths in the patch are relative to the workspace root, whatever its cwd, as `git diff` writes them. Sections for paths in a mount apply to the mounted content; a section cannot move a file across a mount boundary or delete a mount point.\n\nSelects GraphQL field `withPatchFile` on `Workspace`.\n\n**Experimental:** This API is highly experimental and may be removed or replaced entirely."]
     #[must_use]
     pub fn with_patch_file(
         &self,

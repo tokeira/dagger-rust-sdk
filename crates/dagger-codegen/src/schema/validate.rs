@@ -31,17 +31,17 @@ const MAX_DEFAULT_DEPTH: usize = 64;
 // prevents an otherwise valid omission and addition from quietly redefining the target.
 const EXACT_INVENTORY: CoordinateInventory = CoordinateInventory {
     query_roots: 1,
-    named_types: 139,
+    named_types: 153,
     scalars: 9,
-    objects: 94,
-    interfaces: 3,
-    enums: 28,
+    objects: 105,
+    interfaces: 4,
+    enums: 30,
     input_objects: 5,
-    fields: 935,
-    arguments: 815,
+    fields: 1018,
+    arguments: 871,
     input_fields: 22,
-    enum_values: 118,
-    interface_edges: 109,
+    enum_values: 129,
+    interface_edges: 119,
     directives: 18,
     directive_arguments: 15,
 };
@@ -1326,7 +1326,7 @@ fn canonicalize_applications(
             // The target marks every plain field of a module's object with
             // @trivialResolveField and defines no directive of that name
             // (`trivialFieldDirectiveName` and `objField` in core/object.go
-            // @ 400b82d6f3c09ef096d2f59b3e920267b5969bf4). It is an engine-internal
+            // @ ac669653c462624f8d14a656e209b40791fba451). It is an engine-internal
             // marker, which the engine's MCP server reads (`describeObject` in
             // core/mcp.go). A module that depends on another is served that module's
             // fields with it. It changes nothing a caller sends or receives, so the
@@ -1366,7 +1366,7 @@ fn canonicalize_applications(
         // the module's other types (the interface case of `namespaceTypeDef` in
         // core/module.go and `InterfaceType.Install` in core/interface.go, served by
         // `Interface.TypeDefinition` in dagql/interfaces.go
-        // @ 400b82d6f3c09ef096d2f59b3e920267b5969bf4). There it states the module that
+        // @ ac669653c462624f8d14a656e209b40791fba451). There it states the module that
         // owns the interface, which is all the SourceMap policy reads and which takes
         // no part in a coordinate's wire contract, so it is admitted on an interface
         // type; every other undeclared location still fails.
@@ -1491,7 +1491,7 @@ fn allows_engine_source_map_omission(
 
     // The target declares every sourceMap input non-null, but its dynamic schema
     // merger stamps module-owned types with only this discriminator
-    // (core/schematool.go @ 400b82d6f3c09ef096d2f59b3e920267b5969bf4). Keeping the
+    // (core/schematool.go @ ac669653c462624f8d14a656e209b40791fba451). Keeping the
     // exception conditional on a valued module argument prevents it from weakening
     // ordinary GraphQL required-argument validation.
     supplied.get(&module).is_some_and(Option::is_some)

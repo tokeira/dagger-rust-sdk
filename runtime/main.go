@@ -104,7 +104,7 @@ func (sdk *RustSDK) GenerateScope(
 		return nil, fmt.Errorf("SDK scope is not confined to the workspace")
 	}
 	// The engine passes each scope its recorded clients (withSDKModuleClient in
-	// core/schema/workspace_sdk_module.go of dagger/dagger at v1.0.0-beta.27). A Cargo
+	// core/schema/workspace_sdk_module.go of dagger/dagger at v1.0.1). A Cargo
 	// package that is not a module has them generated; a module has them as dependencies.
 	if !isModule {
 		return sdk.generatedPackageClients(ctx, ws, scope, clients)
@@ -469,7 +469,7 @@ func moduleRuntimeSource(modSource *dagger.ModuleSource) runtimeReference {
 
 // isRemoteModuleReference follows the engine's classification of a module source
 // (core/gitref.FastKindCheck and core/workspace.IsLocalRef @
-// 400b82d6f3c09ef096d2f59b3e920267b5969bf4): a leading path marker or a dot-free
+// ac669653c462624f8d14a656e209b40791fba451): a leading path marker or a dot-free
 // source is a workspace path, and a Git scheme or a host ahead of the first
 // separator names a remote reference.
 func isRemoteModuleReference(source string) bool {

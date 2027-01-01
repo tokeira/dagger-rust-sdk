@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `AgentMessage` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "EXPERIMENTAL: Agent APIs are likely to change.\n\nA message delivered to an agent's mailbox."]
 #[derive(Clone)]
 pub struct AgentMessage {
@@ -37,9 +37,15 @@ impl From<AgentMessage> for crate::IdInput<super::NodeClient> {
     }
 }
 impl AgentMessage {
-    #[doc = "How the message conclusively landed: opened a new turn (STARTED), was absorbed into the running turn at a step boundary (STEERED), or queued behind it (QUEUED).\n\nBlocks until provider or native lifecycle evidence is conclusive. Once recorded, the result or cancellation error is immutable.\n\nSelects GraphQL field `delivery` on `AgentMessage`.\n\n**Experimental:** Agent APIs are likely to change."]
+    #[doc = "How the message conclusively landed: opened a new turn (STARTED), was absorbed into the running turn at a step boundary (STEERED), queued behind it (QUEUED), or, for a passive send, expired without entering the model's context (EXPIRED).\n\nBlocks until provider or native lifecycle evidence is conclusive. Once recorded, the result or cancellation error is immutable.\n\nSelects GraphQL field `delivery` on `AgentMessage`.\n\n**Experimental:** Agent APIs are likely to change."]
     pub async fn delivery(&self) -> Result<super::AgentMessageDelivery, crate::QueryError> {
         let query = self.selection.select("delivery");
+        query.execute(&self.session).await
+    }
+    #[doc = "Replace the text of a message you sent, keeping its ref, queue position and content blocks.\n\nReturns true if edited, false if the agent already took the message from its mailbox or discarded it. Edits never enqueue another message. Conversation history and already resolved replies are unchanged.\n\nOnly the original sender can edit pending mail. Non-agent callers share the user identity. Lifecycle events cannot be edited.\n\nSelects GraphQL field `edit` on `AgentMessage`.\n\n**Experimental:** Agent APIs are likely to change."]
+    pub async fn edit(&self, message: impl Into<String>) -> Result<bool, crate::QueryError> {
+        let query = self.selection.select("edit");
+        let query = query.arg("message", message.into());
         query.execute(&self.session).await
     }
     #[doc = "A unique identifier for this AgentMessage.\n\nSelects GraphQL field `id` on `AgentMessage`."]

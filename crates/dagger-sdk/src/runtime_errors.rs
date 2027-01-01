@@ -346,7 +346,7 @@ impl CompatibilityError {
         self.inner.observed.revision_prefix.as_deref()
     }
 
-    /// Returns the API view the compiled bindings require, such as `v1.0.0-beta.27`.
+    /// Returns the API view the compiled bindings require, such as `v1.0.1`.
     pub fn expected_view(&self) -> &str {
         &self.inner.target.view
     }

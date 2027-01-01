@@ -14,7 +14,7 @@ use dagger_sdk_engine::{
 
 /// A new module's manifest, as the adapter's `moduleManifest` writes it.
 const NEW_MODULE: &str = "name = \"gate\"\n\
-engineVersion = \"v1.0.0-beta.27\"\n\
+engineVersion = \"v1.0.1\"\n\
 \n\
 [runtime]\n\
 source = \"github.com/tokeira/dagger-rust-sdk/runtime@v0.9.0\"\n";
@@ -209,7 +209,7 @@ fn written_cases() -> Vec<Written> {
             rule: "comments and everything outside the dependency tables are kept byte for byte",
             manifest: "# The gate module.\n\
                  name = \"gate\"   # keep this spacing\n\
-                 engineVersion = 'v1.0.0-beta.27'\n\
+                 engineVersion = 'v1.0.1'\n\
                  include = [\n  \"../shared/**\", # shared sources\n]\n\
                  \n\
                  # The runtime, pinned by hand.\n\
@@ -241,7 +241,7 @@ fn written_cases() -> Vec<Written> {
             ],
             expected: "# The gate module.\n\
                  name = \"gate\"   # keep this spacing\n\
-                 engineVersion = 'v1.0.0-beta.27'\n\
+                 engineVersion = 'v1.0.1'\n\
                  include = [\n  \"../shared/**\", # shared sources\n]\n\
                  \n\
                  # The runtime, pinned by hand.\n\

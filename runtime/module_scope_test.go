@@ -109,9 +109,9 @@ func TestWorkspaceModulePathIsAbsoluteFromTheWorkspaceRoot(t *testing.T) {
 }
 
 func TestNewModuleManifestIsUnindented(t *testing.T) {
-	manifest := moduleManifest("gate", "1.0.0-beta.27", "github.com/tokeira/dagger-rust-sdk/runtime@v0.9.0")
+	manifest := moduleManifest("gate", "1.0.1", "github.com/tokeira/dagger-rust-sdk/runtime@v0.9.0")
 	want := "name = \"gate\"\n" +
-		"engineVersion = \"v1.0.0-beta.27\"\n\n" +
+		"engineVersion = \"v1.0.1\"\n\n" +
 		"[runtime]\n" +
 		"source = \"github.com/tokeira/dagger-rust-sdk/runtime@v0.9.0\"\n"
 	if manifest != want {

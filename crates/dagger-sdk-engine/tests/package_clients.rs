@@ -30,9 +30,9 @@ use dagger_sdk_engine::{
 };
 use sha2::{Digest as _, Sha256};
 
-const REVISION: &str = "400b82d6f3c09ef096d2f59b3e920267b5969bf4";
+const REVISION: &str = "ac669653c462624f8d14a656e209b40791fba451";
 const CORE_SCHEMA_DIGEST: &str =
-    "sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c";
+    "sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78";
 const PIN: &str = "1e6e0d5c7ccfe1c712c692c229fe2c0b35d55a4b";
 const PACKAGE: &str = "workspace/app";
 const MANIFEST: &str = "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n";
@@ -253,7 +253,7 @@ fn target() -> TargetIdentity {
         format_version: FormatVersion,
         repository: CanonicalRepositoryUrl::new("https://github.com/dagger/dagger").unwrap(),
         dagger_revision: FullRevision::new(REVISION).unwrap(),
-        engine_version: ExactVersion::new("1.0.0-beta.27").unwrap(),
+        engine_version: ExactVersion::new("1.0.1").unwrap(),
         rust_sdk_version: ExactVersion::new("0.9.0").unwrap(),
         rust_toolchain: ExactRustToolchain::new("1.99.1").unwrap(),
         core_schema_digest: Sha256Digest::new(CORE_SCHEMA_DIGEST).unwrap(),

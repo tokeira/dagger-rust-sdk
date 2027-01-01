@@ -660,6 +660,13 @@
           "directives": null,
           "interfaces": null,
           "kind": "OBJECT",
+          "name": "ArtifactMatrix",
+          "possibleTypes": null
+        },
+        {
+          "directives": null,
+          "interfaces": null,
+          "kind": "OBJECT",
           "name": "CurrentModule",
           "possibleTypes": null
         },

@@ -5,7 +5,7 @@
 [![docs.rs](https://img.shields.io/docsrs/tokeira-dagger-sdk)](https://docs.rs/tokeira-dagger-sdk)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![MSRV 1.99.1](https://img.shields.io/badge/MSRV-1.99.1-orange?logo=rust)](Cargo.toml)
-[![Dagger v1.0.0-beta.27 or later](https://img.shields.io/badge/Dagger-v1.0.0--beta.27%20or%20later-informational)](https://github.com/dagger/dagger/tree/v1.0.0-beta.27)
+[![Dagger v1.0.1 or later](https://img.shields.io/badge/Dagger-v1.0.1%20or%20later-informational)](https://github.com/dagger/dagger/tree/v1.0.1)
 [![Built with Codex & Claude](https://img.shields.io/badge/built%20with-Codex%20%26%20Claude-blueviolet)](#built-with-claude)
 
 Rust SDK for [Dagger](https://dagger.io), maintained by Tokeira. Not affiliated with
@@ -13,7 +13,7 @@ Dagger, Inc.
 
 This workspace contains the SDK, its code generator, module-authoring runtime,
 module-client generator, and engine integration. The current SDK version is `0.9.0`.
-Its bindings target the Dagger `v1.0.0-beta.27` API, and it runs on a `v1.0.0-beta.27` or
+Its bindings target the Dagger `v1.0.1` API, and it runs on a `v1.0.1` or
 a later 1.x engine, as [Engine compatibility](#engine-compatibility) describes.
 
 Application users normally depend on [`tokeira-dagger-sdk`](crates/dagger-sdk). The client is
@@ -325,13 +325,13 @@ manifest; their exact commands are listed in [`examples/README.md`](examples/REA
 ## Engine compatibility
 
 Each SDK release compiles its bindings against the API view of one Dagger release, its
-target, which for this one is `v1.0.0-beta.27`. From `v1.0.0-beta.22`, each Dagger release
+target, which for this one is `v1.0.1`. From `v1.0.0-beta.22`, each Dagger release
 has an API view of its own and keeps serving the views of earlier releases, so the SDK
 runs on an engine of its target release and on any later 1.x engine that serves the
 target's view.
 
 - A module selects its view with `engineVersion` in its `dagger-module.toml`.
-  `dagger module init` writes the SDK's target, `engineVersion = "v1.0.0-beta.27"`, and
+  `dagger module init` writes the SDK's target, `engineVersion = "v1.0.1"`, and
   the module keeps it until it moves to an SDK release with another target.
 - A client gets the view of the Dagger CLI release that opened its session. The CLI that
   the SDK provisions is always its target release. Under `dagger run`, it is the CLI
@@ -349,8 +349,8 @@ target's view.
   generated files stay current. Generation refuses a change to anything the SDK binds,
   such as a removed or retyped field, a changed default, or a new enum value.
 
-The acceptance runs on a stock `v1.0.0-beta.27` engine, and on that engine reporting
-itself as `v1.0.0-beta.28` while it serves the `v1.0.0-beta.27` view, as
+The acceptance runs on a stock `v1.0.1` engine, and on that engine reporting
+itself as `v1.0.2` while it serves the `v1.0.1` view, as
 [`docs/ci.md`](docs/ci.md) describes. Changes that a later release makes outside the API
 view, such as to how it runs modules, show only on that release's own engine.
 

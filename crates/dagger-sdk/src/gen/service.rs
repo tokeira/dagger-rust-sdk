@@ -1,33 +1,10 @@
 //! Generated bindings owned by the GraphQL `Service` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
-#[doc = "A content-addressed service providing TCP connectivity."]
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
+#[doc = "A set of named endpoints with one lifecycle. The service starts when a client needs one of its endpoints, and stops when no client needs it."]
 #[derive(Clone)]
 pub struct Service {
     pub(crate) session: crate::lifecycle::SessionHandle,
     pub(crate) selection: crate::query::Selection,
-}
-#[doc = "Owned optional arguments for GraphQL operation `Service.endpoint`; reuse does not mutate caller state."]
-#[derive(Clone, Debug, Default)]
-#[non_exhaustive]
-pub struct ServiceEndpointOpts {
-    #[doc = "The exposed port number for the endpoint\n\n`None` omits GraphQL field `port`."]
-    pub port: Option<i64>,
-    #[doc = "Return a URL with the given scheme, eg. http for [http://](http://)\n\n`None` omits GraphQL field `scheme` and preserves engine default `String(\"\")`."]
-    pub scheme: Option<String>,
-}
-impl ServiceEndpointOpts {
-    #[doc = "Sets GraphQL argument `port` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_port(mut self, value: i64) -> Self {
-        self.port = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `scheme` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_scheme(mut self, value: impl Into<String>) -> Self {
-        self.scheme = Some(value.into());
-        self
-    }
 }
 #[doc = "Owned optional arguments for GraphQL operation `Service.ports`; reuse does not mutate caller state."]
 #[derive(Clone, Debug, Default)]
@@ -78,12 +55,20 @@ impl ServiceTerminalOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct ServiceUpOpts {
+    #[doc = "Listen on all host interfaces (0.0.0.0). Other machines can then connect to the forwarded ports.\n\n`None` omits GraphQL field `allInterfaces` and preserves engine default `Boolean(false)`."]
+    pub all_interfaces: Option<bool>,
     #[doc = "List of frontend/backend port mappings to forward.\n\nFrontend is the port accepting traffic on the host, backend is the service port.\n\n`None` omits GraphQL field `ports` and preserves engine default `List(\\[\\])`."]
     pub ports: Option<Vec<super::PortForward>>,
     #[doc = "Bind each tunnel port to a random port on the host.\n\n`None` omits GraphQL field `random` and preserves engine default `Boolean(false)`."]
     pub random: Option<bool>,
 }
 impl ServiceUpOpts {
+    #[doc = "Sets GraphQL argument `allInterfaces` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_all_interfaces(mut self, value: bool) -> Self {
+        self.all_interfaces = Some(value);
+        self
+    }
     #[doc = "Sets GraphQL argument `ports` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_ports(mut self, value: Vec<super::PortForward>) -> Self {
@@ -133,27 +118,39 @@ impl From<Service> for crate::IdInput<super::SyncerClient> {
     }
 }
 impl Service {
-    #[doc = "Retrieves an endpoint that clients can use to reach this container.\n\nIf no port is specified, the first exposed port is used. If none exist an error is returned.\n\nIf a scheme is specified, a URL is returned. Otherwise, a host:port pair is returned.\n\nSelects GraphQL field `endpoint` on `Service`."]
-    pub async fn endpoint(&self) -> Result<String, crate::QueryError> {
-        let query = self.selection.select("endpoint");
-        query.execute(&self.session).await
+    #[doc = "The endpoint with this name.\n\nSelects GraphQL field `endpointByName` on `Service`."]
+    #[must_use]
+    pub fn endpoint_by_name(&self, name: impl Into<String>) -> super::ServiceEndpoint {
+        let query = self.selection.select("endpointByName");
+        let query = query.arg("name", name.into());
+        super::ServiceEndpoint {
+            session: self.session.clone(),
+            selection: query,
+        }
     }
-    #[doc = "Executes GraphQL operation `endpoint` with a borrowed, reusable `ServiceEndpointOpts` value."]
-    pub async fn endpoint_opts(
-        &self,
-        opts: &ServiceEndpointOpts,
-    ) -> Result<String, crate::QueryError> {
-        let query = self.selection.select("endpoint");
-        let query = if let Some(value) = &opts.port {
-            query.arg("port", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.scheme {
-            query.arg("scheme", value)
-        } else {
-            query
-        };
+    #[doc = "The endpoint with this Unix socket binding path. Fails if no endpoint or more than one endpoint matches.\n\nSelects GraphQL field `endpointByPath` on `Service`."]
+    #[must_use]
+    pub fn endpoint_by_path(&self, path: impl Into<String>) -> super::ServiceEndpoint {
+        let query = self.selection.select("endpointByPath");
+        let query = query.arg("path", path.into());
+        super::ServiceEndpoint {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "The endpoint with this TCP binding port. Fails if no endpoint or more than one endpoint matches.\n\nSelects GraphQL field `endpointByPort` on `Service`."]
+    #[must_use]
+    pub fn endpoint_by_port(&self, port: i64) -> super::ServiceEndpoint {
+        let query = self.selection.select("endpointByPort");
+        let query = query.arg("port", port);
+        super::ServiceEndpoint {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "The names of the endpoints.\n\nSelects GraphQL field `endpoints` on `Service`."]
+    pub async fn endpoints(&self) -> Result<Vec<String>, crate::QueryError> {
+        let query = self.selection.select("endpoints");
         query.execute(&self.session).await
     }
     #[doc = "Retrieves a hostname which can be used by clients to reach this container.\n\nSelects GraphQL field `hostname` on `Service`."]
@@ -269,6 +266,11 @@ impl Service {
     #[doc = "Executes GraphQL operation `up` with a borrowed, reusable `ServiceUpOpts` value."]
     pub async fn up_opts(&self, opts: &ServiceUpOpts) -> Result<(), crate::QueryError> {
         let query = self.selection.select("up");
+        let query = if let Some(value) = &opts.all_interfaces {
+            query.arg("allInterfaces", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.ports {
             query.arg("ports", value)
         } else {
@@ -281,11 +283,62 @@ impl Service {
         };
         query.execute_void(&self.session).await
     }
+    #[doc = "Add an endpoint, or replace the endpoint with this name.\n\nThe endpoint keeps its backend: services that share endpoints of one container start that container one time.\n\nSelects GraphQL field `withEndpoint` on `Service`."]
+    #[must_use]
+    pub fn with_endpoint(
+        &self,
+        endpoint: impl Into<crate::IdInput<super::ServiceEndpoint>>,
+        name: impl Into<String>,
+    ) -> super::Service {
+        let query = self.selection.select("withEndpoint");
+        let query = query.arg_id_input("endpoint", endpoint.into());
+        let query = query.arg("name", name.into());
+        super::Service {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Rename an endpoint. The new name must not belong to another endpoint.\n\nSelects GraphQL field `withEndpointName` on `Service`."]
+    #[must_use]
+    pub fn with_endpoint_name(
+        &self,
+        new_name: impl Into<String>,
+        old_name: impl Into<String>,
+    ) -> super::Service {
+        let query = self.selection.select("withEndpointName");
+        let query = query.arg("newName", new_name.into());
+        let query = query.arg("oldName", old_name.into());
+        super::Service {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
     #[doc = "Configures a hostname which can be used by clients within the session to reach this container.\n\nSelects GraphQL field `withHostname` on `Service`."]
     #[must_use]
     pub fn with_hostname(&self, hostname: impl Into<String>) -> super::Service {
         let query = self.selection.select("withHostname");
         let query = query.arg("hostname", hostname.into());
+        super::Service {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Set the TCP binding port of an existing endpoint. The server port stays the same.\n\nSelects GraphQL field `withTcpPort` on `Service`."]
+    #[must_use]
+    pub fn with_tcp_port(&self, name: impl Into<String>, port: i64) -> super::Service {
+        let query = self.selection.select("withTcpPort");
+        let query = query.arg("name", name.into());
+        let query = query.arg("port", port);
+        super::Service {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Remove the endpoint with this name.\n\nSelects GraphQL field `withoutEndpoint` on `Service`."]
+    #[must_use]
+    pub fn without_endpoint(&self, name: impl Into<String>) -> super::Service {
+        let query = self.selection.select("withoutEndpoint");
+        let query = query.arg("name", name.into());
         super::Service {
             session: self.session.clone(),
             selection: query,

@@ -577,28 +577,28 @@ proptest! {
 
         let validator = CompatibilityValidator::exact().expect("generated target is valid");
         let target = validator.expected_view().to_owned();
-        let later = "v1.0.0-beta.28".to_owned();
+        let later = "v1.0.2".to_owned();
         let uppercase_still_hex = revision.bytes().all(|byte| byte.is_ascii_digit());
         let (version, view, expected) = match case {
-            0 => (format!("v1.0.0-beta.27+{revision}"), Some(target.clone()), None),
-            1 => (format!("1.0.0-beta.27+{revision}"), Some(target.clone()), None),
-            2 => (format!("v1.0.0-beta.28+{revision}"), Some(target.clone()), None),
-            3 => (format!("v1.0.0+{revision}"), Some(target.clone()), None),
+            0 => (format!("v1.0.1+{revision}"), Some(target.clone()), None),
+            1 => (format!("1.0.1+{revision}"), Some(target.clone()), None),
+            2 => (format!("v1.0.2+{revision}"), Some(target.clone()), None),
+            3 => (format!("v1.1.0-beta.1+{revision}"), Some(target.clone()), None),
             4 => (format!("v1.4.2+{revision}"), Some(target.clone()), None),
-            5 => (format!("v1.0.0-beta.26+{revision}"), Some(target.clone()), Some(EngineTooOld)),
+            5 => (format!("v1.0.0+{revision}"), Some(target.clone()), Some(EngineTooOld)),
             // Engines that predate per-release views state the bare major view.
             6 => (format!("v1.0.0-beta.21+{revision}"), Some("v1.0.0".to_owned()), Some(EngineTooOld)),
             7 => (format!("v2.0.0+{revision}"), Some(target.clone()), Some(VersionMismatch)),
-            8 => (format!("v1.0.0-beta.28+{revision}"), Some(later.clone()), Some(ViewMismatch)),
-            9 => (format!("v1.0.0-beta.28+{revision}"), Some("v1.0.0-beta.26".to_owned()), Some(ViewMismatch)),
-            10 => ("v1.0.0-beta.28".to_owned(), Some(target.clone()), Some(Unverified)),
-            11 => (format!("v1.0.0-beta.28+{revision}.dirty"), Some(target.clone()), Some(Unverified)),
+            8 => (format!("v1.0.2+{revision}"), Some(later.clone()), Some(ViewMismatch)),
+            9 => (format!("v1.0.2+{revision}"), Some("v1.0.0".to_owned()), Some(ViewMismatch)),
+            10 => ("v1.0.2".to_owned(), Some(target.clone()), Some(Unverified)),
+            11 => (format!("v1.0.2+{revision}.dirty"), Some(target.clone()), Some(Unverified)),
             // A known view mismatch wins over a waivable provenance gap.
-            12 => (format!("v1.0.0-beta.28+{revision}.dirty"), Some(later.clone()), Some(ViewMismatch)),
-            13 => (format!("v1.0.0-beta.28+{revision}"), None, Some(Unverified)),
+            12 => (format!("v1.0.2+{revision}.dirty"), Some(later.clone()), Some(ViewMismatch)),
+            13 => (format!("v1.0.2+{revision}"), None, Some(Unverified)),
             14 => (format!("v1.0.0-beta.25+{revision}"), None, Some(EngineTooOld)),
             15 => (
-                format!("v1.0.0-beta.27+{}", revision.to_ascii_uppercase()),
+                format!("v1.0.1+{}", revision.to_ascii_uppercase()),
                 Some(target.clone()),
                 (!uppercase_still_hex).then_some(Unverified),
             ),
@@ -608,7 +608,7 @@ proptest! {
         prop_assert_eq!(result.as_ref().err().map(CompatibilityError::kind), expected);
         if let Err(error) = &result {
             prop_assert_eq!(error.expected_view(), target.as_str());
-            prop_assert_eq!(error.expected_version().to_string(), "1.0.0-beta.27");
+            prop_assert_eq!(error.expected_version().to_string(), "1.0.1");
         }
 
         let mut data = json!({ "version": version });
@@ -635,7 +635,7 @@ fn compatibility_falls_back_to_the_release_when_the_view_field_is_unknown() {
             None,
         ),
         (
-            "v1.0.0-beta.28+abcdef12",
+            "v1.0.2+abcdef12",
             CompatibilityErrorKind::Unverified,
             Some(CompatibilityEvidenceGap::MissingView),
         ),
@@ -660,8 +660,8 @@ fn compatibility_falls_back_to_the_release_when_the_view_field_is_unknown() {
 
     let connection = QueryScriptedConnection::new(
         RawResponse::new(ResponseData::Value(json!({
-            "version": "v1.0.0-beta.27+abcdef12",
-            "__schemaVersion": "v1.0.0-beta.27",
+            "version": "v1.0.1+abcdef12",
+            "__schemaVersion": "v1.0.1",
         }))),
         None,
     );
@@ -788,31 +788,31 @@ fn compatibility_messages_name_the_engine_and_the_remedy() {
     };
 
     assert_eq!(
-        message("v1.0.0-beta.28+abcdef12", Some("v1.0.0-beta.28")),
-        "the engine serves the v1.0.0-beta.28 API view, and this Rust SDK requires the \
-         v1.0.0-beta.27 view: a module selects its view with engineVersion = \
-         \"v1.0.0-beta.27\" in its dagger-module.toml, and a client gets the view of the \
+        message("v1.0.2+abcdef12", Some("v1.0.2")),
+        "the engine serves the v1.0.2 API view, and this Rust SDK requires the \
+         v1.0.1 view: a module selects its view with engineVersion = \
+         \"v1.0.1\" in its dagger-module.toml, and a client gets the view of the \
          Dagger CLI release that opened its session",
     );
     assert_eq!(
         message("v1.0.0-beta.25+abcdef12", Some("v1.0.0-beta.25")),
-        "the engine is v1.0.0-beta.25+abcdef12, older than v1.0.0-beta.27, the earliest \
+        "the engine is v1.0.0-beta.25+abcdef12, older than v1.0.1, the earliest \
          Dagger release this Rust SDK supports",
     );
     assert_eq!(
         message("v1.0.0-beta.21+abcdef12", Some("v1.0.0")),
-        "the engine is v1.0.0-beta.21+abcdef12, older than v1.0.0-beta.27, the earliest \
+        "the engine is v1.0.0-beta.21+abcdef12, older than v1.0.1, the earliest \
          Dagger release this Rust SDK supports",
     );
     assert_eq!(
-        message("v2.1.0+abcdef12", Some("v1.0.0-beta.27")),
-        "the engine is v2.1.0+abcdef12, and this Rust SDK supports Dagger v1.0.0-beta.27 \
+        message("v2.1.0+abcdef12", Some("v1.0.1")),
+        "the engine is v2.1.0+abcdef12, and this Rust SDK supports Dagger v1.0.1 \
          and later 1.x releases",
     );
 
     // A view that is not shaped like a release name is refused without being echoed.
     let error = validator
-        .validate_identity("v1.0.0-beta.28+abcdef12", Some("v1.0.0\nforged line"))
+        .validate_identity("v1.0.2+abcdef12", Some("v1.0.0\nforged line"))
         .expect_err("a forged view is a mismatch");
     assert_eq!(error.kind(), CompatibilityErrorKind::ViewMismatch);
     assert_eq!(error.observed_view(), None);
@@ -820,13 +820,13 @@ fn compatibility_messages_name_the_engine_and_the_remedy() {
     assert!(!format!("{error:?}").contains("forged"));
 
     let error = validator
-        .validate_identity("v1.0.0-beta.28+abcdef12", Some("v1.0.0-beta.28"))
+        .validate_identity("v1.0.2+abcdef12", Some("v1.0.2"))
         .expect_err("a later view is a mismatch");
-    assert_eq!(error.observed_view(), Some("v1.0.0-beta.28"));
+    assert_eq!(error.observed_view(), Some("v1.0.2"));
     assert_eq!(error.observed_revision_prefix(), Some("abcdef12"));
     assert_eq!(
         error.observed_version().map(ToString::to_string).as_deref(),
-        Some("1.0.0-beta.28+abcdef12")
+        Some("1.0.2+abcdef12")
     );
 }
 

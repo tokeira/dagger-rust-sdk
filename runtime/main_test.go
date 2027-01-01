@@ -117,9 +117,9 @@ func TestRuntimeConstructorTakesNoWorkspaceDefaultPath(t *testing.T) {
 }
 
 func TestNewModuleManifestQuotesEveryValue(t *testing.T) {
-	got := moduleManifest("gate", "1.0.0-beta.27", `github.com/acme/sdk/"rust"\runtime@`+strings.Repeat("a", 40)+"\x01")
+	got := moduleManifest("gate", "1.0.1", `github.com/acme/sdk/"rust"\runtime@`+strings.Repeat("a", 40)+"\x01")
 	want := "name = \"gate\"\n" +
-		"engineVersion = \"v1.0.0-beta.27\"\n\n" +
+		"engineVersion = \"v1.0.1\"\n\n" +
 		"[runtime]\n" +
 		"source = \"github.com/acme/sdk/\\\"rust\\\"\\\\runtime@" + strings.Repeat("a", 40) + "\\u0001\"\n"
 	if got != want {
@@ -130,7 +130,7 @@ func TestNewModuleManifestQuotesEveryValue(t *testing.T) {
 func TestGenerationRequestForwardsOnlyAnAdmissibleEngineRelease(t *testing.T) {
 	descriptor := metadata.EngineSource{
 		FormatVersion: 1, Repository: "https://github.com/dagger/dagger",
-		DaggerRevision: strings.Repeat("a", 40), EngineVersion: "1.0.0-beta.27",
+		DaggerRevision: strings.Repeat("a", 40), EngineVersion: "1.0.1",
 		RustSDKVersion: "1.0.0-beta.11.rust.5", RustToolchain: "1.99.1",
 		CoreSchemaDigest: "sha256:" + strings.Repeat("b", 64),
 		SDKDependency: metadata.PublishedSDKDependency{
@@ -142,8 +142,8 @@ func TestGenerationRequestForwardsOnlyAnAdmissibleEngineRelease(t *testing.T) {
 		SourceDigest: metadata.DigestModuleSource("fixture"), ConfigFormat: "current",
 	}
 	schema := []byte(`{"__schema":{"types":[]}}`)
-	stated := generationRequestDocument(descriptor, "generate-module", identity, schema, "workspace/module", "v1.0.0-beta.28+1a2b3c4d")
-	if got := stated["request"].(map[string]any)["engine_version"]; got != "v1.0.0-beta.28+1a2b3c4d" {
+	stated := generationRequestDocument(descriptor, "generate-module", identity, schema, "workspace/module", "v1.0.2+1a2b3c4d")
+	if got := stated["request"].(map[string]any)["engine_version"]; got != "v1.0.2+1a2b3c4d" {
 		t.Fatalf("stated engine release was not forwarded: %#v", got)
 	}
 	unstated := generationRequestDocument(descriptor, "generate-module", identity, schema, "workspace/module", "")
@@ -155,8 +155,8 @@ func TestGenerationRequestForwardsOnlyAnAdmissibleEngineRelease(t *testing.T) {
 		release    string
 		admissible bool
 	}{
-		{"v1.0.0-beta.27+400b82d6", true},
-		{"v1.0.0-beta.28", true},
+		{"v1.0.1+ac669653", true},
+		{"v1.0.2", true},
 		{"v1.0.0", true},
 		{"devel", true},
 		{strings.Repeat("a", maxEngineReleaseLength), true},
@@ -263,11 +263,11 @@ func TestPackageClientsRequestIsTheDocumentRustDecodes(t *testing.T) {
 	descriptor := metadata.EngineSource{
 		FormatVersion:    1,
 		Repository:       "https://github.com/dagger/dagger",
-		DaggerRevision:   "400b82d6f3c09ef096d2f59b3e920267b5969bf4",
-		EngineVersion:    "1.0.0-beta.27",
+		DaggerRevision:   "ac669653c462624f8d14a656e209b40791fba451",
+		EngineVersion:    "1.0.1",
 		RustSDKVersion:   "0.9.0",
 		RustToolchain:    "1.99.1",
-		CoreSchemaDigest: "sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c",
+		CoreSchemaDigest: "sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78",
 		SDKDependency: metadata.PublishedSDKDependency{
 			Source:       "registry",
 			Registry:     "crates-io",

@@ -1,10 +1,40 @@
 //! Generated bindings owned by the GraphQL `Artifacts` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "A selection of workspace artifacts and their immutable collection view. Collection key filters replace collection references with subsets. Static filters change only membership. Listed types, dimensions, and keys use OR; chained filters use AND. Empty alternatives match nothing; unknown names match nothing but module load failures. Filters never change addresses or dimension identifiers. Module keys match a module's configured or kebab-case name. A module that failed to load has no schema, so its load failure stands in for whatever it would hold: a filter keeps it when the module could hold something the filter selects, and an exclusion drops it only by its own address, such as &lt;module&gt;/** or ?module=&lt;module&gt;."]
 #[derive(Clone)]
 pub struct Artifacts {
     pub(crate) session: crate::lifecycle::SessionHandle,
     pub(crate) selection: crate::query::Selection,
+}
+#[doc = "Owned optional arguments for GraphQL operation `Artifacts.dimensions`; reuse does not mutate caller state."]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct ArtifactsDimensionsOpts {
+    #[doc = "Include dimensions of selected matrices with no rows.\n\n`None` omits GraphQL field `all` and preserves engine default `Boolean(false)`."]
+    pub all: Option<bool>,
+}
+impl ArtifactsDimensionsOpts {
+    #[doc = "Sets GraphQL argument `all` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_all(mut self, value: bool) -> Self {
+        self.all = Some(value);
+        self
+    }
+}
+#[doc = "Owned optional arguments for GraphQL operation `Artifacts.filterDimensions`; reuse does not mutate caller state."]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct ArtifactsFilterDimensionsOpts {
+    #[doc = "Remove artifacts with any listed dimension.\n\n`None` omits GraphQL field `exclude` and preserves engine default `Boolean(false)`."]
+    pub exclude: Option<bool>,
+}
+impl ArtifactsFilterDimensionsOpts {
+    #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_exclude(mut self, value: bool) -> Self {
+        self.exclude = Some(value);
+        self
+    }
 }
 #[doc = "Owned optional arguments for GraphQL operation `Artifacts.filterDirectives`; reuse does not mutate caller state."]
 #[derive(Clone, Debug, Default)]
@@ -63,37 +93,6 @@ impl ArtifactsFilterTypesOpts {
     #[must_use]
     pub fn with_exclude(mut self, value: bool) -> Self {
         self.exclude = Some(value);
-        self
-    }
-}
-#[doc = "Owned optional arguments for GraphQL operation `Artifacts.pathDefinitions`; reuse does not mutate caller state."]
-#[derive(Clone, Debug, Default)]
-#[non_exhaustive]
-pub struct ArtifactsPathDefinitionsOpts {
-    #[doc = "Prefix each address with the workspace's Git address and commit.\n\n`None` omits GraphQL field `absolute` and preserves engine default `Boolean(false)`."]
-    pub absolute: Option<bool>,
-    #[doc = "Project paths to the items of this collection dimension. Preserve parent dimensions and remove descendant dimensions.\n\n`None` omits GraphQL field `dimension`."]
-    pub dimension: Option<String>,
-    #[doc = "Include the artifact type in each address scheme.\n\n`None` omits GraphQL field `typeAssertion` and preserves engine default `Boolean(false)`."]
-    pub type_assertion: Option<bool>,
-}
-impl ArtifactsPathDefinitionsOpts {
-    #[doc = "Sets GraphQL argument `absolute` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_absolute(mut self, value: bool) -> Self {
-        self.absolute = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `dimension` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_dimension(mut self, value: impl Into<String>) -> Self {
-        self.dimension = Some(value.into());
-        self
-    }
-    #[doc = "Sets GraphQL argument `typeAssertion` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_type_assertion(mut self, value: bool) -> Self {
-        self.type_assertion = Some(value);
         self
     }
 }
@@ -168,6 +167,19 @@ impl Artifacts {
             .execute_reentry::<super::Service, Vec<crate::Id>>(&self.session, "Service")
             .await
     }
+    #[doc = "Compare this selection against an earlier selection. An artifact is unchanged when nothing it is made from differs between the two selections. Today, checks and generators are built without running them, while other artifact types call the module functions that return them.\n\nSelects GraphQL field `changes` on `Artifacts`.\n\n**Experimental:** Artifact comparison APIs are likely to change."]
+    #[must_use]
+    pub fn changes(
+        &self,
+        from: impl Into<crate::IdInput<super::Artifacts>>,
+    ) -> super::ArtifactChanges {
+        let query = self.selection.select("changes");
+        let query = query.arg_id_input("from", from.into());
+        super::ArtifactChanges {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
     #[doc = "List dimensions on the selected schema paths, including empty collections. Does not read runtime values.\n\nSelects GraphQL field `dimensionDefinitions` on `Artifacts`."]
     pub async fn dimension_definitions(
         &self,
@@ -181,18 +193,6 @@ impl Artifacts {
             )
             .await
     }
-    #[doc = "List collection items represented in this selection for the given dimension. Preserve parent keys and remove duplicate item addresses. Does not evaluate item values.\n\nSelects GraphQL field `dimensionItems` on `Artifacts`."]
-    pub async fn dimension_items(
-        &self,
-        dimension: impl Into<String>,
-    ) -> Result<Vec<super::Artifact>, crate::QueryError> {
-        let query = self.selection.select("dimensionItems");
-        let query = query.arg("dimension", dimension.into());
-        let query = query.select("id");
-        query
-            .execute_reentry::<super::Artifact, Vec<crate::Id>>(&self.session, "Artifact")
-            .await
-    }
     #[doc = "List keys represented in this selection for the given dimension, sorted with no duplicates.\n\nSelects GraphQL field `dimensionKeys` on `Artifacts`."]
     pub async fn dimension_keys(
         &self,
@@ -202,9 +202,22 @@ impl Artifacts {
         let query = query.arg("dimension", dimension.into());
         query.execute(&self.session).await
     }
-    #[doc = "List dimension identifiers represented in this selection, sorted with no duplicates.\n\nSelects GraphQL field `dimensions` on `Artifacts`."]
+    #[doc = "List the dimensions of the selected matrix rows.\n\nSelects GraphQL field `dimensions` on `Artifacts`."]
     pub async fn dimensions(&self) -> Result<Vec<String>, crate::QueryError> {
         let query = self.selection.select("dimensions");
+        query.execute(&self.session).await
+    }
+    #[doc = "Executes GraphQL operation `dimensions` with a borrowed, reusable `ArtifactsDimensionsOpts` value."]
+    pub async fn dimensions_opts(
+        &self,
+        opts: &ArtifactsDimensionsOpts,
+    ) -> Result<Vec<String>, crate::QueryError> {
+        let query = self.selection.select("dimensions");
+        let query = if let Some(value) = &opts.all {
+            query.arg("all", value)
+        } else {
+            query
+        };
         query.execute(&self.session).await
     }
     #[doc = "Keep artifacts with any listed key in this dimension. Replace collection references with matching subsets. Skip absent keys and leave the source view unchanged.\n\nSelects GraphQL field `filterDimensionKeys` on `Artifacts`."]
@@ -232,6 +245,29 @@ impl Artifacts {
             .map(Into::into)
             .collect::<Vec<String>>();
         let query = query.arg("dimensions", dimensions);
+        super::Artifacts {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Executes GraphQL operation `filterDimensions` with a borrowed, reusable `ArtifactsFilterDimensionsOpts` value."]
+    #[must_use]
+    pub fn filter_dimensions_opts(
+        &self,
+        dimensions: Vec<impl Into<String>>,
+        opts: &ArtifactsFilterDimensionsOpts,
+    ) -> super::Artifacts {
+        let query = self.selection.select("filterDimensions");
+        let dimensions = dimensions
+            .into_iter()
+            .map(Into::into)
+            .collect::<Vec<String>>();
+        let query = query.arg("dimensions", dimensions);
+        let query = if let Some(value) = &opts.exclude {
+            query.arg("exclude", value)
+        } else {
+            query
+        };
         super::Artifacts {
             session: self.session.clone(),
             selection: query,
@@ -394,7 +430,7 @@ impl Artifacts {
             selection: query,
         }
     }
-    #[doc = "Apply a DAG address as one filter: the chain of path, type, and dimension-key filters it encodes.\n\nThe scheme is optional. The path may be a pattern; an empty path selects all artifacts.\n\nA module that failed to load keeps its load failure when the module could hold what the address selects, as with every filter (see Artifacts).\n\nSelects GraphQL field `filterUri` on `Artifacts`."]
+    #[doc = "Select artifacts by matrix, field path, type, and dimension keys.\n\nSelects GraphQL field `filterUri` on `Artifacts`."]
     #[must_use]
     pub fn filter_uri(&self, uri: impl Into<String>) -> super::Artifacts {
         let query = self.selection.select("filterUri");
@@ -417,6 +453,17 @@ impl Artifacts {
             .execute_reentry::<super::Artifact, Vec<crate::Id>>(&self.session, "Artifact")
             .await
     }
+    #[doc = "List matrices from the selected schema, including empty collections, without resolving collection keys. Module load failures have no matrix.\n\nSelects GraphQL field `matrices` on `Artifacts`."]
+    pub async fn matrices(&self) -> Result<Vec<super::ArtifactMatrix>, crate::QueryError> {
+        let query = self.selection.select("matrices");
+        let query = query.select("id");
+        query
+            .execute_reentry::<super::ArtifactMatrix, Vec<crate::Id>>(
+                &self.session,
+                "ArtifactMatrix",
+            )
+            .await
+    }
     #[doc = "List the modules represented in this selection without evaluating artifact values.\n\nSelects GraphQL field `modules` on `Artifacts`."]
     pub async fn modules(&self) -> Result<Vec<super::Module>, crate::QueryError> {
         let query = self.selection.select("modules");
@@ -425,7 +472,7 @@ impl Artifacts {
             .execute_reentry::<super::Module, Vec<crate::Id>>(&self.session, "Module")
             .await
     }
-    #[doc = "Require exactly one artifact; fail if there are zero or multiple matches. Several matches are listed, one address per line.\n\nSelects GraphQL field `one` on `Artifacts`."]
+    #[doc = "Require exactly one artifact from the selected items snapshot; fail if there are zero or multiple matches.\n\nSelects GraphQL field `one` on `Artifacts`."]
     #[must_use]
     pub fn one(&self) -> super::Artifact {
         let query = self.selection.select("one");
@@ -433,40 +480,6 @@ impl Artifacts {
             session: self.session.clone(),
             selection: query,
         }
-    }
-    #[doc = "List selected schema paths, including empty collections. Does not read runtime values. Applies type keys and collection presence; collection key values require items.\n\nSelects GraphQL field `pathDefinitions` on `Artifacts`."]
-    pub async fn path_definitions(&self) -> Result<Vec<super::ArtifactPath>, crate::QueryError> {
-        let query = self.selection.select("pathDefinitions");
-        let query = query.select("id");
-        query
-            .execute_reentry::<super::ArtifactPath, Vec<crate::Id>>(&self.session, "ArtifactPath")
-            .await
-    }
-    #[doc = "Executes GraphQL operation `pathDefinitions` with a borrowed, reusable `ArtifactsPathDefinitionsOpts` value."]
-    pub async fn path_definitions_opts(
-        &self,
-        opts: &ArtifactsPathDefinitionsOpts,
-    ) -> Result<Vec<super::ArtifactPath>, crate::QueryError> {
-        let query = self.selection.select("pathDefinitions");
-        let query = if let Some(value) = &opts.absolute {
-            query.arg("absolute", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.dimension {
-            query.arg("dimension", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.type_assertion {
-            query.arg("typeAssertion", value)
-        } else {
-            query
-        };
-        let query = query.select("id");
-        query
-            .execute_reentry::<super::ArtifactPath, Vec<crate::Id>>(&self.session, "ArtifactPath")
-            .await
     }
     #[doc = "List concrete type definitions represented in this selection, sorted by name with no duplicates.\n\nSelects GraphQL field `types` on `Artifacts`."]
     pub async fn types(&self) -> Result<Vec<super::TypeDef>, crate::QueryError> {

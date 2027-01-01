@@ -81,6 +81,9 @@ type AddressGitRefOpts = core.AddressGitRefOpts
 // A conversation loop running as an addressable, long-lived entity within the session. The conversation itself remains observable at any time as an immutable LLM value.
 type Agent = core.Agent
 
+// AgentMessagesOpts contains options for Agent.Messages
+type AgentMessagesOpts = core.AgentMessagesOpts
+
 // AgentNotifyOpts contains options for Agent.Notify
 type AgentNotifyOpts = core.AgentNotifyOpts
 
@@ -92,6 +95,9 @@ type AgentSendOpts = core.AgentSendOpts
 
 // AgentStopOpts contains options for Agent.Stop
 type AgentStopOpts = core.AgentStopOpts
+
+// AgentTranscriptOpts contains options for Agent.Transcript
+type AgentTranscriptOpts = core.AgentTranscriptOpts
 
 // EXPERIMENTAL: Agent APIs are likely to change.
 //
@@ -107,17 +113,29 @@ type ArtifactURIOpts = core.ArtifactURIOpts
 // ArtifactValueOpts contains options for Artifact.Value
 type ArtifactValueOpts = core.ArtifactValueOpts
 
+// One affected or removed artifact from an artifact comparison.
+type ArtifactChange = core.ArtifactChange
+
+// The result of comparing two artifact selections.
+type ArtifactChanges = core.ArtifactChanges
+
 type ArtifactDimension = core.ArtifactDimension
 
 type ArtifactDimensionKey = core.ArtifactDimensionKey
 
-// A schema path and its dimensions. The path can exist even when its collections have no runtime items.
-type ArtifactPath = core.ArtifactPath
+// Artifacts from the same field of a collection item or module.
+type ArtifactMatrix = core.ArtifactMatrix
 
 // A selection of workspace artifacts and their immutable collection view. Collection key filters replace collection references with subsets. Static filters change only membership. Listed types, dimensions, and keys use OR; chained filters use AND. Empty alternatives match nothing; unknown names match nothing but module load failures. Filters never change addresses or dimension identifiers. Module keys match a module's configured or kebab-case name. A module that failed to load has no schema, so its load failure stands in for whatever it would hold: a filter keeps it when the module could hold something the filter selects, and an exclusion drops it only by its own address, such as <module>/** or ?module=<module>.
 type Artifacts = core.Artifacts
 
 type WithArtifactsFunc = core.WithArtifactsFunc
+
+// ArtifactsDimensionsOpts contains options for Artifacts.Dimensions
+type ArtifactsDimensionsOpts = core.ArtifactsDimensionsOpts
+
+// ArtifactsFilterDimensionsOpts contains options for Artifacts.FilterDimensions
+type ArtifactsFilterDimensionsOpts = core.ArtifactsFilterDimensionsOpts
 
 // ArtifactsFilterDirectivesOpts contains options for Artifacts.FilterDirectives
 type ArtifactsFilterDirectivesOpts = core.ArtifactsFilterDirectivesOpts
@@ -130,9 +148,6 @@ type ArtifactsFilterParentTypesOpts = core.ArtifactsFilterParentTypesOpts
 
 // ArtifactsFilterTypesOpts contains options for Artifacts.FilterTypes
 type ArtifactsFilterTypesOpts = core.ArtifactsFilterTypesOpts
-
-// ArtifactsPathDefinitionsOpts contains options for Artifacts.PathDefinitions
-type ArtifactsPathDefinitionsOpts = core.ArtifactsPathDefinitionsOpts
 
 // A directory whose contents persist across runs.
 type CacheVolume = core.CacheVolume
@@ -176,6 +191,9 @@ type WithContainerFunc = core.WithContainerFunc
 
 // ContainerAsServiceOpts contains options for Container.AsService
 type ContainerAsServiceOpts = core.ContainerAsServiceOpts
+
+// ContainerAsStdioServerOpts contains options for Container.AsStdioServer
+type ContainerAsStdioServerOpts = core.ContainerAsStdioServerOpts
 
 // ContainerAsTarballOpts contains options for Container.AsTarball
 type ContainerAsTarballOpts = core.ContainerAsTarballOpts
@@ -276,6 +294,9 @@ type ContainerWithNewFileOpts = core.ContainerWithNewFileOpts
 // ContainerWithRunOpts contains options for Container.WithRun
 type ContainerWithRunOpts = core.ContainerWithRunOpts
 
+// ContainerWithServiceEndpointVariableOpts contains options for Container.WithServiceEndpointVariable
+type ContainerWithServiceEndpointVariableOpts = core.ContainerWithServiceEndpointVariableOpts
+
 // ContainerWithShellOpts contains options for Container.WithShell
 type ContainerWithShellOpts = core.ContainerWithShellOpts
 
@@ -308,6 +329,9 @@ type ContainerWithoutMountOpts = core.ContainerWithoutMountOpts
 
 // ContainerWithoutUnixSocketOpts contains options for Container.WithoutUnixSocket
 type ContainerWithoutUnixSocketOpts = core.ContainerWithoutUnixSocketOpts
+
+// A server that supplies credentials for container registries.
+type ContainerRegistryAuthProvider = core.ContainerRegistryAuthProvider
 
 // Reflective module API provided to functions at runtime.
 type CurrentModule = core.CurrentModule
@@ -502,6 +526,9 @@ type GitCommitReleaseTagOpts = core.GitCommitReleaseTagOpts
 // GitCommitTreeOpts contains options for GitCommit.Tree
 type GitCommitTreeOpts = core.GitCommitTreeOpts
 
+// A server that supplies credentials for an HTTP or HTTPS Git remote.
+type GitHTTPAuthProvider = core.GitHTTPAuthProvider
+
 // A receipt for a completed Git push. Reading or replaying the receipt does not push again.
 type GitPushResult = core.GitPushResult
 
@@ -572,6 +599,9 @@ type HTTPState = core.HTTPState
 // Image healthcheck configuration.
 type HealthcheckConfig = core.HealthcheckConfig
 
+// The TCP endpoints of a service, available on the host of the client.
+type HostTunnel = core.HostTunnel
+
 // A name parsed into words, which can be formatted in any casing.
 type Identifier = core.Identifier
 
@@ -608,11 +638,17 @@ type LLMArtifactsOpts = core.LLMArtifactsOpts
 // LLMLoopOpts contains options for LLM.Loop
 type LLMLoopOpts = core.LLMLoopOpts
 
+// LLMMessagesOpts contains options for LLM.Messages
+type LLMMessagesOpts = core.LLMMessagesOpts
+
 // LLMSpawnOpts contains options for LLM.Spawn
 type LLMSpawnOpts = core.LLMSpawnOpts
 
 // LLMStepOpts contains options for LLM.Step
 type LLMStepOpts = core.LLMStepOpts
+
+// LLMTranscriptOpts contains options for LLM.Transcript
+type LLMTranscriptOpts = core.LLMTranscriptOpts
 
 // LLMWithContentOpts contains options for LLM.WithContent
 type LLMWithContentOpts = core.LLMWithContentOpts
@@ -708,6 +744,31 @@ type ObjectTypeDef = core.ObjectTypeDef
 // A port exposed by a container.
 type Port = core.Port
 
+// A question for the user, answered in the terminal of the client running the session.
+//
+// Select the kind of answer wanted to ask it: each selection asks, unless the answer is remembered.
+type Prompt = core.Prompt
+
+type WithPromptFunc = core.WithPromptFunc
+
+// PromptBooleanOpts contains options for Prompt.Boolean
+type PromptBooleanOpts = core.PromptBooleanOpts
+
+// PromptChoiceOpts contains options for Prompt.Choice
+type PromptChoiceOpts = core.PromptChoiceOpts
+
+// PromptSecretOpts contains options for Prompt.Secret
+type PromptSecretOpts = core.PromptSecretOpts
+
+// PromptStringOpts contains options for Prompt.String
+type PromptStringOpts = core.PromptStringOpts
+
+// PromptWithChoiceOpts contains options for Prompt.WithChoice
+type PromptWithChoiceOpts = core.PromptWithChoiceOpts
+
+// The user's answer to a question with choices.
+type PromptAnswer = core.PromptAnswer
+
 // The root of the DAG.
 type Query = core.Query
 
@@ -744,6 +805,9 @@ type ModuleSourceOpts = core.ModuleSourceOpts
 // NamingOpts contains options for Query.Naming
 type NamingOpts = core.NamingOpts
 
+// PromptOpts contains options for Query.Prompt
+type PromptOpts = core.PromptOpts
+
 // SecretOpts contains options for Query.Secret
 type SecretOpts = core.SecretOpts
 
@@ -771,13 +835,10 @@ type SearchSubmatch = core.SearchSubmatch
 // A reference to a secret value, which can be handled more safely than the value itself.
 type Secret = core.Secret
 
-// A content-addressed service providing TCP connectivity.
+// A set of named endpoints with one lifecycle. The service starts when a client needs one of its endpoints, and stops when no client needs it.
 type Service = core.Service
 
 type WithServiceFunc = core.WithServiceFunc
-
-// ServiceEndpointOpts contains options for Service.Endpoint
-type ServiceEndpointOpts = core.ServiceEndpointOpts
 
 // ServicePortsOpts contains options for Service.Ports
 type ServicePortsOpts = core.ServicePortsOpts
@@ -791,8 +852,16 @@ type ServiceTerminalOpts = core.ServiceTerminalOpts
 // ServiceUpOpts contains options for Service.Up
 type ServiceUpOpts = core.ServiceUpOpts
 
-// A Unix or TCP/IP socket that can be mounted into a container.
+// One way to connect to a service: a port, a unix socket, a stdio server, or any socket. A backend serves it, and a binding puts it in a network.
+type ServiceEndpoint = core.ServiceEndpoint
+
+type WithServiceEndpointFunc = core.WithServiceEndpointFunc
+
+// A Unix or TCP/IP socket that can be mounted into a container, or that a client can connect to.
 type Socket = core.Socket
+
+// The right to serve a socket in this session. Share its socket with clients.
+type SocketListener = core.SocketListener
 
 // Source location information.
 type SourceMap = core.SourceMap
@@ -963,6 +1032,11 @@ type Node = core.Node
 
 type NodeClient = core.NodeClient
 
+// An object whose serve function accepts connections for the lifetime of a socket.
+type SocketServer = core.SocketServer
+
+type SocketServerClient = core.SocketServerClient
+
 // An object that can be force-evaluated.
 //
 // Calling sync ensures that the object's entire dependency DAG has been evaluated, returning the object's ID once complete.
@@ -987,6 +1061,9 @@ const (
 type AgentMessageDelivery = core.AgentMessageDelivery
 
 const (
+	// The passive message was not delivered: the agent had no turn in flight, or the turn ended before its next model step.
+	AgentMessageDeliveryExpired AgentMessageDelivery = core.AgentMessageDeliveryExpired
+
 	// The message is queued: the agent is paused or failed, and a resume will drain it.
 	AgentMessageDeliveryQueued AgentMessageDelivery = core.AgentMessageDeliveryQueued
 
@@ -1022,12 +1099,31 @@ const (
 	AgentStateWaitingInput AgentState = core.AgentStateWaitingInput
 )
 
+// How an artifact differs between two artifact selections.
+type ArtifactChangeKind = core.ArtifactChangeKind
+
+const (
+	// The baseline selection does not have the artifact.
+	ArtifactChangeKindAdded ArtifactChangeKind = core.ArtifactChangeKindAdded
+
+	// Something the artifact is made from differs from the baseline.
+	ArtifactChangeKindModified ArtifactChangeKind = core.ArtifactChangeKindModified
+
+	// Only the baseline selection has the artifact.
+	ArtifactChangeKindRemoved ArtifactChangeKind = core.ArtifactChangeKindRemoved
+
+	// The two could not be compared, so the artifact counts as affected.
+	ArtifactChangeKindUncomparable ArtifactChangeKind = core.ArtifactChangeKindUncomparable
+)
+
 type ArtifactDimensionKind = core.ArtifactDimensionKind
 
 const (
 	ArtifactDimensionKindCollection ArtifactDimensionKind = core.ArtifactDimensionKindCollection
 
 	ArtifactDimensionKindModule ArtifactDimensionKind = core.ArtifactDimensionKindModule
+
+	ArtifactDimensionKindName ArtifactDimensionKind = core.ArtifactDimensionKindName
 
 	ArtifactDimensionKindType ArtifactDimensionKind = core.ArtifactDimensionKindType
 )
@@ -1089,11 +1185,11 @@ const (
 	ChangesetMergeConflictPreferTheirs ChangesetMergeConflict = core.ChangesetMergeConflictPreferTheirs
 )
 
-// Strategy to use when merging multiple changesets with git octopus merge.
+// Strategy to use when merging multiple changesets.
 type ChangesetsMergeConflict = core.ChangesetsMergeConflict
 
 const (
-	// Attempt the octopus merge and fail if git merge fails due to conflicts
+	// Attempt the merge and fail if git merge fails due to conflicts
 	ChangesetsMergeConflictFail ChangesetsMergeConflict = core.ChangesetsMergeConflictFail
 
 	// Fail before attempting merge if file-level conflicts are detected between any changesets
@@ -1155,6 +1251,29 @@ const (
 
 	// unknown file type
 	FileTypeUnknown FileType = core.FileTypeUnknown
+)
+
+// How a binding can forward a service endpoint. Each level permits less forwarding than the level before it.
+type ForwardLevel = core.ForwardLevel
+
+const (
+	// Forwarding is permitted to a unix socket, to any TCP port, or to a native connection.
+	ForwardLevelAnyProtocol ForwardLevel = core.ForwardLevelAnyProtocol
+
+	// Forwarding is permitted only at the IP layer: all ports, UDP, and the IP address of the client are kept.
+	//
+	// Use this for FTP, SIP, and access control by IP address. Only a port of a container can have this level.
+	ForwardLevelIp ForwardLevel = core.ForwardLevelIp
+
+	// Forwarding is permitted only to a TCP port.
+	//
+	// Use this for servers whose clients connect again to the same address, for example to follow URLs.
+	ForwardLevelTcpAnyPort ForwardLevel = core.ForwardLevelTcpAnyPort
+
+	// Forwarding is permitted only to a TCP port with the same number.
+	//
+	// Use this for servers that tell clients their port.
+	ForwardLevelTcpSamePort ForwardLevel = core.ForwardLevelTcpSamePort
 )
 
 // The behavior configured for function result caching.
@@ -1269,6 +1388,9 @@ type LLMMessageRole = core.LLMMessageRole
 const (
 	// A reply from the model.
 	LLMMessageRoleAssistant LLMMessageRole = core.LLMMessageRoleAssistant
+
+	// A compaction boundary containing a handoff summary, not a user request.
+	LLMMessageRoleSummary LLMMessageRole = core.LLMMessageRoleSummary
 
 	// A system prompt.
 	LLMMessageRoleSystem LLMMessageRole = core.LLMMessageRoleSystem

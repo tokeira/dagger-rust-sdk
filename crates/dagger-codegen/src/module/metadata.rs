@@ -20,7 +20,9 @@ use super::types::{
     ModuleValue, ModuleValueCodec, RustModuleType, TypeCatalog, TypePosition, TypeResolver,
 };
 
-const MAX_CACHE_TTL_SECONDS: u64 = 7 * 24 * 60 * 60;
+/// The longest whole-second duration the engine can parse: Go counts a duration in
+/// nanoseconds, in 64 signed bits.
+const MAX_CACHE_TTL_SECONDS: u64 = i64::MAX as u64 / 1_000_000_000;
 
 /// Whether generated dispatch calls or directly awaits the authored bridge.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -866,7 +868,7 @@ fn parse_cache(
             } else if seconds < 1.0 || seconds > MAX_CACHE_TTL_SECONDS as f64 {
                 Err(metadata_error(
                     Some(source.clone()),
-                    "cache TTL exceeds the target range of one second to one week",
+                    "cache TTL must be between one second and about 292 years",
                 ))
             } else {
                 Ok(CachePolicy::TimeToLive(seconds as u64))
@@ -998,6 +1000,7 @@ fn diagnostic(
 #[cfg(test)]
 mod tests {
     use std::collections::{BTreeMap, BTreeSet};
+    use std::num::NonZeroU32;
 
     use proptest::prelude::*;
 
@@ -1340,7 +1343,26 @@ mod tests {
     }
 
     #[test]
-    fn arbitrary_default_calls_and_out_of_range_ttls_are_rejected() {
+    fn cache_ttls_follow_the_target_range() {
+        let source = SourceCoordinate {
+            path: ModuleSourcePath::new("src/lib.rs").unwrap(),
+            line: NonZeroU32::MIN,
+            column: NonZeroU32::MIN,
+        };
+        let parsed = |value: &str| parse_cache(Some(&format!("{value:?}")), &source);
+        assert!(matches!(parsed("1s"), Ok(CachePolicy::TimeToLive(1))));
+        // More than a week, which engines before v1.0.1 refused.
+        assert!(matches!(
+            parsed("720h"),
+            Ok(CachePolicy::TimeToLive(2_592_000))
+        ));
+        assert!(matches!(parsed("0s"), Ok(CachePolicy::Never)));
+        assert!(parsed("500ms").is_err());
+        assert!(parsed("2562048h").is_err());
+    }
+
+    #[test]
+    fn arbitrary_default_calls_are_rejected() {
         let declarations = parse(
             r#"
             #[dagger_sdk::object(root)]
@@ -1348,7 +1370,7 @@ mod tests {
 
             #[dagger_sdk::methods]
             impl Root {
-                #[dagger(function, cache = "169h")]
+                #[dagger(function)]
                 pub fn invalid(&self, #[dagger(default = calculate())] value: i64) -> i64 { value }
             }
         "#,

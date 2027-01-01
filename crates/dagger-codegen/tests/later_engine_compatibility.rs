@@ -1,10 +1,9 @@
 //! A later engine that serves the target's API view: what the generator accepts, what
 //! it refuses, and the advice it gives an engine that serves another view.
 //!
-//! The drift fixture records the five descriptions that dagger/dagger's main branch
-//! reworded, at commit 2a385e9, in its copy of the v1.0.0-beta.27 API view after that
-//! release shipped. Applied to the checked schema, it reproduces the schema that commit
-//! served byte for byte.
+//! The drift fixture records how two releases' copies of one API view differ: the three
+//! descriptions that v1.0.1 rewords in the v1.0.0 view it serves. The checked schema has
+//! v1.0.1's wording of them, so the fixture replaces it with v1.0.0's.
 
 mod support;
 
@@ -16,7 +15,6 @@ use dagger_codegen::engine::{
 use dagger_codegen::target::CodegenTarget;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use sha2::{Digest as _, Sha256};
 
 use support::{
     CORE_SCHEMA_BYTES, TARGET_BYTES, VisibleSchemaCase, add_later_core_field,
@@ -24,10 +22,9 @@ use support::{
 };
 
 const DRIFT: &[u8] = include_bytes!("fixtures/later-engine-drift.json");
-const LATER_VIEW_SHA256: &str = "6f76f6f5acdbe004cd53ea08ade63d933cb3d6e278eca3b836ce89d52f5f60f4";
-const LATER_RELEASE: &str = "v1.0.0-beta.28+1a2b3c4d";
+const LATER_RELEASE: &str = "v1.0.2+1a2b3c4d";
 
-/// One description a later engine reworded, at a schema coordinate.
+/// One description that two copies of a view word differently, at a schema coordinate.
 #[derive(Deserialize)]
 struct Drift {
     coordinate: String,
@@ -39,40 +36,24 @@ fn drift() -> Vec<Drift> {
     serde_json::from_slice(DRIFT).expect("drift fixture must decode")
 }
 
-/// The checked schema as the later engine served it, built by byte replacement so the
-/// result can be compared with the observed schema's digest.
+/// The checked schema with the other copy's wording.
 fn later_view() -> Vec<u8> {
-    let mut schema =
-        String::from_utf8(CORE_SCHEMA_BYTES.to_vec()).expect("checked schema must be UTF-8");
-    for entry in drift() {
-        let before = serde_json::to_string(&entry.before).expect("description must encode");
-        let after = serde_json::to_string(&entry.after).expect("description must encode");
-        assert_eq!(
-            schema.matches(&before).count(),
-            1,
-            "{} must be described exactly once",
-            entry.coordinate
-        );
-        schema = schema.replacen(&before, &after, 1);
-    }
-    schema.into_bytes()
+    edit(CORE_SCHEMA_BYTES, apply_drift)
 }
 
 /// Applies the drift fixture to any schema document that carries the coordinates.
 fn apply_drift(document: &mut Value) {
     for entry in drift() {
-        let (owner, member) = entry
-            .coordinate
-            .split_once('.')
-            .expect("drift coordinates name a member");
-        let (field, argument) = match member.split_once('(') {
-            Some((field, argument)) => (field, Some(argument.trim_end_matches(":)"))),
-            None => (member, None),
-        };
-        let field = named(&mut definition(document, owner)["fields"], field);
-        let description = match argument {
-            Some(argument) => &mut named(&mut field["args"], argument)["description"],
-            None => &mut field["description"],
+        let description = match entry.coordinate.split_once('.') {
+            Some((owner, member)) => {
+                let owner = definition(document, owner);
+                let members = match owner["kind"].as_str() {
+                    Some("ENUM") => "enumValues",
+                    _ => "fields",
+                };
+                &mut named(&mut owner[members], member)["description"]
+            }
+            None => &mut definition(document, &entry.coordinate)["description"],
         };
         assert_eq!(description.as_str(), Some(entry.before.as_str()));
         *description = Value::String(entry.after);
@@ -135,15 +116,6 @@ fn project(schema: &[u8], engine_version: Option<&str>) -> Result<OperationPlan,
         authoring: None,
         engine_version,
     })
-}
-
-#[test]
-fn the_drift_fixture_reproduces_the_later_engine_schema() {
-    let digest = Sha256::digest(later_view())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect::<String>();
-    assert_eq!(digest, LATER_VIEW_SHA256);
 }
 
 // The later engine's copy of the target view is the same wire contract with other
@@ -349,11 +321,7 @@ fn another_view_gets_advice_that_fits_the_engine() {
     };
     let cases = [
         // A later engine serves a module the view its engineVersion declares.
-        (
-            "v1.0.0-beta.28",
-            Some(LATER_RELEASE),
-            declare("v1.0.0-beta.28"),
-        ),
+        ("v1.0.2", Some(LATER_RELEASE), declare("v1.0.2")),
         // An earlier engine caps every view at its own release.
         (
             "v1.0.0-beta.25",

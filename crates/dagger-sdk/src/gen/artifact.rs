@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `Artifact` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "One workspace value with a complete path and all required dimension keys. Reading metadata does not evaluate the value. Different addresses remain distinct even if they return the same object."]
 #[derive(Clone)]
 pub struct Artifact {
@@ -10,30 +10,14 @@ pub struct Artifact {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct ArtifactUriOpts {
-    #[doc = "Prefix the workspace's Git address and commit: dag://&lt;workspace&gt;@&lt;commit&gt;:&lt;path&gt;. Fails if the artifact has no workspace, or its workspace has no Git address.\n\n`None` omits GraphQL field `absolute` and preserves engine default `Boolean(false)`."]
+    #[doc = "Include the workspace Git address and commit.\n\n`None` omits GraphQL field `absolute` and preserves engine default `Boolean(false)`."]
     pub absolute: Option<bool>,
-    #[doc = "Include the dimension keys as a query. Without them, the address is a path selector.\n\n`None` omits GraphQL field `dimensionKeys` and preserves engine default `Boolean(true)`."]
-    pub dimension_keys: Option<bool>,
-    #[doc = "Include the artifact type in the scheme: dag+container://.\n\n`None` omits GraphQL field `typeAssertion` and preserves engine default `Boolean(false)`."]
-    pub type_assertion: Option<bool>,
 }
 impl ArtifactUriOpts {
     #[doc = "Sets GraphQL argument `absolute` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_absolute(mut self, value: bool) -> Self {
         self.absolute = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `dimensionKeys` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_dimension_keys(mut self, value: bool) -> Self {
-        self.dimension_keys = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `typeAssertion` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_type_assertion(mut self, value: bool) -> Self {
-        self.type_assertion = Some(value);
         self
     }
 }
@@ -96,7 +80,7 @@ impl Artifact {
         let query = self.selection.select("description");
         query.execute(&self.session).await
     }
-    #[doc = "The module name, collection keys, and full path key in the artifact type dimension.\n\nSelects GraphQL field `dimensionKeys` on `Artifact`."]
+    #[doc = "The keys that select this row in its matrix.\n\nSelects GraphQL field `dimensionKeys` on `Artifact`."]
     pub async fn dimension_keys(
         &self,
     ) -> Result<Vec<super::ArtifactDimensionKey>, crate::QueryError> {
@@ -134,7 +118,12 @@ impl Artifact {
         let query = self.selection.select("path");
         query.execute(&self.session).await
     }
-    #[doc = "The artifact's DAG address, such as dag://engine-dev/playground.\n\nSelects GraphQL field `uri` on `Artifact`."]
+    #[doc = "The GraphQL type name of the artifact value.\n\nSelects GraphQL field `typeName` on `Artifact`."]
+    pub async fn type_name(&self) -> Result<String, crate::QueryError> {
+        let query = self.selection.select("typeName");
+        query.execute(&self.session).await
+    }
+    #[doc = "The DAG address of this matrix row, such as dag://#GolangTest.test&golang-test=TestFoo.\n\nSelects GraphQL field `uri` on `Artifact`."]
     pub async fn uri(&self) -> Result<String, crate::QueryError> {
         let query = self.selection.select("uri");
         query.execute(&self.session).await
@@ -144,16 +133,6 @@ impl Artifact {
         let query = self.selection.select("uri");
         let query = if let Some(value) = &opts.absolute {
             query.arg("absolute", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.dimension_keys {
-            query.arg("dimensionKeys", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.type_assertion {
-            query.arg("typeAssertion", value)
         } else {
             query
         };

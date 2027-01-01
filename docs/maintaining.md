@@ -57,14 +57,14 @@ renderer work:
 
    ```console
    UPSTREAM="$(mktemp -d)/dagger"
-   git clone --depth 1 --branch v1.0.0-beta.27 https://github.com/dagger/dagger "$UPSTREAM"
-   docker run --rm -v "$UPSTREAM:/src:ro" -w /src -e CGO_ENABLED=0 golang:1.26.6 \
-     go run ./cmd/introspect introspect --version v1.0.0-beta.27 > codegen/schema.json
+   git clone --depth 1 --branch v1.0.1 https://github.com/dagger/dagger "$UPSTREAM"
+   docker run --rm -v "$UPSTREAM:/src:ro" -w /src -e CGO_ENABLED=0 golang:1.27.0 \
+     go run ./cmd/introspect introspect --version v1.0.1 > codegen/schema.json
    ```
 
    `__schemaVersion` inside the captured document must state the view; an empty value
    means the capture ran without `--version` and is not the claimed artifact. For
-   `v1.0.0-beta.27` this capture reproduces the committed schema byte for byte.
+   `v1.0.1` this capture reproduces the committed schema byte for byte.
 2. Update `codegen/target.json` with the exact Dagger version, full revision, schema
    digest (the SHA-256 of the captured bytes), schema version (the captured view), Rust
    SDK version, and Rust toolchain — and the matching `APPROVED_*` constants in
@@ -121,6 +121,9 @@ renderer work:
      `DAGGER_UPDATE_MODULE_CLIENT_SCHEMA_FIXTURES=<directory> cargo test -p
      dagger-codegen --locked --test module_client`, which refuses a capture whose Core
      part is not the checked schema.
+   - Hand-written values of generated option types that name every field, such as
+     `ContainerPublishOpts` in `crates/dagger-sdk/src/lib.rs`, which stop compiling when
+     the schema adds an argument.
    - Target-derived engine fixtures and compile-contract goldens outside the generated
      set: update the core-schema digest in
      `crates/dagger-sdk-engine/tests/module_generation_properties.rs`, which a version
@@ -166,7 +169,7 @@ the target, and compare it with the committed schema:
 LATER="$(mktemp -d)/dagger"
 git clone --depth 1 --branch <later release> https://github.com/dagger/dagger "$LATER"
 docker run --rm -v "$LATER:/src:ro" -w /src -e CGO_ENABLED=0 golang:<its Go release> \
-  go run ./cmd/introspect introspect --version v1.0.0-beta.27 > later-view.json
+  go run ./cmd/introspect introspect --version v1.0.1 > later-view.json
 diff <(jq -S . codegen/schema.json) <(jq -S . later-view.json)
 ```
 

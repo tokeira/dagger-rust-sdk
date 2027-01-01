@@ -91,7 +91,7 @@ func (sdk *RustSDK) moduleScopeDependencies(
 		return ws, nil
 	}
 	// Workspace.withFile cannot take permissions on the target release: the engine
-	// fails to pass them on to the directory (v1.0.0-beta.27). The contents go
+	// fails to pass them on to the directory (v1.0.1). The contents go
 	// through withNewFile, as a new module's configuration does.
 	contents, err := execution.project.File(written).Contents(ctx)
 	if err != nil {

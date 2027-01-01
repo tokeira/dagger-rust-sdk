@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `Container` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "An OCI-compatible container, also known as a Docker container."]
 #[derive(Clone)]
 pub struct Container {
@@ -56,6 +56,69 @@ impl ContainerAsServiceOpts {
     #[must_use]
     pub fn with_experimental_privileged_nesting(mut self, value: bool) -> Self {
         self.experimental_privileged_nesting = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `insecureRootCapabilities` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_insecure_root_capabilities(mut self, value: bool) -> Self {
+        self.insecure_root_capabilities = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `noInit` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_no_init(mut self, value: bool) -> Self {
+        self.no_init = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `useEntrypoint` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_use_entrypoint(mut self, value: bool) -> Self {
+        self.use_entrypoint = Some(value);
+        self
+    }
+}
+#[doc = "Owned optional arguments for GraphQL operation `Container.asStdioServer`; reuse does not mutate caller state."]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct ContainerAsStdioServerOpts {
+    #[doc = "Command to run instead of the container's default command (e.g., \\[\"node\", \"mcp-server.js\"\\]).\n\nIf empty, the container's default command is used.\n\n`None` omits GraphQL field `args` and preserves engine default `List(\\[\\])`."]
+    pub args: Option<Vec<String>>,
+    #[doc = "Connect Dagger clients started by the command to the current engine as new sessions, instead of as clients of the current session. Each connection gets its own session, released when that client closes.\n\nThe command reaches the engine through DAGGER_ENGINE, so SDKs run a Dagger CLI: set _EXPERIMENTAL_DAGGER_CLI_BIN to one in the container, or let the SDK download one.\n\nCannot be combined with \"disableDaggerInDagger\".\n\n`None` omits GraphQL field `daggerInDaggerNewSession` and preserves engine default `Boolean(false)`."]
+    pub dagger_in_dagger_new_session: Option<bool>,
+    #[doc = "Disable Dagger API access for the executed command. By default, commands can connect to the current Dagger engine.\n\n`None` omits GraphQL field `disableDaggerInDagger` and preserves engine default `Boolean(false)`."]
+    pub disable_dagger_in_dagger: Option<bool>,
+    #[doc = "Replace \"${VAR}\" or \"$VAR\" in the args according to the current environment variables defined in the container (e.g. \"/$VAR/foo\").\n\n`None` omits GraphQL field `expand` and preserves engine default `Boolean(false)`."]
+    pub expand: Option<bool>,
+    #[doc = "Execute the command with all root capabilities. This is similar to running a command with \"sudo\" or executing \"docker run\" with the \"--privileged\" flag. Containerization does not provide any security guarantees when using this option. It should only be used when absolutely necessary and only with trusted commands.\n\n`None` omits GraphQL field `insecureRootCapabilities` and preserves engine default `Boolean(false)`."]
+    pub insecure_root_capabilities: Option<bool>,
+    #[doc = "If set, skip the automatic init process injected into containers by default.\n\n`None` omits GraphQL field `noInit` and preserves engine default `Boolean(false)`."]
+    pub no_init: Option<bool>,
+    #[doc = "If the container has an entrypoint, prepend it to the args.\n\n`None` omits GraphQL field `useEntrypoint` and preserves engine default `Boolean(false)`."]
+    pub use_entrypoint: Option<bool>,
+}
+impl ContainerAsStdioServerOpts {
+    #[doc = "Sets GraphQL argument `args` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_args(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.args = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `daggerInDaggerNewSession` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_dagger_in_dagger_new_session(mut self, value: bool) -> Self {
+        self.dagger_in_dagger_new_session = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `disableDaggerInDagger` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_disable_dagger_in_dagger(mut self, value: bool) -> Self {
+        self.disable_dagger_in_dagger = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `expand` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_expand(mut self, value: bool) -> Self {
+        self.expand = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `insecureRootCapabilities` to a concrete value instead of omitting it."]
@@ -281,6 +344,8 @@ pub struct ContainerFromOpts {
     pub no_lock: Option<bool>,
     #[doc = "Protocol to use for registry communication.\n\nDefaults to \"HTTPS\". Use \"HTTP\" only for plain HTTP registries.\n\n`None` omits GraphQL field `protocol`."]
     pub protocol: Option<super::RegistryProtocol>,
+    #[doc = "Use this provider exclusively for registry authentication during this operation.\n\n`None` omits GraphQL field `registryAuthProvider`."]
+    pub registry_auth_provider: Option<crate::IdInput<super::ContainerRegistryAuthProvider>>,
     #[doc = "Service to use as the registry endpoint for the image address.\n\nThe service will be started only for this pull.\n\n`None` omits GraphQL field `registryService`."]
     pub registry_service: Option<crate::IdInput<super::Service>>,
     #[doc = "Version query used to select an image tag. The address must not contain a tag or digest.\n\n`None` omits GraphQL field `version` and preserves engine default `String(\"\")`."]
@@ -303,6 +368,15 @@ impl ContainerFromOpts {
     #[must_use]
     pub fn with_protocol(mut self, value: super::RegistryProtocol) -> Self {
         self.protocol = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `registryAuthProvider` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_registry_auth_provider(
+        mut self,
+        value: crate::IdInput<super::ContainerRegistryAuthProvider>,
+    ) -> Self {
+        self.registry_auth_provider = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `registryService` to a concrete value instead of omitting it."]
@@ -393,6 +467,8 @@ pub struct ContainerPublishOpts {
     pub platform_variants: Option<Vec<crate::IdInput<super::Container>>>,
     #[doc = "Protocol to use for registry communication.\n\nDefaults to \"HTTPS\". Use \"HTTP\" only for plain HTTP registries.\n\n`None` omits GraphQL field `protocol`."]
     pub protocol: Option<super::RegistryProtocol>,
+    #[doc = "Use this provider exclusively for registry authentication during this operation.\n\n`None` omits GraphQL field `registryAuthProvider`."]
+    pub registry_auth_provider: Option<crate::IdInput<super::ContainerRegistryAuthProvider>>,
     #[doc = "Service to use as the registry endpoint for the image address.\n\nThe service will be started only for this push.\n\n`None` omits GraphQL field `registryService`."]
     pub registry_service: Option<crate::IdInput<super::Service>>,
     #[doc = "Clamp the image's timestamps to this time, so that rebuilding unchanged files produces identical layers.\n\nFormatted in seconds following Unix epoch (e.g., 1672531199). File timestamps in every layer and the image's creation times that are later than this are set to it, as with BuildKit's rewrite-timestamp and SOURCE_DATE_EPOCH. Every layer is rewritten, so this costs time on each export.\n\n`None` omits GraphQL field `sourceDateEpoch`."]
@@ -427,6 +503,15 @@ impl ContainerPublishOpts {
     #[must_use]
     pub fn with_protocol(mut self, value: super::RegistryProtocol) -> Self {
         self.protocol = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `registryAuthProvider` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_registry_auth_provider(
+        mut self,
+        value: crate::IdInput<super::ContainerRegistryAuthProvider>,
+    ) -> Self {
+        self.registry_auth_provider = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `registryService` to a concrete value instead of omitting it."]
@@ -515,6 +600,8 @@ impl ContainerTerminalOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct ContainerUpOpts {
+    #[doc = "Listen on all host interfaces (0.0.0.0). Other machines can then connect to the forwarded ports.\n\n`None` omits GraphQL field `allInterfaces` and preserves engine default `Boolean(false)`."]
+    pub all_interfaces: Option<bool>,
     #[doc = "Command to run instead of the container's default command (e.g., \\[\"go\", \"run\", \"main.go\"\\]).\n\nIf empty, the container's default command is used.\n\n`None` omits GraphQL field `args` and preserves engine default `List(\\[\\])`."]
     pub args: Option<Vec<String>>,
     #[doc = "Connect Dagger clients started by the command to the current engine as new sessions, instead of as clients of the current session. Each connection gets its own session, released when that client closes.\n\nThe command reaches the engine through DAGGER_ENGINE, so SDKs run a Dagger CLI: set _EXPERIMENTAL_DAGGER_CLI_BIN to one in the container, or let the SDK download one.\n\nCannot be combined with \"disableDaggerInDagger\".\n\n`None` omits GraphQL field `daggerInDaggerNewSession` and preserves engine default `Boolean(false)`."]
@@ -537,6 +624,12 @@ pub struct ContainerUpOpts {
     pub use_entrypoint: Option<bool>,
 }
 impl ContainerUpOpts {
+    #[doc = "Sets GraphQL argument `allInterfaces` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_all_interfaces(mut self, value: bool) -> Self {
+        self.all_interfaces = Some(value);
+        self
+    }
     #[doc = "Sets GraphQL argument `args` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_args(mut self, value: Vec<impl Into<String>>) -> Self {
@@ -801,6 +894,8 @@ pub struct ContainerWithExecOpts {
     pub redirect_stdin: Option<String>,
     #[doc = "Redirect the command's standard output to a file in the container. The redirected output is not logged. Example: \"./stdout.txt\"\n\n`None` omits GraphQL field `redirectStdout` and preserves engine default `String(\"\")`."]
     pub redirect_stdout: Option<String>,
+    #[doc = "Promise that the command is reproducible: run again on the same inputs, it gives the same result, both the files it writes and what it prints.\n\nDagger doesn't check the promise. It takes your word for it, and may use the results of different runs of the command together. If the promise is false, you can get a mix of them, such as the files one run wrote with the output another run printed.\n\nIt is part of the exec's cache key: adding or removing it runs the command again.\n\n`None` omits GraphQL field `reproducible` and preserves engine default `Boolean(false)`."]
+    pub reproducible: Option<bool>,
     #[doc = "Content to write to the command's standard input. Example: \"Hello world\")\n\n`None` omits GraphQL field `stdin` and preserves engine default `String(\"\")`."]
     pub stdin: Option<String>,
     #[doc = "Let the command, and the processes it starts, use the Linux kernel's transparent huge pages. Large-memory programs such as compilers can run faster with them, at some cost in memory.\n\nWithout this, a command gets huge pages only for memory its own program asks huge pages for, as on a host set to \"madvise\". That only matters on hosts with Linux 6.18 or later whose transparent huge pages are set to \"always\" (/sys/kernel/mm/transparent_hugepage/enabled, or a size under /sys/kernel/mm/transparent_hugepage/hugepages-*). With the usual default settings, this changes nothing. On older kernels, commands get what the host's settings give them, whether they set this or not.\n\nIt isn't part of the exec's cache key: an exec that differs from a cached one only in this setting reuses the cached result, whichever setting produced it.\n\n`None` omits GraphQL field `transparentHugePages` and preserves engine default `Boolean(false)`."]
@@ -869,6 +964,12 @@ impl ContainerWithExecOpts {
         self.redirect_stdout = Some(value.into());
         self
     }
+    #[doc = "Sets GraphQL argument `reproducible` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_reproducible(mut self, value: bool) -> Self {
+        self.reproducible = Some(value);
+        self
+    }
     #[doc = "Sets GraphQL argument `stdin` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_stdin(mut self, value: impl Into<String>) -> Self {
@@ -896,6 +997,8 @@ pub struct ContainerWithExposedPortOpts {
     pub description: Option<String>,
     #[doc = "Skip the health check when run as a service.\n\n`None` omits GraphQL field `experimentalSkipHealthcheck` and preserves engine default `Boolean(false)`."]
     pub experimental_skip_healthcheck: Option<bool>,
+    #[doc = "The endpoint name when the container runs as a service. Defaults to the protocol and port number, for example \"tcp-80\".\n\n`None` omits GraphQL field `name`."]
+    pub name: Option<String>,
     #[doc = "Network protocol. Example: \"tcp\"\n\n`None` omits GraphQL field `protocol` and preserves engine default `Enum(SchemaName(\"TCP\"))`."]
     pub protocol: Option<super::NetworkProtocol>,
 }
@@ -910,6 +1013,12 @@ impl ContainerWithExposedPortOpts {
     #[must_use]
     pub fn with_experimental_skip_healthcheck(mut self, value: bool) -> Self {
         self.experimental_skip_healthcheck = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_name(mut self, value: impl Into<String>) -> Self {
+        self.name = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `protocol` to a concrete value instead of omitting it."]
@@ -1180,12 +1289,20 @@ impl ContainerWithMountedSecretOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct ContainerWithMountedTempOpts {
+    #[doc = "Keep the temporary directory on the engine's disk instead of in memory, for contents too large for memory. Each process gets an empty directory of its own, removed once the process ends. It can't be combined with size.\n\n`None` omits GraphQL field `disk` and preserves engine default `Boolean(false)`."]
+    pub disk: Option<bool>,
     #[doc = "Replace \"${VAR}\" or \"$VAR\" in the value of path according to the current environment variables defined in the container (e.g. \"/$VAR/foo\").\n\n`None` omits GraphQL field `expand` and preserves engine default `Boolean(false)`."]
     pub expand: Option<bool>,
     #[doc = "Size of the temporary directory in bytes.\n\n`None` omits GraphQL field `size`."]
     pub size: Option<i64>,
 }
 impl ContainerWithMountedTempOpts {
+    #[doc = "Sets GraphQL argument `disk` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_disk(mut self, value: bool) -> Self {
+        self.disk = Some(value);
+        self
+    }
     #[doc = "Sets GraphQL argument `expand` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_expand(mut self, value: bool) -> Self {
@@ -1297,6 +1414,21 @@ impl ContainerWithRunOpts {
     #[must_use]
     pub fn with_shell(mut self, value: Vec<impl Into<String>>) -> Self {
         self.shell = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+}
+#[doc = "Owned optional arguments for GraphQL operation `Container.withServiceEndpointVariable`; reuse does not mutate caller state."]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct ContainerWithServiceEndpointVariableOpts {
+    #[doc = "The URL scheme. Default: the appProtocol of the endpoint. With no scheme, the value is \"host:port\".\n\n`None` omits GraphQL field `scheme` and preserves engine default `String(\"\")`."]
+    pub scheme: Option<String>,
+}
+impl ContainerWithServiceEndpointVariableOpts {
+    #[doc = "Sets GraphQL argument `scheme` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_scheme(mut self, value: impl Into<String>) -> Self {
+        self.scheme = Some(value.into());
         self
     }
 }
@@ -1600,6 +1732,62 @@ impl Container {
             query
         };
         super::Service {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Turn the container into a stdio server: an endpoint that starts a new process for each connection.\n\nThe connection is the stdin and the stdout of the process. Its stderr goes to the logs.\n\nWhen the process exits with an error, the connection is aborted with that error.\n\nSelects GraphQL field `asStdioServer` on `Container`."]
+    #[must_use]
+    pub fn as_stdio_server(&self) -> super::ServiceEndpoint {
+        let query = self.selection.select("asStdioServer");
+        super::ServiceEndpoint {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Executes GraphQL operation `asStdioServer` with a borrowed, reusable `ContainerAsStdioServerOpts` value."]
+    #[must_use]
+    pub fn as_stdio_server_opts(
+        &self,
+        opts: &ContainerAsStdioServerOpts,
+    ) -> super::ServiceEndpoint {
+        let query = self.selection.select("asStdioServer");
+        let query = if let Some(value) = &opts.args {
+            query.arg("args", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.dagger_in_dagger_new_session {
+            query.arg("daggerInDaggerNewSession", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.disable_dagger_in_dagger {
+            query.arg("disableDaggerInDagger", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.expand {
+            query.arg("expand", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.insecure_root_capabilities {
+            query.arg("insecureRootCapabilities", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.no_init {
+            query.arg("noInit", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.use_entrypoint {
+            query.arg("useEntrypoint", value)
+        } else {
+            query
+        };
+        super::ServiceEndpoint {
             session: self.session.clone(),
             selection: query,
         }
@@ -1923,6 +2111,11 @@ impl Container {
         } else {
             query
         };
+        let query = if let Some(value) = &opts.registry_auth_provider {
+            query.arg_id_input("registryAuthProvider", value.clone())
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.registry_service {
             query.arg_id_input("registryService", value.clone())
         } else {
@@ -1943,7 +2136,7 @@ impl Container {
         let query = self.selection.select("id");
         query.execute(&self.session).await
     }
-    #[doc = "The unique image reference which can only be retrieved immediately after the 'Container.From' call.\n\nSelects GraphQL field `imageRef` on `Container`."]
+    #[doc = "The reference of the image this container was created from, pinned by digest (e.g., \"docker.io/library/alpine:3.20@sha256:...\"). Can only be retrieved immediately after the 'Container.From' call.\n\nReferences that resolve to the same image share one cached result, so the repository and tag may be those of any such reference. The digest always identifies this image.\n\nAfter 'Container.import' with a tag, it returns that tag instead, without a digest.\n\nSelects GraphQL field `imageRef` on `Container`."]
     pub async fn image_ref(&self) -> Result<String, crate::QueryError> {
         let query = self.selection.select("imageRef");
         query.execute(&self.session).await
@@ -2101,6 +2294,11 @@ impl Container {
         } else {
             query
         };
+        let query = if let Some(value) = &opts.registry_auth_provider {
+            query.arg_id_input("registryAuthProvider", value.clone())
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.registry_service {
             query.arg_id_input("registryService", value.clone())
         } else {
@@ -2241,6 +2439,11 @@ impl Container {
     #[doc = "Executes GraphQL operation `up` with a borrowed, reusable `ContainerUpOpts` value."]
     pub async fn up_opts(&self, opts: &ContainerUpOpts) -> Result<(), crate::QueryError> {
         let query = self.selection.select("up");
+        let query = if let Some(value) = &opts.all_interfaces {
+            query.arg("allInterfaces", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.args {
             query.arg("args", value)
         } else {
@@ -2650,6 +2853,11 @@ impl Container {
         } else {
             query
         };
+        let query = if let Some(value) = &opts.reproducible {
+            query.arg("reproducible", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.stdin {
             query.arg("stdin", value)
         } else {
@@ -2698,12 +2906,27 @@ impl Container {
         } else {
             query
         };
+        let query = if let Some(value) = &opts.name {
+            query.arg("name", value)
+        } else {
+            query
+        };
         let query = query.arg("port", port);
         let query = if let Some(value) = &opts.protocol {
             query.arg("protocol", value)
         } else {
             query
         };
+        super::Container {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Expose a unix socket when the container runs as a service. An OCI label keeps it, so that a published image keeps it.\n\nThe service gets an endpoint for it, named for its file name without extension: \"/run/docker.sock\" is \"docker\".\n\nThe service is ready only when the socket accepts connections.\n\nSelects GraphQL field `withExposedUnixSocket` on `Container`."]
+    #[must_use]
+    pub fn with_exposed_unix_socket(&self, path: impl Into<String>) -> super::Container {
+        let query = self.selection.select("withExposedUnixSocket");
+        let query = query.arg("path", path.into());
         super::Container {
             session: self.session.clone(),
             selection: query,
@@ -3098,6 +3321,11 @@ impl Container {
         opts: &ContainerWithMountedTempOpts,
     ) -> super::Container {
         let query = self.selection.select("withMountedTemp");
+        let query = if let Some(value) = &opts.disk {
+            query.arg("disk", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.expand {
             query.arg("expand", value)
         } else {
@@ -3305,6 +3533,46 @@ impl Container {
         let query = self.selection.select("withServiceBinding");
         let query = query.arg("alias", alias.into());
         let query = query.arg_id_input("service", service.into());
+        super::Container {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Set an environment variable to the URL of an endpoint of a bound service, for example \"[http://http.api:8080](http://http.api:8080)\".\n\nSelects GraphQL field `withServiceEndpointVariable` on `Container`."]
+    #[must_use]
+    pub fn with_service_endpoint_variable(
+        &self,
+        alias: impl Into<String>,
+        endpoint: impl Into<String>,
+        name: impl Into<String>,
+    ) -> super::Container {
+        let query = self.selection.select("withServiceEndpointVariable");
+        let query = query.arg("alias", alias.into());
+        let query = query.arg("endpoint", endpoint.into());
+        let query = query.arg("name", name.into());
+        super::Container {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Executes GraphQL operation `withServiceEndpointVariable` with a borrowed, reusable `ContainerWithServiceEndpointVariableOpts` value."]
+    #[must_use]
+    pub fn with_service_endpoint_variable_opts(
+        &self,
+        alias: impl Into<String>,
+        endpoint: impl Into<String>,
+        name: impl Into<String>,
+        opts: &ContainerWithServiceEndpointVariableOpts,
+    ) -> super::Container {
+        let query = self.selection.select("withServiceEndpointVariable");
+        let query = query.arg("alias", alias.into());
+        let query = query.arg("endpoint", endpoint.into());
+        let query = query.arg("name", name.into());
+        let query = if let Some(value) = &opts.scheme {
+            query.arg("scheme", value)
+        } else {
+            query
+        };
         super::Container {
             session: self.session.clone(),
             selection: query,
@@ -3615,6 +3883,16 @@ impl Container {
         } else {
             query
         };
+        super::Container {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Unexpose a previously exposed unix socket.\n\nSelects GraphQL field `withoutExposedUnixSocket` on `Container`."]
+    #[must_use]
+    pub fn without_exposed_unix_socket(&self, path: impl Into<String>) -> super::Container {
+        let query = self.selection.select("withoutExposedUnixSocket");
+        let query = query.arg("path", path.into());
         super::Container {
             session: self.session.clone(),
             selection: query,

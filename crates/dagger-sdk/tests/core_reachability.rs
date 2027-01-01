@@ -1,5 +1,5 @@
 //! Compile-only reachability proof for every generated public Rust symbol.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #![cfg(feature = "gen")]
 use dagger_sdk::*;
 fn generated_value<T>() -> T {
@@ -54,10 +54,17 @@ fn reach_address(value: &Address) {
 }
 #[allow(deprecated)]
 fn reach_agent(value: &Agent) {
+    drop(value.compact());
     drop(value.error());
     drop(value.handle());
     drop(value.id());
+    drop(value.last_reply());
     drop(value.message(String::new()));
+    drop(value.messages());
+    let opts = AgentMessagesOpts::default();
+    drop(value.messages_opts(&opts));
+    let _ = &opts.include_compacted;
+    drop(AgentMessagesOpts::default().with_include_compacted(generated_value::<bool>()));
     drop(value.name());
     drop(value.notify(Id::from("generated-id")));
     let opts = AgentNotifyOpts::default();
@@ -78,6 +85,8 @@ fn reach_agent(value: &Agent) {
     drop(value.send_opts(String::new(), &opts));
     let _ = &opts.content;
     drop(AgentSendOpts::default().with_content(generated_value::<Vec<LlmContentBlockInput>>()));
+    let _ = &opts.passive;
+    drop(AgentSendOpts::default().with_passive(generated_value::<bool>()));
     let _ = &opts.reply_to;
     drop(AgentSendOpts::default().with_reply_to(String::new()));
     drop(value.snapshot());
@@ -87,11 +96,18 @@ fn reach_agent(value: &Agent) {
     drop(value.stop_opts(&opts));
     let _ = &opts.kill;
     drop(AgentStopOpts::default().with_kill(generated_value::<bool>()));
+    drop(value.token_usage());
+    drop(value.transcript());
+    let opts = AgentTranscriptOpts::default();
+    drop(value.transcript_opts(&opts));
+    let _ = &opts.include_compacted;
+    drop(AgentTranscriptOpts::default().with_include_compacted(generated_value::<bool>()));
     drop(value.wait());
 }
 #[allow(deprecated)]
 fn reach_agentmessage(value: &AgentMessage) {
     drop(value.delivery());
+    drop(value.edit(String::new()));
     drop(value.id());
     drop(value.r#ref());
     drop(value.response());
@@ -106,21 +122,35 @@ fn reach_artifact(value: &Artifact) {
     drop(value.load_error());
     drop(value.module_name());
     drop(value.path());
+    drop(value.type_name());
     drop(value.uri());
     let opts = ArtifactUriOpts::default();
     drop(value.uri_opts(&opts));
     let _ = &opts.absolute;
     drop(ArtifactUriOpts::default().with_absolute(generated_value::<bool>()));
-    let _ = &opts.dimension_keys;
-    drop(ArtifactUriOpts::default().with_dimension_keys(generated_value::<bool>()));
-    let _ = &opts.type_assertion;
-    drop(ArtifactUriOpts::default().with_type_assertion(generated_value::<bool>()));
     drop(value.value());
     let opts = ArtifactValueOpts::default();
     drop(value.value_opts(&opts));
     let _ = &opts.arguments;
     drop(ArtifactValueOpts::default().with_arguments(generated_value::<dagger_sdk::Json>()));
     drop(value.workspace());
+}
+#[allow(deprecated)]
+fn reach_artifactchange(value: &ArtifactChange) {
+    drop(value.artifact());
+    drop(value.id());
+    drop(value.kind());
+    drop(value.reason());
+}
+#[allow(deprecated)]
+fn reach_artifactchanges(value: &ArtifactChanges) {
+    drop(value.affected());
+    drop(value.affected_count());
+    drop(value.id());
+    drop(value.items());
+    drop(value.removed());
+    drop(value.removed_count());
+    drop(value.unchanged_count());
 }
 #[allow(deprecated)]
 fn reach_artifactdimension(value: &ArtifactDimension) {
@@ -141,13 +171,12 @@ fn reach_artifactdimensionkey(value: &ArtifactDimensionKey) {
     drop(value.key());
 }
 #[allow(deprecated)]
-fn reach_artifactpath(value: &ArtifactPath) {
+fn reach_artifactmatrix(value: &ArtifactMatrix) {
+    drop(value.count());
     drop(value.description());
     drop(value.dimensions());
     drop(value.id());
-    drop(value.load_error());
-    drop(value.module_name());
-    drop(value.uri());
+    drop(value.name());
 }
 #[allow(deprecated)]
 fn reach_artifacts(value: &Artifacts) {
@@ -156,12 +185,20 @@ fn reach_artifacts(value: &Artifacts) {
     drop(value.as_expertise());
     drop(value.as_generators());
     drop(value.as_services());
+    drop(value.changes(Id::from("generated-id")));
     drop(value.dimension_definitions());
-    drop(value.dimension_items(String::new()));
     drop(value.dimension_keys(String::new()));
     drop(value.dimensions());
+    let opts = ArtifactsDimensionsOpts::default();
+    drop(value.dimensions_opts(&opts));
+    let _ = &opts.all;
+    drop(ArtifactsDimensionsOpts::default().with_all(generated_value::<bool>()));
     drop(value.filter_dimension_keys(String::new(), generated_value::<Vec<String>>()));
     drop(value.filter_dimensions(generated_value::<Vec<String>>()));
+    let opts = ArtifactsFilterDimensionsOpts::default();
+    drop(value.filter_dimensions_opts(generated_value::<Vec<String>>(), &opts));
+    let _ = &opts.exclude;
+    drop(ArtifactsFilterDimensionsOpts::default().with_exclude(generated_value::<bool>()));
     drop(value.filter_directives(generated_value::<Vec<String>>()));
     let opts = ArtifactsFilterDirectivesOpts::default();
     drop(value.filter_directives_opts(generated_value::<Vec<String>>(), &opts));
@@ -187,17 +224,9 @@ fn reach_artifacts(value: &Artifacts) {
     drop(value.filter_uri(String::new()));
     drop(value.id());
     drop(value.items());
+    drop(value.matrices());
     drop(value.modules());
     drop(value.one());
-    drop(value.path_definitions());
-    let opts = ArtifactsPathDefinitionsOpts::default();
-    drop(value.path_definitions_opts(&opts));
-    let _ = &opts.absolute;
-    drop(ArtifactsPathDefinitionsOpts::default().with_absolute(generated_value::<bool>()));
-    let _ = &opts.dimension;
-    drop(ArtifactsPathDefinitionsOpts::default().with_dimension(String::new()));
-    let _ = &opts.type_assertion;
-    drop(ArtifactsPathDefinitionsOpts::default().with_type_assertion(generated_value::<bool>()));
     drop(value.types());
     drop(value.uri());
     drop(value.without_uri(String::new()));
@@ -324,6 +353,32 @@ fn reach_container(value: &Container) {
     drop(ContainerAsServiceOpts::default().with_no_init(generated_value::<bool>()));
     let _ = &opts.use_entrypoint;
     drop(ContainerAsServiceOpts::default().with_use_entrypoint(generated_value::<bool>()));
+    drop(value.as_stdio_server());
+    let opts = ContainerAsStdioServerOpts::default();
+    drop(value.as_stdio_server_opts(&opts));
+    let _ = &opts.args;
+    drop(ContainerAsStdioServerOpts::default().with_args(generated_value::<Vec<String>>()));
+    let _ = &opts.dagger_in_dagger_new_session;
+    drop(
+        ContainerAsStdioServerOpts::default()
+            .with_dagger_in_dagger_new_session(generated_value::<bool>()),
+    );
+    let _ = &opts.disable_dagger_in_dagger;
+    drop(
+        ContainerAsStdioServerOpts::default()
+            .with_disable_dagger_in_dagger(generated_value::<bool>()),
+    );
+    let _ = &opts.expand;
+    drop(ContainerAsStdioServerOpts::default().with_expand(generated_value::<bool>()));
+    let _ = &opts.insecure_root_capabilities;
+    drop(
+        ContainerAsStdioServerOpts::default()
+            .with_insecure_root_capabilities(generated_value::<bool>()),
+    );
+    let _ = &opts.no_init;
+    drop(ContainerAsStdioServerOpts::default().with_no_init(generated_value::<bool>()));
+    let _ = &opts.use_entrypoint;
+    drop(ContainerAsStdioServerOpts::default().with_use_entrypoint(generated_value::<bool>()));
     drop(value.as_tarball());
     let opts = ContainerAsTarballOpts::default();
     drop(value.as_tarball_opts(&opts));
@@ -419,6 +474,8 @@ fn reach_container(value: &Container) {
     drop(ContainerFromOpts::default().with_no_lock(generated_value::<bool>()));
     let _ = &opts.protocol;
     drop(ContainerFromOpts::default().with_protocol(generated_value::<RegistryProtocol>()));
+    let _ = &opts.registry_auth_provider;
+    drop(ContainerFromOpts::default().with_registry_auth_provider(Id::from("generated-id").into()));
     let _ = &opts.registry_service;
     drop(ContainerFromOpts::default().with_registry_service(Id::from("generated-id").into()));
     let _ = &opts.version;
@@ -473,6 +530,11 @@ fn reach_container(value: &Container) {
     );
     let _ = &opts.protocol;
     drop(ContainerPublishOpts::default().with_protocol(generated_value::<RegistryProtocol>()));
+    let _ = &opts.registry_auth_provider;
+    drop(
+        ContainerPublishOpts::default()
+            .with_registry_auth_provider(Id::from("generated-id").into()),
+    );
     let _ = &opts.registry_service;
     drop(ContainerPublishOpts::default().with_registry_service(Id::from("generated-id").into()));
     let _ = &opts.source_date_epoch;
@@ -510,6 +572,8 @@ fn reach_container(value: &Container) {
     drop(value.up());
     let opts = ContainerUpOpts::default();
     drop(value.up_opts(&opts));
+    let _ = &opts.all_interfaces;
+    drop(ContainerUpOpts::default().with_all_interfaces(generated_value::<bool>()));
     let _ = &opts.args;
     drop(ContainerUpOpts::default().with_args(generated_value::<Vec<String>>()));
     let _ = &opts.dagger_in_dagger_new_session;
@@ -628,6 +692,8 @@ fn reach_container(value: &Container) {
     drop(ContainerWithExecOpts::default().with_redirect_stdin(String::new()));
     let _ = &opts.redirect_stdout;
     drop(ContainerWithExecOpts::default().with_redirect_stdout(String::new()));
+    let _ = &opts.reproducible;
+    drop(ContainerWithExecOpts::default().with_reproducible(generated_value::<bool>()));
     let _ = &opts.stdin;
     drop(ContainerWithExecOpts::default().with_stdin(String::new()));
     let _ = &opts.transparent_huge_pages;
@@ -644,10 +710,13 @@ fn reach_container(value: &Container) {
         ContainerWithExposedPortOpts::default()
             .with_experimental_skip_healthcheck(generated_value::<bool>()),
     );
+    let _ = &opts.name;
+    drop(ContainerWithExposedPortOpts::default().with_name(String::new()));
     let _ = &opts.protocol;
     drop(
         ContainerWithExposedPortOpts::default().with_protocol(generated_value::<NetworkProtocol>()),
     );
+    drop(value.with_exposed_unix_socket(String::new()));
     drop(value.with_file(String::new(), Id::from("generated-id")));
     let opts = ContainerWithFileOpts::default();
     drop(value.with_file_opts(String::new(), Id::from("generated-id"), &opts));
@@ -745,6 +814,8 @@ fn reach_container(value: &Container) {
     drop(value.with_mounted_temp(String::new()));
     let opts = ContainerWithMountedTempOpts::default();
     drop(value.with_mounted_temp_opts(String::new(), &opts));
+    let _ = &opts.disk;
+    drop(ContainerWithMountedTempOpts::default().with_disk(generated_value::<bool>()));
     let _ = &opts.expand;
     drop(ContainerWithMountedTempOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.size;
@@ -787,6 +858,16 @@ fn reach_container(value: &Container) {
     drop(ContainerWithRunOpts::default().with_shell(generated_value::<Vec<String>>()));
     drop(value.with_secret_variable(String::new(), Id::from("generated-id")));
     drop(value.with_service_binding(String::new(), Id::from("generated-id")));
+    drop(value.with_service_endpoint_variable(String::new(), String::new(), String::new()));
+    let opts = ContainerWithServiceEndpointVariableOpts::default();
+    drop(value.with_service_endpoint_variable_opts(
+        String::new(),
+        String::new(),
+        String::new(),
+        &opts,
+    ));
+    let _ = &opts.scheme;
+    drop(ContainerWithServiceEndpointVariableOpts::default().with_scheme(String::new()));
     drop(value.with_shell(generated_value::<Vec<String>>()));
     let opts = ContainerWithShellOpts::default();
     drop(value.with_shell_opts(generated_value::<Vec<String>>(), &opts));
@@ -851,6 +932,7 @@ fn reach_container(value: &Container) {
         ContainerWithoutExposedPortOpts::default()
             .with_protocol(generated_value::<NetworkProtocol>()),
     );
+    drop(value.without_exposed_unix_socket(String::new()));
     drop(value.without_file(String::new()));
     let opts = ContainerWithoutFileOpts::default();
     drop(value.without_file_opts(String::new(), &opts));
@@ -880,10 +962,15 @@ fn reach_container(value: &Container) {
     drop(value.workdir());
 }
 #[allow(deprecated)]
+fn reach_containerregistryauthprovider(value: &ContainerRegistryAuthProvider) {
+    drop(value.id());
+}
+#[allow(deprecated)]
 fn reach_currentmodule(value: &CurrentModule) {
     drop(value.context_directory());
     drop(value.dependencies());
     drop(value.generated_context_directory());
+    drop(value.git_ref());
     drop(value.id());
     drop(value.name());
     drop(value.naming());
@@ -1469,6 +1556,10 @@ fn reach_gitcommit(value: &GitCommit) {
     drop(value.tree_sha());
 }
 #[allow(deprecated)]
+fn reach_githttpauthprovider(value: &GitHttpAuthProvider) {
+    drop(value.id());
+}
+#[allow(deprecated)]
 fn reach_gitpushresult(value: &GitPushResult) {
     drop(value.disposition());
     drop(value.id());
@@ -1670,11 +1761,16 @@ fn reach_host(value: &Host) {
     drop(value.tunnel(Id::from("generated-id")));
     let opts = HostTunnelOpts::default();
     drop(value.tunnel_opts(Id::from("generated-id"), &opts));
-    let _ = &opts.native;
-    drop(HostTunnelOpts::default().with_native(generated_value::<bool>()));
-    let _ = &opts.ports;
-    drop(HostTunnelOpts::default().with_ports(generated_value::<Vec<PortForward>>()));
+    let _ = &opts.all_interfaces;
+    drop(HostTunnelOpts::default().with_all_interfaces(generated_value::<bool>()));
     drop(value.unix_socket(String::new()));
+}
+#[allow(deprecated)]
+fn reach_hosttunnel(value: &HostTunnel) {
+    drop(value.address(String::new()));
+    drop(value.id());
+    drop(value.start());
+    drop(value.stop());
 }
 #[allow(deprecated)]
 fn reach_identifier(value: &Identifier) {
@@ -1740,6 +1836,9 @@ fn reach_llm(value: &Llm) {
     drop(value.artifacts_opts(&opts));
     let _ = &opts.include;
     drop(LlmArtifactsOpts::default().with_include(generated_value::<Vec<String>>()));
+    drop(value.auto_compaction_enabled());
+    drop(value.auto_compaction_threshold());
+    drop(value.compact());
     drop(value.compose(generated_value::<Vec<dagger_sdk::IdInput<Expertise>>>()));
     drop(value.context_tokens());
     drop(value.context_window());
@@ -1756,6 +1855,10 @@ fn reach_llm(value: &Llm) {
     let _ = &opts.max_tokens;
     drop(LlmLoopOpts::default().with_max_tokens(generated_value::<i64>()));
     drop(value.messages());
+    let opts = LlmMessagesOpts::default();
+    drop(value.messages_opts(&opts));
+    let _ = &opts.include_compacted;
+    drop(LlmMessagesOpts::default().with_include_compacted(generated_value::<bool>()));
     drop(value.model());
     drop(value.provider());
     drop(value.reasoning_effort());
@@ -1787,6 +1890,14 @@ fn reach_llm(value: &Llm) {
     drop(value.token_usage());
     drop(value.tools());
     drop(value.transcript());
+    let opts = LlmTranscriptOpts::default();
+    drop(value.transcript_opts(&opts));
+    let _ = &opts.include_compacted;
+    drop(LlmTranscriptOpts::default().with_include_compacted(generated_value::<bool>()));
+    drop(value.with_auto_compaction());
+    drop(value.with_auto_compaction_threshold(generated_value::<i64>()));
+    drop(value.with_compaction_instructions(String::new()));
+    drop(value.with_compaction_summary(String::new()));
     drop(value.with_content(generated_value::<Vec<LlmContentBlockInput>>()));
     let opts = LlmWithContentOpts::default();
     drop(value.with_content_opts(generated_value::<Vec<LlmContentBlockInput>>(), &opts));
@@ -1847,7 +1958,9 @@ fn reach_llm(value: &Llm) {
     let _ = &opts.version;
     drop(LlmWithToolsOpts::default().with_version(generated_value::<i64>()));
     drop(value.with_workspace(Id::from("generated-id")));
-    drop(value.without_default_system_prompt());
+    drop(value.without_auto_compaction());
+    drop(value.without_auto_compaction_threshold());
+    drop(value.without_compaction_instructions());
     drop(value.without_message_history());
     drop(value.without_system_prompts());
     drop(value.workspace());
@@ -1915,6 +2028,7 @@ fn reach_llmcontentblockinput_input(value: &LlmContentBlockInput) {
 }
 #[allow(deprecated)]
 fn reach_llmmessage(value: &LlmMessage) {
+    drop(value.compacted());
     drop(value.content());
     drop(value.id());
     drop(value.origin());
@@ -2164,8 +2278,51 @@ fn reach_portforward_input(value: &PortForward) {
     );
 }
 #[allow(deprecated)]
+fn reach_prompt(value: &Prompt) {
+    drop(value.boolean());
+    let opts = PromptBooleanOpts::default();
+    drop(value.boolean_opts(&opts));
+    let _ = &opts.default;
+    drop(PromptBooleanOpts::default().with_default(generated_value::<bool>()));
+    drop(value.choice());
+    let opts = PromptChoiceOpts::default();
+    drop(value.choice_opts(&opts));
+    let _ = &opts.allow_notes;
+    drop(PromptChoiceOpts::default().with_allow_notes(generated_value::<bool>()));
+    let _ = &opts.allow_other;
+    drop(PromptChoiceOpts::default().with_allow_other(generated_value::<bool>()));
+    drop(value.id());
+    drop(value.secret());
+    let opts = PromptSecretOpts::default();
+    drop(value.secret_opts(&opts));
+    let _ = &opts.multiline;
+    drop(PromptSecretOpts::default().with_multiline(generated_value::<bool>()));
+    drop(value.string());
+    let opts = PromptStringOpts::default();
+    drop(value.string_opts(&opts));
+    let _ = &opts.default;
+    drop(PromptStringOpts::default().with_default(String::new()));
+    let _ = &opts.multiline;
+    drop(PromptStringOpts::default().with_multiline(generated_value::<bool>()));
+    drop(value.with_choice(String::new(), String::new()));
+    let opts = PromptWithChoiceOpts::default();
+    drop(value.with_choice_opts(String::new(), String::new(), &opts));
+    let _ = &opts.description;
+    drop(PromptWithChoiceOpts::default().with_description(String::new()));
+    let _ = &opts.recommended;
+    drop(PromptWithChoiceOpts::default().with_recommended(generated_value::<bool>()));
+}
+#[allow(deprecated)]
+fn reach_promptanswer(value: &PromptAnswer) {
+    drop(value.choice());
+    drop(value.id());
+    drop(value.notes());
+    drop(value.other());
+}
+#[allow(deprecated)]
 fn reach_query(value: &Query) {
     drop(value.address(String::new()));
+    drop(value.agent(String::new()));
     drop(value.blob(generated_value::<Bytes>(), String::new()));
     let opts = QueryBlobOpts::default();
     drop(value.blob_opts(generated_value::<Bytes>(), String::new(), &opts));
@@ -2174,6 +2331,8 @@ fn reach_query(value: &Query) {
     drop(value.cache_volume(String::new()));
     let opts = QueryCacheVolumeOpts::default();
     drop(value.cache_volume_opts(String::new(), &opts));
+    let _ = &opts.mergeable;
+    drop(QueryCacheVolumeOpts::default().with_mergeable(generated_value::<bool>()));
     let _ = &opts.owner;
     drop(QueryCacheVolumeOpts::default().with_owner(String::new()));
     let _ = &opts.sharing;
@@ -2187,6 +2346,7 @@ fn reach_query(value: &Query) {
     drop(value.container_opts(&opts));
     let _ = &opts.platform;
     drop(QueryContainerOpts::default().with_platform(generated_value::<dagger_sdk::Platform>()));
+    drop(value.container_registry_auth_provider(Id::from("generated-id")));
     drop(value.current_function_call());
     drop(value.current_module());
     drop(value.current_node());
@@ -2227,6 +2387,8 @@ fn reach_query(value: &Query) {
     drop(QueryGitOpts::default().with_experimental_service_host(Id::from("generated-id").into()));
     let _ = &opts.http_auth_header;
     drop(QueryGitOpts::default().with_http_auth_header(Id::from("generated-id").into()));
+    let _ = &opts.http_auth_provider;
+    drop(QueryGitOpts::default().with_http_auth_provider(Id::from("generated-id").into()));
     let _ = &opts.http_auth_token;
     drop(QueryGitOpts::default().with_http_auth_token(Id::from("generated-id").into()));
     let _ = &opts.http_auth_username;
@@ -2237,6 +2399,7 @@ fn reach_query(value: &Query) {
     drop(QueryGitOpts::default().with_ssh_auth_socket(Id::from("generated-id").into()));
     let _ = &opts.ssh_known_hosts;
     drop(QueryGitOpts::default().with_ssh_known_hosts(String::new()));
+    drop(value.git_http_auth_provider(Id::from("generated-id")));
     drop(value.host());
     drop(value.http(String::new()));
     let opts = QueryHttpOpts::default();
@@ -2281,6 +2444,11 @@ fn reach_query(value: &Query) {
     let _ = &opts.version;
     drop(QueryNamingOpts::default().with_version(String::new()));
     drop(value.node(generated_value::<dagger_sdk::Id>()));
+    drop(value.prompt(String::new()));
+    let opts = QueryPromptOpts::default();
+    drop(value.prompt_opts(String::new(), &opts));
+    let _ = &opts.key;
+    drop(QueryPromptOpts::default().with_key(String::new()));
     drop(value.schema(generated_value::<dagger_sdk::Json>()));
     drop(value.secret(String::new()));
     let opts = QuerySecretOpts::default();
@@ -2292,8 +2460,10 @@ fn reach_query(value: &Query) {
     drop(value.serve_module_opts(String::new(), &opts));
     let _ = &opts.ref_pin;
     drop(QueryServeModuleOpts::default().with_ref_pin(String::new()));
+    drop(value.service());
     drop(value.set_secret(String::new(), String::new()));
     drop(value.set_session_title(String::new()));
+    drop(value.socket_listener());
     drop(value.source_map(
         generated_value::<i64>(),
         String::new(),
@@ -2369,13 +2539,10 @@ fn reach_secret(value: &Secret) {
 }
 #[allow(deprecated)]
 fn reach_service(value: &Service) {
-    drop(value.endpoint());
-    let opts = ServiceEndpointOpts::default();
-    drop(value.endpoint_opts(&opts));
-    let _ = &opts.port;
-    drop(ServiceEndpointOpts::default().with_port(generated_value::<i64>()));
-    let _ = &opts.scheme;
-    drop(ServiceEndpointOpts::default().with_scheme(String::new()));
+    drop(value.endpoint_by_name(String::new()));
+    drop(value.endpoint_by_path(String::new()));
+    drop(value.endpoint_by_port(generated_value::<i64>()));
+    drop(value.endpoints());
     drop(value.hostname());
     drop(value.id());
     drop(value.ports());
@@ -2398,15 +2565,54 @@ fn reach_service(value: &Service) {
     drop(value.up());
     let opts = ServiceUpOpts::default();
     drop(value.up_opts(&opts));
+    let _ = &opts.all_interfaces;
+    drop(ServiceUpOpts::default().with_all_interfaces(generated_value::<bool>()));
     let _ = &opts.ports;
     drop(ServiceUpOpts::default().with_ports(generated_value::<Vec<PortForward>>()));
     let _ = &opts.random;
     drop(ServiceUpOpts::default().with_random(generated_value::<bool>()));
+    drop(value.with_endpoint(Id::from("generated-id"), String::new()));
+    drop(value.with_endpoint_name(String::new(), String::new()));
     drop(value.with_hostname(String::new()));
+    drop(value.with_tcp_port(String::new(), generated_value::<i64>()));
+    drop(value.without_endpoint(String::new()));
+}
+#[allow(deprecated)]
+fn reach_serviceendpoint(value: &ServiceEndpoint) {
+    drop(value.app_protocol());
+    drop(value.forward_level());
+    drop(value.id());
+    drop(value.socket());
+    drop(value.tcp_port());
+    drop(value.unix_path());
+    drop(value.with_app_protocol(String::new()));
+    drop(value.with_forward_level(generated_value::<ForwardLevel>()));
+    drop(value.with_tcp_port(generated_value::<i64>()));
+    drop(value.with_unix_path(String::new()));
+    drop(value.without_tcp_port());
+    drop(value.without_unix_path());
 }
 #[allow(deprecated)]
 fn reach_socket(value: &Socket) {
+    drop(value.as_service_endpoint());
     drop(value.id());
+}
+#[allow(deprecated)]
+fn reach_socketlistener(value: &SocketListener) {
+    drop(value.id());
+    drop(value.socket());
+}
+#[allow(deprecated)]
+fn reach_socketserverclient(value: &SocketServerClient) {
+    drop(value.as_socket());
+    drop(value.id());
+    drop(value.serve(Id::from("generated-id")));
+}
+#[allow(deprecated)]
+fn reach_socketserver_trait<T: SocketServer>(value: &T) {
+    drop(value.as_socket());
+    drop(value.id());
+    drop(value.serve(Id::from("generated-id")));
 }
 #[allow(deprecated)]
 fn reach_sourcemap(value: &SourceMap) {
@@ -2868,6 +3074,8 @@ fn generated_public_reachability() {
     let _ = reach_agentmessage as fn(&AgentMessage);
     let _ = core::mem::size_of::<AgentMessageDelivery>();
     #[allow(deprecated)]
+    let _ = AgentMessageDelivery::Expired;
+    #[allow(deprecated)]
     let _ = AgentMessageDelivery::Queued;
     #[allow(deprecated)]
     let _ = AgentMessageDelivery::Started;
@@ -2888,6 +3096,19 @@ fn generated_public_reachability() {
     let _ = AgentState::WaitingInput;
     let _ = core::mem::size_of::<Artifact>();
     let _ = reach_artifact as fn(&Artifact);
+    let _ = core::mem::size_of::<ArtifactChange>();
+    let _ = reach_artifactchange as fn(&ArtifactChange);
+    let _ = core::mem::size_of::<ArtifactChangeKind>();
+    #[allow(deprecated)]
+    let _ = ArtifactChangeKind::Added;
+    #[allow(deprecated)]
+    let _ = ArtifactChangeKind::Modified;
+    #[allow(deprecated)]
+    let _ = ArtifactChangeKind::Removed;
+    #[allow(deprecated)]
+    let _ = ArtifactChangeKind::Uncomparable;
+    let _ = core::mem::size_of::<ArtifactChanges>();
+    let _ = reach_artifactchanges as fn(&ArtifactChanges);
     let _ = core::mem::size_of::<ArtifactDimension>();
     let _ = reach_artifactdimension as fn(&ArtifactDimension);
     let _ = core::mem::size_of::<ArtifactDimensionKey>();
@@ -2898,9 +3119,11 @@ fn generated_public_reachability() {
     #[allow(deprecated)]
     let _ = ArtifactDimensionKind::Module;
     #[allow(deprecated)]
+    let _ = ArtifactDimensionKind::Name;
+    #[allow(deprecated)]
     let _ = ArtifactDimensionKind::Type;
-    let _ = core::mem::size_of::<ArtifactPath>();
-    let _ = reach_artifactpath as fn(&ArtifactPath);
+    let _ = core::mem::size_of::<ArtifactMatrix>();
+    let _ = reach_artifactmatrix as fn(&ArtifactMatrix);
     let _ = core::mem::size_of::<Artifacts>();
     let _ = reach_artifacts as fn(&Artifacts);
     let _ = core::mem::size_of::<BuildArg>();
@@ -2960,6 +3183,8 @@ fn generated_public_reachability() {
     let _ = reach_command as fn(&Command);
     let _ = core::mem::size_of::<Container>();
     let _ = reach_container as fn(&Container);
+    let _ = core::mem::size_of::<ContainerRegistryAuthProvider>();
+    let _ = reach_containerregistryauthprovider as fn(&ContainerRegistryAuthProvider);
     let _ = core::mem::size_of::<CurrentModule>();
     let _ = reach_currentmodule as fn(&CurrentModule);
     let _ = core::mem::size_of::<DiffStat>();
@@ -3020,6 +3245,15 @@ fn generated_public_reachability() {
     let _ = FileType::Symlink;
     #[allow(deprecated)]
     let _ = FileType::Unknown;
+    let _ = core::mem::size_of::<ForwardLevel>();
+    #[allow(deprecated)]
+    let _ = ForwardLevel::AnyProtocol;
+    #[allow(deprecated)]
+    let _ = ForwardLevel::Ip;
+    #[allow(deprecated)]
+    let _ = ForwardLevel::TcpAnyPort;
+    #[allow(deprecated)]
+    let _ = ForwardLevel::TcpSamePort;
     let _ = core::mem::size_of::<Function>();
     let _ = reach_function as fn(&Function);
     let _ = core::mem::size_of::<FunctionArg>();
@@ -3045,6 +3279,8 @@ fn generated_public_reachability() {
     let _ = reach_gitbundleref as fn(&GitBundleRef);
     let _ = core::mem::size_of::<GitCommit>();
     let _ = reach_gitcommit as fn(&GitCommit);
+    let _ = core::mem::size_of::<GitHttpAuthProvider>();
+    let _ = reach_githttpauthprovider as fn(&GitHttpAuthProvider);
     let _ = core::mem::size_of::<GitPushDisposition>();
     #[allow(deprecated)]
     let _ = GitPushDisposition::Created;
@@ -3068,6 +3304,8 @@ fn generated_public_reachability() {
     let _ = reach_healthcheckconfig as fn(&HealthcheckConfig);
     let _ = core::mem::size_of::<Host>();
     let _ = reach_host as fn(&Host);
+    let _ = core::mem::size_of::<HostTunnel>();
+    let _ = reach_hosttunnel as fn(&HostTunnel);
     let _ = core::mem::size_of::<Id>();
     let _ = core::mem::size_of::<Identifier>();
     let _ = reach_identifier as fn(&Identifier);
@@ -3141,6 +3379,8 @@ fn generated_public_reachability() {
     #[allow(deprecated)]
     let _ = LlmMessageRole::Assistant;
     #[allow(deprecated)]
+    let _ = LlmMessageRole::Summary;
+    #[allow(deprecated)]
     let _ = LlmMessageRole::System;
     #[allow(deprecated)]
     let _ = LlmMessageRole::User;
@@ -3196,6 +3436,10 @@ fn generated_public_reachability() {
     let _ = reach_port as fn(&Port);
     let _ = core::mem::size_of::<PortForward>();
     let _ = reach_portforward_input as fn(&PortForward);
+    let _ = core::mem::size_of::<Prompt>();
+    let _ = reach_prompt as fn(&Prompt);
+    let _ = core::mem::size_of::<PromptAnswer>();
+    let _ = reach_promptanswer as fn(&PromptAnswer);
     let _ = core::mem::size_of::<Query>();
     let _ = reach_query as fn(&Query);
     let _ = core::mem::size_of::<RegistryProtocol>();
@@ -3226,8 +3470,15 @@ fn generated_public_reachability() {
     let _ = reach_secret as fn(&Secret);
     let _ = core::mem::size_of::<Service>();
     let _ = reach_service as fn(&Service);
+    let _ = core::mem::size_of::<ServiceEndpoint>();
+    let _ = reach_serviceendpoint as fn(&ServiceEndpoint);
     let _ = core::mem::size_of::<Socket>();
     let _ = reach_socket as fn(&Socket);
+    let _ = core::mem::size_of::<SocketListener>();
+    let _ = reach_socketlistener as fn(&SocketListener);
+    let _ = core::mem::size_of::<SocketServerClient>();
+    let _ = reach_socketserverclient as fn(&SocketServerClient);
+    let _ = reach_socketserver_trait::<SocketServerClient> as fn(&SocketServerClient);
     let _ = core::mem::size_of::<SourceMap>();
     let _ = reach_sourcemap as fn(&SourceMap);
     let _ = core::mem::size_of::<Stat>();

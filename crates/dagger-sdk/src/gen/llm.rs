@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `LLM` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "A conversation with a large language model (LLM): queue prompts, expose tools, and step the model until it completes its turn."]
 #[derive(Clone)]
 pub struct Llm {
@@ -10,7 +10,7 @@ pub struct Llm {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct LlmArtifactsOpts {
-    #[doc = "Only include artifacts matching these path patterns, as with Workspace.artifacts. A path selects that path and its children.\n\n`None` omits GraphQL field `include`."]
+    #[doc = "Include whole matrix addresses or path patterns, as with Workspace.artifacts.\n\n`None` omits GraphQL field `include`."]
     pub include: Option<Vec<String>>,
 }
 impl LlmArtifactsOpts {
@@ -25,9 +25,9 @@ impl LlmArtifactsOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct LlmLoopOpts {
-    #[doc = "Cap the number of steps. The loop fails if the cap is reached before the model ends its turn.\n\n`None` omits GraphQL field `maxSteps`."]
+    #[doc = "Cap the number of steps. The loop fails if the cap is reached before the model ends its turn. This limits conversation steps, not model requests: automatic compaction may make an additional request before a step.\n\n`None` omits GraphQL field `maxSteps`."]
     pub max_steps: Option<i64>,
-    #[doc = "Cap the model's output tokens on each step. Defaults to the model's maximum.\n\n`None` omits GraphQL field `maxTokens`."]
+    #[doc = "Cap the model's output tokens on each step. Defaults to the model's maximum.\n\nWhere the provider supports it, the cap also applies to a compaction request made before the step. It applies to each request separately, not to both together.\n\n`None` omits GraphQL field `maxTokens`."]
     pub max_tokens: Option<i64>,
 }
 impl LlmLoopOpts {
@@ -41,6 +41,21 @@ impl LlmLoopOpts {
     #[must_use]
     pub fn with_max_tokens(mut self, value: i64) -> Self {
         self.max_tokens = Some(value);
+        self
+    }
+}
+#[doc = "Owned optional arguments for GraphQL operation `LLM.messages`; reuse does not mutate caller state."]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct LlmMessagesOpts {
+    #[doc = "Return the complete history in the order it was committed, including messages replaced by compaction and, at the point each compaction happened, its summary.\n\n`None` omits GraphQL field `includeCompacted` and preserves engine default `Boolean(false)`."]
+    pub include_compacted: Option<bool>,
+}
+impl LlmMessagesOpts {
+    #[doc = "Sets GraphQL argument `includeCompacted` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_include_compacted(mut self, value: bool) -> Self {
+        self.include_compacted = Some(value);
         self
     }
 }
@@ -103,7 +118,7 @@ impl LlmSpawnOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct LlmStepOpts {
-    #[doc = "Cap the model's output tokens for this step. Defaults to the model's maximum.\n\n`None` omits GraphQL field `maxTokens`."]
+    #[doc = "Cap the model's output tokens for this step. Defaults to the model's maximum.\n\nWhere the provider supports it, the cap also applies to a compaction request made before the step. It applies to each request separately, not to both together.\n\n`None` omits GraphQL field `maxTokens`."]
     pub max_tokens: Option<i64>,
 }
 impl LlmStepOpts {
@@ -111,6 +126,21 @@ impl LlmStepOpts {
     #[must_use]
     pub fn with_max_tokens(mut self, value: i64) -> Self {
         self.max_tokens = Some(value);
+        self
+    }
+}
+#[doc = "Owned optional arguments for GraphQL operation `LLM.transcript`; reuse does not mutate caller state."]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct LlmTranscriptOpts {
+    #[doc = "Return the complete history in the order it was committed, including messages replaced by compaction and, at the point each compaction happened, its summary.\n\n`None` omits GraphQL field `includeCompacted` and preserves engine default `Boolean(false)`."]
+    pub include_compacted: Option<bool>,
+}
+impl LlmTranscriptOpts {
+    #[doc = "Sets GraphQL argument `includeCompacted` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_include_compacted(mut self, value: bool) -> Self {
+        self.include_compacted = Some(value);
         self
     }
 }
@@ -329,6 +359,25 @@ impl Llm {
             selection: query,
         }
     }
+    #[doc = "Whether automatic compaction is enabled.\n\nSelects GraphQL field `autoCompactionEnabled` on `LLM`."]
+    pub async fn auto_compaction_enabled(&self) -> Result<bool, crate::QueryError> {
+        let query = self.selection.select("autoCompactionEnabled");
+        query.execute(&self.session).await
+    }
+    #[doc = "The number of tokens in the context that calls for automatic compaction with the current model and default output limits, whether or not automatic compaction is enabled. Null if no threshold is set and the model's context window is unknown.\n\nThe next compaction can happen at another size: earlier if a step's maxTokens needs more room, or later after a compaction that freed up little. See withAutoCompactionThreshold.\n\nSelects GraphQL field `autoCompactionThreshold` on `LLM`."]
+    pub async fn auto_compaction_threshold(&self) -> Result<Option<i64>, crate::QueryError> {
+        let query = self.selection.select("autoCompactionThreshold");
+        query.execute(&self.session).await
+    }
+    #[doc = "Summarize the conversation to free up context: generate a handoff summary with one additional model request, and return a new conversation where it replaces the same messages as withCompactionSummary. This conversation is unchanged. To compact a running agent in place, use Agent.compact.\n\nMakes no request and changes nothing if there is nothing to replace. Fails if the model doesn't return a usable summary. The model can see the conversation's tools, but calls to them are never run and make the summary unusable. Does not answer pending input.\n\nSelects GraphQL field `compact` on `LLM`."]
+    #[must_use]
+    pub fn compact(&self) -> super::Llm {
+        let query = self.selection.select("compact");
+        super::Llm {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
     #[doc = "Run expertise on this conversation, passing it through each function in order, and record it in expertise.\n\nComposing an entry that is already recorded refreshes its module: the module's contributions are cleared, all of its recorded entries run again, and compatible tool state is kept. Other contributions are untouched.\n\nAgent arguments receive the agent that owns this conversation. Without one, entries requiring an Agent are skipped.\n\nSelects GraphQL field `compose` on `LLM`."]
     #[must_use]
     pub fn compose(&self, expertise: Vec<crate::IdInput<super::Expertise>>) -> super::Llm {
@@ -339,7 +388,7 @@ impl Llm {
             selection: query,
         }
     }
-    #[doc = "estimated number of tokens currently occupying the context window; unlike tokenUsage this is not cumulative over the session\n\nSelects GraphQL field `contextTokens` on `LLM`."]
+    #[doc = "The estimated number of tokens the active conversation occupies in the context window. Unlike tokenUsage this is not cumulative: compaction reduces it.\n\nSelects GraphQL field `contextTokens` on `LLM`."]
     pub async fn context_tokens(&self) -> Result<i64, crate::QueryError> {
         let query = self.selection.select("contextTokens");
         query.execute(&self.session).await
@@ -377,12 +426,12 @@ impl Llm {
         let query = self.selection.select("id");
         query.execute(&self.session).await
     }
-    #[doc = "The text of the model's most recent reply.\n\nSelects GraphQL field `lastReply` on `LLM`."]
+    #[doc = "The text of the model's most recent reply, even if it has been compacted since. A compaction summary is not a reply.\n\nSelects GraphQL field `lastReply` on `LLM`."]
     pub async fn last_reply(&self) -> Result<String, crate::QueryError> {
         let query = self.selection.select("lastReply");
         query.execute(&self.session).await
     }
-    #[doc = "Send the queued prompt and step the model against the available tools, until it ends its turn: a reply with no tool calls and nothing left queued.\n\nSelects GraphQL field `loop` on `LLM`."]
+    #[doc = "Send the queued prompt and step the model against the available tools, until it ends its turn: a reply with no tool calls and nothing left queued.\n\nA step may first generate a compaction summary if automatic compaction is enabled. This additional model request does not count as a separate step.\n\nSelects GraphQL field `loop` on `LLM`."]
     #[must_use]
     pub fn r#loop(&self) -> super::Llm {
         let query = self.selection.select("loop");
@@ -410,9 +459,25 @@ impl Llm {
             selection: query,
         }
     }
-    #[doc = "The full message history, as structured messages.\n\nSelects GraphQL field `messages` on `LLM`."]
+    #[doc = "The active conversation as structured messages, in the order they are sent to the model.\n\nWith includeCompacted, the complete history in the order it was committed. The two orders differ on purpose: a summary is sent to the model before the messages that were kept, but was committed after them. So leaving the compacted messages out of the complete history does not necessarily give the active conversation's order.\n\nSelects GraphQL field `messages` on `LLM`."]
     pub async fn messages(&self) -> Result<Vec<super::LlmMessage>, crate::QueryError> {
         let query = self.selection.select("messages");
+        let query = query.select("id");
+        query
+            .execute_reentry::<super::LlmMessage, Vec<crate::Id>>(&self.session, "LLMMessage")
+            .await
+    }
+    #[doc = "Executes GraphQL operation `messages` with a borrowed, reusable `LlmMessagesOpts` value."]
+    pub async fn messages_opts(
+        &self,
+        opts: &LlmMessagesOpts,
+    ) -> Result<Vec<super::LlmMessage>, crate::QueryError> {
+        let query = self.selection.select("messages");
+        let query = if let Some(value) = &opts.include_compacted {
+            query.arg("includeCompacted", value)
+        } else {
+            query
+        };
         let query = query.select("id");
         query
             .execute_reentry::<super::LlmMessage, Vec<crate::Id>>(&self.session, "LLMMessage")
@@ -491,7 +556,7 @@ impl Llm {
             "Agent",
         ))
     }
-    #[doc = "Advance the conversation by a single step: send the queued prompt or tool results to the model, evaluate any tool calls it makes, and queue their results. Use loop to step until the model ends its turn.\n\nSelects GraphQL field `step` on `LLM`."]
+    #[doc = "Advance the conversation by a single step: send the queued prompt or tool results to the model, evaluate any tool calls it makes, and queue their results. Use loop to step until the model ends its turn.\n\nA step may first generate a compaction summary if automatic compaction is enabled. This additional model request does not count as a separate step.\n\nSelects GraphQL field `step` on `LLM`."]
     #[must_use]
     pub fn step(&self) -> super::Llm {
         let query = self.selection.select("step");
@@ -524,7 +589,7 @@ impl Llm {
             "LLM",
         ))
     }
-    #[doc = "The cumulative token usage, summed across every API call in the conversation.\n\nSelects GraphQL field `tokenUsage` on `LLM`."]
+    #[doc = "The cumulative token usage, summed across every API call in the conversation. Includes calls whose messages have been compacted, the calls that generated summaries, and discarded compaction attempts as far as the provider reported their usage.\n\nSelects GraphQL field `tokenUsage` on `LLM`."]
     #[must_use]
     pub fn token_usage(&self) -> super::LlmTokenUsage {
         let query = self.selection.select("tokenUsage");
@@ -538,10 +603,62 @@ impl Llm {
         let query = self.selection.select("tools");
         query.execute(&self.session).await
     }
-    #[doc = "The message history rendered as a plain-text transcript, suitable for feeding back to an LLM (e.g. for summarization).\n\nSelects GraphQL field `transcript` on `LLM`."]
+    #[doc = "The active conversation rendered as a plain-text transcript, suitable for feeding back to an LLM (e.g. for summarization). Messages are in the order they are sent to the model, without the system prompts. Compaction summaries are labeled.\n\nWith includeCompacted, the complete history in the order it was committed. The two orders differ on purpose: a summary is sent to the model before the messages that were kept, but was committed after them. So leaving the compacted messages out of the complete history does not necessarily give the active conversation's order.\n\nSelects GraphQL field `transcript` on `LLM`."]
     pub async fn transcript(&self) -> Result<String, crate::QueryError> {
         let query = self.selection.select("transcript");
         query.execute(&self.session).await
+    }
+    #[doc = "Executes GraphQL operation `transcript` with a borrowed, reusable `LlmTranscriptOpts` value."]
+    pub async fn transcript_opts(
+        &self,
+        opts: &LlmTranscriptOpts,
+    ) -> Result<String, crate::QueryError> {
+        let query = self.selection.select("transcript");
+        let query = if let Some(value) = &opts.include_compacted {
+            query.arg("includeCompacted", value)
+        } else {
+            query
+        };
+        query.execute(&self.session).await
+    }
+    #[doc = "Compact automatically before a step, including inside loops and spawned agents, once the context reaches the threshold. Keeps the threshold: see withAutoCompactionThreshold.\n\nIf the model doesn't return a usable summary, it is discarded and the step continues with the original context, as long as that still fits the model's window.\n\nThe default is set when llm creates the conversation and stays with it, whoever runs it: enabled if its caller uses API v1.0.1 or later, disabled for earlier ones.\n\nSelects GraphQL field `withAutoCompaction` on `LLM`."]
+    #[must_use]
+    pub fn with_auto_compaction(&self) -> super::Llm {
+        let query = self.selection.select("withAutoCompaction");
+        super::Llm {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Set how large the context may grow before automatic compaction. Doesn't change whether automatic compaction is enabled.\n\nAfter a compaction that leaves the context near or above the threshold, or gives no usable summary, the next one waits until the context has grown by a quarter of the threshold or room for output runs short, or until a model request fails.\n\nSelects GraphQL field `withAutoCompactionThreshold` on `LLM`."]
+    #[must_use]
+    pub fn with_auto_compaction_threshold(&self, tokens: i64) -> super::Llm {
+        let query = self.selection.select("withAutoCompactionThreshold");
+        let query = query.arg("tokens", tokens);
+        super::Llm {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Add guidance for generated summaries, manual and automatic, e.g. what to preserve. Repeatable: all of it applies, in order, in addition to the built-in handoff instructions. The model doesn't see it in ordinary requests, and it doesn't affect summaries supplied with withCompactionSummary.\n\nSelects GraphQL field `withCompactionInstructions` on `LLM`."]
+    #[must_use]
+    pub fn with_compaction_instructions(&self, instructions: impl Into<String>) -> super::Llm {
+        let query = self.selection.select("withCompactionInstructions");
+        let query = query.arg("instructions", instructions.into());
+        super::Llm {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Replace older messages with the given summary, without calling the model. It replaces every completed exchange, and all but the latest tool calls of an unfinished one. System prompts, unanswered messages and the latest tool calls with their results are kept as they are. Replaced messages remain available with messages(includeCompacted: true).\n\nSelects GraphQL field `withCompactionSummary` on `LLM`."]
+    #[must_use]
+    pub fn with_compaction_summary(&self, summary: impl Into<String>) -> super::Llm {
+        let query = self.selection.select("withCompactionSummary");
+        let query = query.arg("summary", summary.into());
+        super::Llm {
+            session: self.session.clone(),
+            selection: query,
+        }
     }
     #[doc = "Queue one user message containing ordered text and media blocks.\n\nSelects GraphQL field `withContent` on `LLM`."]
     #[must_use]
@@ -858,16 +975,34 @@ impl Llm {
             selection: query,
         }
     }
-    #[doc = "Disable the default system prompt\n\nSelects GraphQL field `withoutDefaultSystemPrompt` on `LLM`."]
+    #[doc = "Don't compact automatically. Keeps the threshold, for a later withAutoCompaction. The compact function still works.\n\nSelects GraphQL field `withoutAutoCompaction` on `LLM`."]
     #[must_use]
-    pub fn without_default_system_prompt(&self) -> super::Llm {
-        let query = self.selection.select("withoutDefaultSystemPrompt");
+    pub fn without_auto_compaction(&self) -> super::Llm {
+        let query = self.selection.select("withoutAutoCompaction");
         super::Llm {
             session: self.session.clone(),
             selection: query,
         }
     }
-    #[doc = "Clear the message history, keeping only the system prompts.\n\nSelects GraphQL field `withoutMessageHistory` on `LLM`."]
+    #[doc = "Restore the model's default threshold: 80% of its context window, capped at 400,000 tokens, or less if that would leave too little room for output. Doesn't change whether automatic compaction is enabled.\n\nA model whose context window is unknown has no default, so it needs withAutoCompactionThreshold to compact automatically.\n\nSelects GraphQL field `withoutAutoCompactionThreshold` on `LLM`."]
+    #[must_use]
+    pub fn without_auto_compaction_threshold(&self) -> super::Llm {
+        let query = self.selection.select("withoutAutoCompactionThreshold");
+        super::Llm {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Remove all guidance added with withCompactionInstructions. The built-in handoff instructions still apply.\n\nSelects GraphQL field `withoutCompactionInstructions` on `LLM`."]
+    #[must_use]
+    pub fn without_compaction_instructions(&self) -> super::Llm {
+        let query = self.selection.select("withoutCompactionInstructions");
+        super::Llm {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Clear the message history, keeping only the system prompts. Unlike compaction this is destructive: the resulting conversation has no record of the messages, including those already compacted, or of their token usage.\n\nSelects GraphQL field `withoutMessageHistory` on `LLM`."]
     #[must_use]
     pub fn without_message_history(&self) -> super::Llm {
         let query = self.selection.select("withoutMessageHistory");
@@ -876,7 +1011,7 @@ impl Llm {
             selection: query,
         }
     }
-    #[doc = "Clear the user-added system prompts, keeping only the default system prompt.\n\nSelects GraphQL field `withoutSystemPrompts` on `LLM`."]
+    #[doc = "Clear all system prompts.\n\nSelects GraphQL field `withoutSystemPrompts` on `LLM`."]
     #[must_use]
     pub fn without_system_prompts(&self) -> super::Llm {
         let query = self.selection.select("withoutSystemPrompts");

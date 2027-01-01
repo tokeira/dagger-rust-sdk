@@ -54,16 +54,29 @@ fn escape_untrusted_markup(source: &str) -> String {
         .collect()
 }
 
+/// Writes each URL that stands alone as an explicit link, which rustdoc asks for.
+///
+/// A URL may be quoted or parenthesised. The closing mark is taken for the sentence's
+/// only when the word has the opening one, because a URL may itself end with either.
 fn linkify_bare_urls(source: &str) -> String {
+    const OPENING: [char; 3] = ['"', '\'', '('];
+    const CLOSING: [char; 3] = ['"', '\'', ')'];
     source
         .split_inclusive(char::is_whitespace)
         .map(|segment| {
             let split = segment.find(char::is_whitespace).unwrap_or(segment.len());
             let (word, whitespace) = segment.split_at(split);
-            let candidate = word.trim_end_matches(['.', ',', ';', ':']);
-            let (candidate, punctuation) = word.split_at(candidate.len());
+            let (opening, rest) =
+                word.split_at(word.len() - word.trim_start_matches(OPENING).len());
+            let candidate = rest.trim_end_matches(['.', ',', ';', ':']);
+            let candidate = if opening.is_empty() {
+                candidate
+            } else {
+                candidate.trim_end_matches(CLOSING)
+            };
+            let (candidate, punctuation) = rest.split_at(candidate.len());
             if candidate.starts_with("https://") || candidate.starts_with("http://") {
-                format!("[{candidate}]({candidate}){punctuation}{whitespace}")
+                format!("{opening}[{candidate}]({candidate}){punctuation}{whitespace}")
             } else {
                 segment.to_owned()
             }
@@ -115,6 +128,28 @@ mod tests {
                 "[https://docs.dagger.io/example](https://docs.dagger.io/example)"
             ));
             prop_assert_eq!(rendered.matches("```").count() % 2, 0);
+        }
+    }
+
+    #[test]
+    fn urls_are_linked_inside_quotes_and_parentheses() {
+        for (source, rendered) in [
+            (
+                "a service, for example \"http://http.api:8080\".",
+                "a service, for example \"[http://http.api:8080](http://http.api:8080)\".",
+            ),
+            (
+                "the docs (https://docs.dagger.io), then",
+                "the docs ([https://docs.dagger.io](https://docs.dagger.io)), then",
+            ),
+            (
+                "https://example.com/a_(b).",
+                "[https://example.com/a_(b)](https://example.com/a_(b)).",
+            ),
+            ("a \"quoted\" word", "a \"quoted\" word"),
+        ] {
+            let actual = sanitize(&coordinate(), source).expect("prose must sanitize");
+            assert_eq!(actual, rendered);
         }
     }
 

@@ -22,14 +22,14 @@ pub const MAX_SCHEMA_BYTES: usize = 8 * 1024 * 1024;
 // structurally valid descriptor is insufficient when it names a different authority.
 const APPROVED_CONTRACT_FORMAT_VERSION: &str = "1.0.0";
 const APPROVED_DAGGER_REPOSITORY: &str = "github.com/dagger/dagger";
-const APPROVED_DAGGER_REVISION: &str = "400b82d6f3c09ef096d2f59b3e920267b5969bf4";
-const APPROVED_ENGINE_VERSION: &str = "v1.0.0-beta.27";
+const APPROVED_DAGGER_REVISION: &str = "ac669653c462624f8d14a656e209b40791fba451";
+const APPROVED_ENGINE_VERSION: &str = "v1.0.1";
 const APPROVED_RUST_EDITION: &str = "2024";
 const APPROVED_RUST_SDK_VERSION: &str = "0.9.0";
 const APPROVED_RUST_VERSION: &str = "1.99.1";
 const APPROVED_SCHEMA_DIGEST: &str =
-    "sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c";
-const APPROVED_SCHEMA_VERSION: &str = "v1.0.0-beta.27";
+    "sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78";
+const APPROVED_SCHEMA_VERSION: &str = "v1.0.1";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `CurrentModule` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "Reflective module API provided to functions at runtime."]
 #[derive(Clone)]
 pub struct CurrentModule {
@@ -93,6 +93,14 @@ impl CurrentModule {
             session: self.session.clone(),
             selection: query,
         }
+    }
+    #[doc = "The Git ref of the module's source: the resolved commit of a Git source, or the HEAD of the repository that contains a local source. Null for a Directory source, or a local source outside a Git repository.\n\nIts asRepository pins HEAD to that commit. For a local source, the repository holds the whole checkout, including files the module does not load, so asRepository.uncommitted lists the uncommitted changes of the whole checkout.\n\nFor a Git source loaded from a private remote, asRepository and tree are read without the credentials of the client that loaded the module and may fail to authenticate; commitSha needs none.\n\nA local repository is read when this field is first selected for a module load, not when the module loads: a file changed in between can differ from the module's contextDirectory.\n\nA function result cached across sessions is not recomputed when the repository changes: use the PER_SESSION or NEVER cache policy for a function that returns what it reads from this field.\n\nSelects GraphQL field `gitRef` on `CurrentModule`."]
+    pub async fn git_ref(&self) -> Result<Option<super::GitRef>, crate::QueryError> {
+        let query = self.selection.select("gitRef");
+        let query = query.select("id");
+        query
+            .execute_reentry::<super::GitRef, Option<crate::Id>>(&self.session, "GitRef")
+            .await
     }
     #[doc = "A unique identifier for this CurrentModule.\n\nSelects GraphQL field `id` on `CurrentModule`."]
     pub async fn id(&self) -> Result<crate::Id, crate::QueryError> {

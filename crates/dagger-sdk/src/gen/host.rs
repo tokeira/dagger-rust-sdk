@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `Host` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "Information about the host environment."]
 #[derive(Clone)]
 pub struct Host {
@@ -94,22 +94,14 @@ impl HostServiceOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct HostTunnelOpts {
-    #[doc = "Map each service port to the same port on the host, as if the service were running natively.\n\nNote: enabling may result in port conflicts.\n\n`None` omits GraphQL field `native` and preserves engine default `Boolean(false)`."]
-    pub native: Option<bool>,
-    #[doc = "Configure explicit port forwarding rules for the tunnel.\n\nIf a port's frontend is unspecified or 0, a random port will be chosen by the host.\n\nIf no ports are given, all of the service's ports are forwarded. If native is true, each port maps to the same port on the host. If native is false, each port maps to a random port chosen by the host.\n\nIf ports are given and native is true, the ports are additive.\n\n`None` omits GraphQL field `ports` and preserves engine default `List(\\[\\])`."]
-    pub ports: Option<Vec<super::PortForward>>,
+    #[doc = "Listen on all host interfaces (0.0.0.0). Other machines can then connect to the TCP endpoints.\n\n`None` omits GraphQL field `allInterfaces` and preserves engine default `Boolean(false)`."]
+    pub all_interfaces: Option<bool>,
 }
 impl HostTunnelOpts {
-    #[doc = "Sets GraphQL argument `native` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `allInterfaces` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_native(mut self, value: bool) -> Self {
-        self.native = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `ports` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_ports(mut self, value: Vec<super::PortForward>) -> Self {
-        self.ports = Some(value);
+    pub fn with_all_interfaces(mut self, value: bool) -> Self {
+        self.all_interfaces = Some(value);
         self
     }
 }
@@ -281,12 +273,12 @@ impl Host {
             selection: query,
         }
     }
-    #[doc = "Creates a tunnel that forwards traffic from the host to a service.\n\nSelects GraphQL field `tunnel` on `Host`."]
+    #[doc = "Make the TCP endpoints of a service available on the host, at their TCP ports.\n\nThe tunnel listens on 127.0.0.1 by default. Port 0 selects a free host port.\n\nIt fails for an endpoint at the forward level IP. It skips UDP endpoints.\n\nSelects GraphQL field `tunnel` on `Host`."]
     #[must_use]
-    pub fn tunnel(&self, service: impl Into<crate::IdInput<super::Service>>) -> super::Service {
+    pub fn tunnel(&self, service: impl Into<crate::IdInput<super::Service>>) -> super::HostTunnel {
         let query = self.selection.select("tunnel");
         let query = query.arg_id_input("service", service.into());
-        super::Service {
+        super::HostTunnel {
             session: self.session.clone(),
             selection: query,
         }
@@ -297,20 +289,15 @@ impl Host {
         &self,
         service: impl Into<crate::IdInput<super::Service>>,
         opts: &HostTunnelOpts,
-    ) -> super::Service {
+    ) -> super::HostTunnel {
         let query = self.selection.select("tunnel");
-        let query = if let Some(value) = &opts.native {
-            query.arg("native", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.ports {
-            query.arg("ports", value)
+        let query = if let Some(value) = &opts.all_interfaces {
+            query.arg("allInterfaces", value)
         } else {
             query
         };
         let query = query.arg_id_input("service", service.into());
-        super::Service {
+        super::HostTunnel {
             session: self.session.clone(),
             selection: query,
         }

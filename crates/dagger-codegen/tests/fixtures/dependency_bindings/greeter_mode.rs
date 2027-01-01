@@ -1,5 +1,5 @@
 //! Bindings owned by visible GraphQL type `GreeterMode`.
-// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:9225b2a362f6f3f1db7f20f8a02598f3e741c199f3ded63561adc4b5a6f77687","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:194446b503c8b6f3be3b665a90b913bf7d77469baba867470df1b6f579509b8c","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[cfg_attr(not(doctest), doc = "Client fixture enum GreeterMode.")]
 #[derive(
     Clone,

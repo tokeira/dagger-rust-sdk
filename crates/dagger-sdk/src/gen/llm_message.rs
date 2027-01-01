@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `LLMMessage` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "A single message in an LLM conversation."]
 #[derive(Clone)]
 pub struct LlmMessage {
@@ -37,6 +37,11 @@ impl From<LlmMessage> for crate::IdInput<super::NodeClient> {
     }
 }
 impl LlmMessage {
+    #[doc = "Whether this message has been replaced by a summary and is no longer in the active context.\n\nSelects GraphQL field `compacted` on `LLMMessage`."]
+    pub async fn compacted(&self) -> Result<bool, crate::QueryError> {
+        let query = self.selection.select("compacted");
+        query.execute(&self.session).await
+    }
     #[doc = "The message's content blocks, in the order the model produced them.\n\nSelects GraphQL field `content` on `LLMMessage`."]
     pub async fn content(&self) -> Result<Vec<super::LlmContentBlock>, crate::QueryError> {
         let query = self.selection.select("content");
@@ -69,7 +74,7 @@ impl LlmMessage {
         let query = self.selection.select("role");
         query.execute(&self.session).await
     }
-    #[doc = "Token usage reported by the provider for the API call that produced this message; all zeros except on assistant responses.\n\nSelects GraphQL field `tokenUsage` on `LLMMessage`."]
+    #[doc = "Token usage reported by the provider for the API call that produced this response or summary; otherwise zero.\n\nFor a summary this is what generating it cost, including the conversation sent to the model, not the length of its text. A summary supplied with withCompactionSummary cost nothing.\n\nSelects GraphQL field `tokenUsage` on `LLMMessage`."]
     #[must_use]
     pub fn token_usage(&self) -> super::LlmTokenUsage {
         let query = self.selection.select("tokenUsage");

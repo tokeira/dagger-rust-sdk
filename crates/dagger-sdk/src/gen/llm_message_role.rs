@@ -1,11 +1,14 @@
 //! Generated bindings owned by the GraphQL `LLMMessageRole` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "The role that generated a message."]
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq, serde :: Deserialize, serde :: Serialize)]
 pub enum LlmMessageRole {
     #[doc = "A reply from the model."]
     #[serde(rename = "ASSISTANT")]
     Assistant,
+    #[doc = "A compaction boundary containing a handoff summary, not a user request."]
+    #[serde(rename = "SUMMARY")]
+    Summary,
     #[doc = "A system prompt."]
     #[serde(rename = "SYSTEM")]
     System,

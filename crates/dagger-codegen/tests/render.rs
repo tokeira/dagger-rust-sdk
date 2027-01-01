@@ -107,14 +107,14 @@ fn parsed_public_surface_equals_generated_reachability_and_catalog_coverage() {
         verification.binding_tests().keys().collect::<BTreeSet<_>>(),
         plan.catalog().bindings().keys().collect::<BTreeSet<_>>()
     );
-    assert_eq!(verification.query_cases().len(), 935);
+    assert_eq!(verification.query_cases().len(), 1018);
     assert_eq!(
         verification
             .query_cases()
             .values()
             .map(|field| field.arguments.len())
             .sum::<usize>(),
-        815
+        871
     );
     let mut expected_omissions = BTreeSet::new();
     for field in plan.fields().values() {

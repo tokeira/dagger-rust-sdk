@@ -151,20 +151,18 @@ By hand, run the acceptance with the target release's stock CLI, downloaded from
 `https://dl.dagger.io/dagger/releases/<version>/` and verified against that release's
 `checksums.txt` (`eval "$(.dagger/engine.sh cli)"` does both), and a dedicated engine
 container. Name the container so it cannot collide with the `dagger-engine-*` containers
-the CLI manages, keep its state on a volume, and hide the cache entries its image ships
-under an empty directory, because an expired one among them fails every start:
+the CLI manages, and keep its state on a volume:
 
 ```console
 docker run -d --privileged --name rust-sdk-acceptance \
-  --tmpfs /usr/local/share/dagger/entries \
-  -v rust-sdk-acceptance-state:/var/lib/dagger registry.dagger.io/engine:v1.0.0-beta.27
+  -v rust-sdk-acceptance-state:/var/lib/dagger registry.dagger.io/engine:v1.0.1
 export DAGGER_ENGINE=container+docker://rust-sdk-acceptance
 dagger version
 ```
 
 `dagger version` must report the target engine and revision. Then, with the runtime
-pushed at `<commit>`, work in a new Git repository, because beta.27's `Workspace.export`
-needs a Git workspace:
+pushed at `<commit>`, work in a new Git repository, because `Workspace.export` needs a
+Git workspace:
 
 1. `dagger install github.com/tokeira/dagger-rust-sdk/runtime@<commit>` installs the
    runtime as an SDK module.
@@ -252,17 +250,17 @@ needs a Git workspace:
     Meanwhile it drops the session's acknowledgements to it with iptables for 20 s,
     spanning its first probe. It also fails if no probe went unanswered, because then the
     step proved nothing.
-13. An engine of the target release that reports itself as `v1.0.0-beta.28+1a2b3c4d`
+13. An engine of the target release that reports itself as `v1.0.2+1a2b3c4d`
     while it serves the target's API view, as a later release does, runs the runtime and
     a client. On it, `dagger module init` declares the target as `engineVersion`, and the
     module regenerates without changes beside the Dang module it depends on, and answers
     calls, a collection query and a check.
-    A module that declares `v1.0.0-beta.28` fails `dagger generate` with
+    A module that declares `v1.0.2` fails `dagger generate` with
     `TARGET_IDENTITY_INVALID`, and the message names the `engineVersion` to declare. A
     plain client built from the commit accepts the engine under `dagger run`.
     `dagger call ci later-engine --commit <commit>` runs this step alone. By hand, start a
     second engine container as above, with
-    `-e _EXPERIMENTAL_DAGGER_VERSION=1.0.0-beta.28+1a2b3c4d`: the value replaces the
+    `-e _EXPERIMENTAL_DAGGER_VERSION=1.0.2+1a2b3c4d`: the value replaces the
     engine's whole version, so it must carry a revision.
 
 The README's `ci` module is a fuller module check: `test` against PostgreSQL, `build`,

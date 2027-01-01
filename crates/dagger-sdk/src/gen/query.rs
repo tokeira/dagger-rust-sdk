@@ -1,5 +1,5 @@
 //! Generated bindings owned by the GraphQL `Query` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[doc = "The root of the DAG."]
 #[derive(Clone)]
 pub struct Query {
@@ -25,6 +25,8 @@ impl QueryBlobOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct QueryCacheVolumeOpts {
+    #[doc = "Whether a file of one copy of this volume may be added to a copy that lacks it.\n\nWhen Dagger Cloud starts a check on a new engine, it fills the volume from the copies that earlier runs saved. If this is true and several copies are available, as when a check was split over several engines, the volume gets the files of all of them. A file that several copies have stays as the first copy has it.\n\nSet it for volumes whose files stand alone: downloads, and caches that store each entry under a hash.\n\nDo not set it for volumes whose files have to match each other, such as the incremental build state of tsc.\n\nIt is part of the volume's identity, as sharing and owner are: the volume with this set and the volume with the same key without it are two volumes. Adding it to a volume that has been used starts a new, empty volume.\n\n`None` omits GraphQL field `mergeable` and preserves engine default `Boolean(false)`."]
+    pub mergeable: Option<bool>,
     #[doc = "A user:group to set for the cache volume root.\n\nThe user and group can either be an ID (1000:1000) or a name (foo:bar).\n\nIf the group is omitted, it defaults to the same as the user.\n\n`None` omits GraphQL field `owner` and preserves engine default `String(\"\")`."]
     pub owner: Option<String>,
     #[doc = "Sharing mode of the cache volume.\n\n`None` omits GraphQL field `sharing` and preserves engine default `Enum(SchemaName(\"SHARED\"))`."]
@@ -33,6 +35,12 @@ pub struct QueryCacheVolumeOpts {
     pub source: Option<crate::IdInput<super::Directory>>,
 }
 impl QueryCacheVolumeOpts {
+    #[doc = "Sets GraphQL argument `mergeable` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_mergeable(mut self, value: bool) -> Self {
+        self.mergeable = Some(value);
+        self
+    }
     #[doc = "Sets GraphQL argument `owner` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_owner(mut self, value: impl Into<String>) -> Self {
@@ -143,6 +151,8 @@ pub struct QueryGitOpts {
     pub experimental_service_host: Option<crate::IdInput<super::Service>>,
     #[doc = "Secret used to populate the Authorization HTTP header\n\n`None` omits GraphQL field `httpAuthHeader`."]
     pub http_auth_header: Option<crate::IdInput<super::Secret>>,
+    #[doc = "Ask this provider for HTTP credentials for this remote. Cannot be combined with other authentication options.\n\n`None` omits GraphQL field `httpAuthProvider`."]
+    pub http_auth_provider: Option<crate::IdInput<super::GitHttpAuthProvider>>,
     #[doc = "Secret used to populate the password during basic HTTP Authorization\n\n`None` omits GraphQL field `httpAuthToken`."]
     pub http_auth_token: Option<crate::IdInput<super::Secret>>,
     #[doc = "Username used to populate the password during basic HTTP Authorization\n\n`None` omits GraphQL field `httpAuthUsername` and preserves engine default `String(\"\")`."]
@@ -165,6 +175,15 @@ impl QueryGitOpts {
     #[must_use]
     pub fn with_http_auth_header(mut self, value: crate::IdInput<super::Secret>) -> Self {
         self.http_auth_header = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `httpAuthProvider` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_http_auth_provider(
+        mut self,
+        value: crate::IdInput<super::GitHttpAuthProvider>,
+    ) -> Self {
+        self.http_auth_provider = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `httpAuthToken` to a concrete value instead of omitting it."]
@@ -330,6 +349,21 @@ impl QueryNamingOpts {
         self
     }
 }
+#[doc = "Owned optional arguments for GraphQL operation `Query.prompt`; reuse does not mutate caller state."]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+pub struct QueryPromptOpts {
+    #[doc = "Remember answers beyond the session under this key, in the user's configuration (prompt-answers.json in Dagger's configuration directory, where they can be removed), for the asking module only. The user is told so when asked.\n\nOnly modules loaded from git are remembered so; secrets never are.\n\n`None` omits GraphQL field `key`."]
+    pub key: Option<String>,
+}
+impl QueryPromptOpts {
+    #[doc = "Sets GraphQL argument `key` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_key(mut self, value: impl Into<String>) -> Self {
+        self.key = Some(value.into());
+        self
+    }
+}
 #[doc = "Owned optional arguments for GraphQL operation `Query.secret`; reuse does not mutate caller state."]
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
@@ -448,6 +482,16 @@ impl Query {
             selection: query,
         }
     }
+    #[doc = "Look up a live agent by its runtime handle, in this session or any other session of the engine.\n\nThe handle is the capability: any client of the engine that holds an agent's handle may address it, as published on its loop span as dagger.io/agent.id. Fails if the handle names no live agent: one that was never spawned or restored, or whose owning session has ended. An agent of this session is found first; otherwise a handle restored into more than one other session is ambiguous, and refused.\n\nThe agent still lives in, and dies with, the session that spawned it: messages sent from here are consumed by its loop in that session, and traced there. The returned agent stays bound to that one instance; once its session ends, it names no live agent, even if another session restores the same handle. Verbs that exchange session-bound values with an agent of another session (seed, snapshot, reseed, notify across sessions) are not supported yet: read its conversation with messages, transcript, lastReply and tokenUsage instead. Blocking waits across sessions are not checked for deadlock cycles.\n\nUnlike LLM.agent, which reconstructs an agent value without checking it, this is the checked lookup.\n\nSelects GraphQL field `agent` on `Query`.\n\n**Experimental:** Agent APIs are likely to change."]
+    #[must_use]
+    pub fn agent(&self, handle: impl Into<String>) -> super::Agent {
+        let query = self.selection.select("agent");
+        let query = query.arg("handle", handle.into());
+        super::Agent {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
     #[doc = "Creates a file from arbitrary binary contents.\n\nSelects GraphQL field `blob` on `Query`."]
     #[must_use]
     pub fn blob(&self, contents: super::Bytes, name: impl Into<String>) -> super::File {
@@ -499,6 +543,11 @@ impl Query {
     ) -> super::CacheVolume {
         let query = self.selection.select("cacheVolume");
         let query = query.arg("key", key.into());
+        let query = if let Some(value) = &opts.mergeable {
+            query.arg("mergeable", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.owner {
             query.arg("owner", value)
         } else {
@@ -556,6 +605,19 @@ impl Query {
             query
         };
         super::Container {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Use a server on this socket to obtain container registry credentials on demand.\n\nSelects GraphQL field `containerRegistryAuthProvider` on `Query`."]
+    #[must_use]
+    pub fn container_registry_auth_provider(
+        &self,
+        socket: impl Into<crate::IdInput<super::Socket>>,
+    ) -> super::ContainerRegistryAuthProvider {
+        let query = self.selection.select("containerRegistryAuthProvider");
+        let query = query.arg_id_input("socket", socket.into());
+        super::ContainerRegistryAuthProvider {
             session: self.session.clone(),
             selection: query,
         }
@@ -799,6 +861,11 @@ impl Query {
         } else {
             query
         };
+        let query = if let Some(value) = &opts.http_auth_provider {
+            query.arg_id_input("httpAuthProvider", value.clone())
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.http_auth_token {
             query.arg_id_input("httpAuthToken", value.clone())
         } else {
@@ -826,6 +893,19 @@ impl Query {
         };
         let query = query.arg("url", url.into());
         super::GitRepository {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Use a server on this socket to obtain Git HTTP credentials on demand.\n\nSelects GraphQL field `gitHttpAuthProvider` on `Query`."]
+    #[must_use]
+    pub fn git_http_auth_provider(
+        &self,
+        socket: impl Into<crate::IdInput<super::Socket>>,
+    ) -> super::GitHttpAuthProvider {
+        let query = self.selection.select("gitHttpAuthProvider");
+        let query = query.arg_id_input("socket", socket.into());
+        super::GitHttpAuthProvider {
             session: self.session.clone(),
             selection: query,
         }
@@ -1028,6 +1108,31 @@ impl Query {
             .execute_reentry::<super::NodeClient, Option<crate::Id>>(&self.session, "Node")
             .await
     }
+    #[doc = "Ask the user a question.\n\nNothing is asked until an answer is selected from the returned Prompt, in the terminal of the client running the session, which shows who asks: the agent, module and function, as the engine knows them.\n\nAnswers are remembered for the session, per asking module, message and kind of answer (and, for a choice, the choices offered).\n\nA module function that asks is never reused for another call, and neither is what it returns: calls on an object it returns are made again for each call of the function.\n\nSelects GraphQL field `prompt` on `Query`.\n\n**Experimental:** Prompt APIs are likely to change."]
+    #[must_use]
+    pub fn prompt(&self, message: impl Into<String>) -> super::Prompt {
+        let query = self.selection.select("prompt");
+        let query = query.arg("message", message.into());
+        super::Prompt {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
+    #[doc = "Executes GraphQL operation `prompt` with a borrowed, reusable `QueryPromptOpts` value.\n\n**Experimental:** Prompt APIs are likely to change."]
+    #[must_use]
+    pub fn prompt_opts(&self, message: impl Into<String>, opts: &QueryPromptOpts) -> super::Prompt {
+        let query = self.selection.select("prompt");
+        let query = if let Some(value) = &opts.key {
+            query.arg("key", value)
+        } else {
+            query
+        };
+        let query = query.arg("message", message.into());
+        super::Prompt {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
     #[doc = "Load a GraphQL introspection schema for merging.\n\nSelects GraphQL field `schema` on `Query`."]
     #[must_use]
     pub fn schema(&self, json: crate::Json) -> super::Schema {
@@ -1084,6 +1189,15 @@ impl Query {
         };
         query.execute_void(&self.session).await
     }
+    #[doc = "A service with no endpoints. Add endpoints with Service.withEndpoint.\n\nSelects GraphQL field `service` on `Query`."]
+    #[must_use]
+    pub fn service(&self) -> super::Service {
+        let query = self.selection.select("service");
+        super::Service {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
     #[doc = "Sets a secret given a user defined name to its plaintext and returns the secret.\n\nThe plaintext value is limited to a size of 128000 bytes.\n\nSelects GraphQL field `setSecret` on `Query`."]
     #[must_use]
     pub fn set_secret(
@@ -1107,6 +1221,16 @@ impl Query {
         let query = self.selection.select("setSessionTitle");
         let query = query.arg("title", title.into());
         query.execute_void(&self.session).await
+    }
+    #[doc = "Allocate a socket listener and return its ID. The SDK registers the server separately.\n\nSelects GraphQL field `socketListener` on `Query`."]
+    pub async fn socket_listener(&self) -> Result<super::SocketListener, crate::QueryError> {
+        let query = self.selection.select("socketListener");
+        let id: crate::Id = query.execute(&self.session).await?;
+        Ok(crate::query::reenter::<super::SocketListener>(
+            &self.session,
+            id,
+            "SocketListener",
+        ))
     }
     #[doc = "Creates source map metadata.\n\nSelects GraphQL field `sourceMap` on `Query`."]
     #[must_use]

@@ -28,9 +28,9 @@ use dagger_sdk_engine::{
 };
 use sha2::{Digest as _, Sha256};
 
-const REVISION: &str = "400b82d6f3c09ef096d2f59b3e920267b5969bf4";
+const REVISION: &str = "ac669653c462624f8d14a656e209b40791fba451";
 const CORE_SCHEMA_DIGEST: &str =
-    "sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c";
+    "sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78";
 const MODULE_ROOT: &str = "workspace/greeter";
 /// The binding of the enum that `add_dependency_extension` gives the module, as a
 /// dependency contributes it, from the module's directory.
@@ -201,7 +201,7 @@ async fn regeneration_on_a_later_engine_serving_the_target_view_changes_nothing(
     let later = add_later_core_field(&reword_core_documentation(&schema));
     assert_ne!(hash(&later), hash(&schema));
     let mut on_later_engine = request(&later, authored.as_bytes(), dependency());
-    on_later_engine.engine_version = Some(EngineRelease::new("v1.0.0-beta.28+1a2b3c4d").unwrap());
+    on_later_engine.engine_version = Some(EngineRelease::new("v1.0.2+1a2b3c4d").unwrap());
     let replay = execute(&root, &on_later_engine, &later, &descriptor()).await;
     assert!(replay.is_empty(), "the later engine touched {replay:?}");
     assert_eq!(snapshot(temporary.path()), generated);
@@ -555,7 +555,7 @@ fn target() -> TargetIdentity {
         format_version: FormatVersion,
         repository: CanonicalRepositoryUrl::new("https://github.com/dagger/dagger").unwrap(),
         dagger_revision: FullRevision::new(REVISION).unwrap(),
-        engine_version: ExactVersion::new("1.0.0-beta.27").unwrap(),
+        engine_version: ExactVersion::new("1.0.1").unwrap(),
         rust_sdk_version: ExactVersion::new("0.9.0").unwrap(),
         rust_toolchain: ExactRustToolchain::new("1.99.1").unwrap(),
         core_schema_digest: Sha256Digest::new(CORE_SCHEMA_DIGEST).unwrap(),

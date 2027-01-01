@@ -1,6 +1,6 @@
 //! Generated bindings owned by the GraphQL `Socket` type.
-// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:9511bc82fb704520cdc632da73463fc7396b1bb081e0446b61665c30764a5e7c","target_revision":"400b82d6f3c09ef096d2f59b3e920267b5969bf4"}
-#[doc = "A Unix or TCP/IP socket that can be mounted into a container."]
+// @generated {"format":"dagger-rust-client-v1","ownership":"dagger-codegen","schema_digest":"sha256:994716ef816fdaac0a2844bf4761d5df9659df3c36c6f750924242aaed986f78","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
+#[doc = "A Unix or TCP/IP socket that can be mounted into a container, or that a client can connect to."]
 #[derive(Clone)]
 pub struct Socket {
     pub(crate) session: crate::lifecycle::SessionHandle,
@@ -37,6 +37,15 @@ impl From<Socket> for crate::IdInput<super::NodeClient> {
     }
 }
 impl Socket {
+    #[doc = "An endpoint that connects to this socket. Add it to a service with Service.withEndpoint.\n\nSelects GraphQL field `asServiceEndpoint` on `Socket`."]
+    #[must_use]
+    pub fn as_service_endpoint(&self) -> super::ServiceEndpoint {
+        let query = self.selection.select("asServiceEndpoint");
+        super::ServiceEndpoint {
+            session: self.session.clone(),
+            selection: query,
+        }
+    }
     #[doc = "A unique identifier for this Socket.\n\nSelects GraphQL field `id` on `Socket`."]
     pub async fn id(&self) -> Result<crate::Id, crate::QueryError> {
         let query = self.selection.select("id");
