@@ -15,7 +15,12 @@ use crate::{
 
 const MAX_DETAIL_NAME_BYTES: usize = 128;
 const MAX_DETAIL_COUNT: usize = 64;
-const MAX_DETAILS_BYTES: usize = 8 * 1024;
+/// The largest report of a function's error that the engine reads from a module of another
+/// SDK (`MaxFunctionErrorBytes` in engine/engineutil/ref.go of dagger/dagger at v1.0.1). It
+/// holds the 100 KiB that the engine keeps of each output of a failed command.
+const MAX_DETAILS_BYTES: usize = 1024 * 1024;
+/// How much of each string is kept in an engine error's extension that does not fit whole.
+const SHORTENED_STRING_BYTES: usize = 64 * 1024;
 
 /// One canonical JSON value attached to a module application error.
 ///
@@ -141,6 +146,9 @@ impl ModuleError {
 
     /// Adds or replaces one bounded structured detail.
     ///
+    /// A name has at most 128 bytes. An error has at most 64 details, which take at most
+    /// 1 MiB together as JSON.
+    ///
     /// Validation occurs before `self` is changed, so a failure leaves no partially
     /// constructed error value observable to the caller.
     pub fn with_detail(
@@ -235,19 +243,39 @@ impl From<SocketError> for ModuleError {
 }
 
 impl ModuleError {
-    /// An engine error's message with each of its extensions that fits the detail
-    /// bounds. One too large to keep is left out, so the bounds always hold.
+    /// An engine error's message with its extensions. One that does not fit the detail
+    /// bounds keeps the end of each long string, and one that still does not fit is left
+    /// out, so the bounds always hold.
     fn with_engine_extensions(message: &str, extensions: Option<&Map<String, Value>>) -> Self {
         let mut error = Self::new(message);
         for (name, value) in extensions.into_iter().flatten() {
-            if let Ok(updated) = error
-                .clone()
-                .with_detail(name.clone(), ModuleErrorDetail::new(value.clone()))
-            {
+            let attach = |value| {
+                error
+                    .clone()
+                    .with_detail(name.clone(), ModuleErrorDetail::new(value))
+            };
+            if let Ok(updated) = attach(value.clone()).or_else(|_| attach(shortened(value))) {
                 error = updated;
             }
         }
         error
+    }
+}
+
+/// `value` with each long string in it, at any depth, cut to its end, where a command's
+/// output usually says what failed.
+fn shortened(value: &Value) -> Value {
+    match value {
+        Value::String(text) if text.len() > SHORTENED_STRING_BYTES => {
+            let start = text.ceil_char_boundary(text.len() - SHORTENED_STRING_BYTES);
+            Value::String(format!("...{}", &text[start..]))
+        }
+        Value::Array(items) => items.iter().map(shortened).collect(),
+        Value::Object(fields) => fields
+            .iter()
+            .map(|(name, value)| (name.clone(), shortened(value)))
+            .collect(),
+        other => other.clone(),
     }
 }
 
@@ -430,15 +458,62 @@ mod tests {
         );
     }
 
+    fn detail<'a>(error: &'a ModuleError, name: &str) -> Option<&'a serde_json::Value> {
+        error
+            .details()
+            .find(|(candidate, _)| *candidate == name)
+            .map(|(_, detail)| detail.as_json())
+    }
+
     #[test]
-    fn an_exec_failure_keeps_every_detail_that_fits() {
-        let error = ModuleError::from(exec_failure(&"x".repeat(16 * 1024)));
+    fn an_exec_failure_keeps_all_the_output_that_the_engine_gives() {
+        let stdout = "x".repeat(100 * 1024);
+        let error = ModuleError::from(exec_failure(&stdout));
 
         assert!(error.message().ends_with(ORIGIN));
+        assert_eq!(detail(&error, "stdout"), Some(&json!(stdout)));
+        assert_eq!(error.details().len(), 5);
+    }
+
+    #[test]
+    fn output_that_does_not_fit_keeps_its_end() {
+        // Each control character is six bytes of JSON, so the output alone exceeds the
+        // bound. The cut falls inside the two bytes of an "é", which is then left out.
+        let stdout = format!("{}{}!", "\u{1}".repeat(300 * 1024), "é".repeat(40 * 1024));
+        let error = ModuleError::from(exec_failure(&stdout));
+
         assert_eq!(
-            error.details().map(|(name, _)| name).collect::<Vec<_>>(),
-            ["_type", "cmd", "exitCode", "stderr"]
+            detail(&error, "stdout"),
+            Some(&json!(format!("...{}!", "é".repeat(32 * 1024 - 1))))
         );
+        assert_eq!(detail(&error, "exitCode"), Some(&json!(1)));
+        assert_eq!(error.details().len(), 5);
+    }
+
+    #[test]
+    fn a_long_string_inside_a_detail_keeps_its_end() {
+        let long = "x".repeat(1024 * 1024);
+        let response = RawResponse::new(ResponseData::Null).with_errors(vec![
+            GraphQlError::new("failed").with_extensions(Map::from_iter([(
+                "attempts".to_owned(),
+                json!([{"output": format!("{long}end"), "exitCode": 2}]),
+            )])),
+        ]);
+        let error = ModuleError::from(QueryError::GraphQl { response });
+
+        let attempt = &detail(&error, "attempts").expect("the detail is kept")[0];
+        assert_eq!(attempt["exitCode"], json!(2));
+        let output = attempt["output"].as_str().expect("the output is text");
+        assert!(output.starts_with("...x") && output.ends_with("xend"));
+        assert_eq!(output.len(), 3 + 64 * 1024);
+    }
+
+    #[test]
+    fn a_detail_of_the_author_over_the_bound_is_refused_whole() {
+        let error = ModuleError::new("failed")
+            .with_detail("log", ModuleErrorDetail::from("x".repeat(1024 * 1024)));
+
+        assert_eq!(error, Err(ModuleErrorBuildError::DetailsTooLarge));
     }
 
     #[test]

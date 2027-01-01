@@ -562,6 +562,12 @@ outcome. Diagnostics
 retain authored and wire coordinates plus typed safe causes without rendering tokens,
 credential-bearing URLs, arbitrary panic payloads, host paths, or unbounded values.
 
+When a function returns the error of a command that failed, the caller gets what the engine
+says of it, as from a Go module: the command, its exit code, and its output, of which the
+engine keeps the last 100 KiB of each stream. An error holds up to 1 MiB of details. One of
+the engine's that does not fit keeps the end of each long text, and one that the author adds
+with `with_detail` is refused.
+
 ## Development build and test: engine-free and Rust-first
 
 During implementation, run the narrowest owning package or fixture. The local
