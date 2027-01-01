@@ -117,7 +117,7 @@ Run it through Dagger to reuse an existing session:
 dagger run cargo run
 ```
 
-See the crate documentation for raw GraphQL, typed execution errors, diagnostics,
+See the crate documentation for raw GraphQL, sockets, typed execution errors, diagnostics,
 trace propagation, compatibility policy, injected connections, and shutdown details.
 
 Module authors use the `object`, `interface`, `enum_type`, `scalar`, and `methods`

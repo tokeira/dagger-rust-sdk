@@ -48,6 +48,12 @@
 //! # }
 //! ```
 //!
+//! # Sockets
+//!
+//! The `socket` module, which needs the default `gen` feature, connects to what containers
+//! serve, and makes this process a server that they connect to, with no port of the host in
+//! either direction.
+//!
 //! # Typed execution failures
 //!
 //! Generated execution preserves the complete GraphQL response while projecting a
@@ -181,6 +187,8 @@ mod query;
 mod runtime_errors;
 mod scalar;
 mod session;
+#[cfg_attr(not(feature = "gen"), allow(dead_code))]
+mod stream;
 mod transport;
 
 mod archive;
@@ -232,6 +240,13 @@ pub mod __private {
 
 #[cfg(feature = "gen")]
 mod r#gen;
+
+#[cfg(feature = "gen")]
+pub mod socket;
+// The functions take generated handles. The session still names the error.
+#[cfg(not(feature = "gen"))]
+#[allow(dead_code)]
+mod socket;
 
 pub use client::{Client, connect, connect_with};
 
@@ -351,6 +366,9 @@ mod session_startup_tests;
 
 #[cfg(test)]
 mod test_support;
+
+#[cfg(test)]
+mod socket_tests;
 
 #[cfg(test)]
 mod transport_foundation_tests;

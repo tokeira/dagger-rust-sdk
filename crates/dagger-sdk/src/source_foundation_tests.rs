@@ -760,7 +760,8 @@ async fn valid_existing_connection_close_and_abort_do_not_signal_the_engine() {
     let connection = DefaultConnector
         .connect(request)
         .await
-        .expect("the explicit unverified bypass accepts unavailable provenance");
+        .expect("the explicit unverified bypass accepts unavailable provenance")
+        .connection;
 
     connection
         .close()

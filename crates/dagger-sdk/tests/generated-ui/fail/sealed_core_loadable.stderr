@@ -9,6 +9,7 @@ help: the trait `dagger_sdk::loadable::private::Sealed` is not implemented for `
   |
 1 | struct ForeignHandle;
   | ^^^^^^^^^^^^^^^^^^^^
+  = note: `ForeignHandle` implements similarly named trait `tonic::service::layered::sealed::Sealed`, but not `dagger_sdk::loadable::private::Sealed`
   = help: the following other types implement trait `dagger_sdk::loadable::private::Sealed`:
             Address
             AgentMessage

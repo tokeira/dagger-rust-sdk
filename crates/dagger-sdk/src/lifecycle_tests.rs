@@ -12,7 +12,7 @@ use tokio::sync::Notify;
 use crate::client::{connect_with, connect_with_connector};
 use crate::config::ClientConfig;
 use crate::connection::{EngineConnection, EngineConnectionError, EngineConnectionErrorKind};
-use crate::connector::{ConnectionRequest, Connector};
+use crate::connector::{ConnectedSession, ConnectionRequest, Connector};
 use crate::errors::{CloseError, RequestError};
 use crate::graphql::{RawRequest, RawResponse, ResponseData};
 use crate::test_support::proptest_config;
@@ -144,7 +144,7 @@ impl Connector for NeverConnector {
     async fn connect(
         &self,
         _request: ConnectionRequest,
-    ) -> Result<Box<dyn EngineConnection>, crate::ConnectError> {
+    ) -> Result<ConnectedSession, crate::ConnectError> {
         pending().await
     }
 }
@@ -156,8 +156,11 @@ impl Connector for ProbeConnector {
     async fn connect(
         &self,
         _request: ConnectionRequest,
-    ) -> Result<Box<dyn EngineConnection>, crate::ConnectError> {
-        Ok(Box::new(self.0.clone()))
+    ) -> Result<ConnectedSession, crate::ConnectError> {
+        Ok(ConnectedSession {
+            connection: Box::new(self.0.clone()),
+            streams: None,
+        })
     }
 }
 

@@ -84,6 +84,7 @@ const PUBLIC_ITEM_SOURCES: &[(&str, &str)] = &[
     ("graphql", include_str!("graphql.rs")),
     ("runtime_errors", include_str!("runtime_errors.rs")),
     ("query", include_str!("query.rs")),
+    ("socket", include_str!("socket.rs")),
     ("module_context", include_str!("module/context.rs")),
     ("module_dispatch", include_str!("module/dispatch.rs")),
     ("module_error", include_str!("module/error.rs")),
@@ -129,6 +130,10 @@ fn production_source_is_panic_free() -> bool {
         include_str!("provisioning_error.rs"),
         include_str!("launch.rs"),
         include_str!("session_startup.rs"),
+        include_str!("socket.rs"),
+        include_str!("stream/mod.rs"),
+        include_str!("stream/protocol.rs"),
+        include_str!("stream/reverse.rs"),
         include_str!("propagation.rs"),
         include_str!("transport.rs"),
         include_str!("compatibility.rs"),
@@ -209,6 +214,7 @@ fn stable_source_policy_holds() -> bool {
         && !LIB_SOURCE.contains("pub mod provision")
         && !LIB_SOURCE.contains("pub mod transport")
         && !LIB_SOURCE.contains("pub mod propagation")
+        && !LIB_SOURCE.contains("pub mod stream")
         && !LIB_SOURCE.contains("pub static mut")
         && !CONFIG_SOURCE.contains("#[derive(Debug)]\npub struct ClientConfig")
         && !include_str!("session.rs").contains("#[derive(Debug)]\npub(crate) struct SecretString")
@@ -326,6 +332,7 @@ proptest! {
             || LIB_SOURCE.contains(&format!(", {item}"))
             || LIB_SOURCE.contains(&format!("::{item};"))
             || LIB_SOURCE.contains(&format!("pub use {item}"))
+            || LIB_SOURCE.contains(&format!("pub mod {item};"))
             || matches!(item, "Client" | "connect" | "connect_with"));
         prop_assert_eq!(represented, !mutate);
         prop_assert!(!LIB_SOURCE.contains("pub mod core"));

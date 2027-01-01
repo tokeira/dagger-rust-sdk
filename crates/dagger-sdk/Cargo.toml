@@ -29,23 +29,27 @@ semver.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 
+base64.workspace = true
 futures.workspace = true
 dirs.workspace = true
 flate2.workspace = true
 hex.workspace = true
+hyper-util.workspace = true
 opentelemetry.workspace = true
 opentelemetry_sdk.workspace = true
+prost.workspace = true
 reqwest.workspace = true
 sha2.workspace = true
 tar.workspace = true
 tempfile.workspace = true
+tonic.workspace = true
+tonic-prost.workspace = true
 tracing-opentelemetry.workspace = true
 async-trait.workspace = true
 url.workspace = true
 zip.workspace = true
 
 [dev-dependencies]
-base64.workspace = true
 loom.workspace = true
 pretty_assertions.workspace = true
 proptest.workspace = true
@@ -103,6 +107,11 @@ required-features = ["gen"]
 [[example]]
 name = "publish-the-application"
 path = "examples/publish-the-application/main.rs"
+required-features = ["gen"]
+
+[[example]]
+name = "sockets"
+path = "examples/sockets.rs"
 required-features = ["gen"]
 
 [[example]]

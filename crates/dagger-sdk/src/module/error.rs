@@ -7,6 +7,7 @@ use std::{fmt, io};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
+use crate::socket::SocketError;
 use crate::{
     EngineConnectionError, QueryBuildError, QueryError, RequestEncodingError, RequestError,
     ResponseDecodingError,
@@ -224,6 +225,15 @@ impl From<QueryError> for ModuleError {
     }
 }
 
+impl From<SocketError> for ModuleError {
+    fn from(error: SocketError) -> Self {
+        match error {
+            SocketError::Unresolved(error) => Self::from(error),
+            error => Self::new(sdk_causes(&error)),
+        }
+    }
+}
+
 impl ModuleError {
     /// An engine error's message with each of its extensions that fits the detail
     /// bounds. One too large to keep is left out, so the bounds always hold.
@@ -257,9 +267,9 @@ fn query_cause(error: &QueryError) -> Option<&QueryError> {
 /// root of the chain, if any. The chain stops at the first error from another crate, such
 /// as a transport library's: only the SDK's own renderings are guaranteed free of
 /// credentials and response bodies.
-fn sdk_causes(error: &QueryError) -> String {
+fn sdk_causes(error: &(dyn Error + 'static)) -> String {
     let mut message = error.to_string();
-    let mut cause = Error::source(error);
+    let mut cause = error.source();
     while let Some(current) = cause {
         if !(current.is::<QueryError>()
             || current.is::<RequestError>()
@@ -323,6 +333,7 @@ mod tests {
     };
 
     use super::{ModuleError, ModuleErrorBuildError, ModuleErrorDetail};
+    use crate::socket::SocketError;
 
     const ORIGIN: &str = " [traceparent:0123456789abcdef0123456789abcdef-0123456789abcdef]";
 
@@ -500,6 +511,39 @@ mod tests {
             format!(
                 "the GraphQL query request failed: the engine connection failed: the engine transport failed: {kind} (os error 110)"
             )
+        );
+    }
+
+    #[test]
+    fn a_socket_failure_keeps_what_the_engine_said() {
+        let refused = SocketError::Status {
+            code: 14,
+            message: "native socket: no server".to_owned(),
+        };
+        assert_eq!(
+            ModuleError::from(refused).message(),
+            "socket connection aborted: native socket: no server (gRPC code 14)"
+        );
+
+        let response = RawResponse::new(ResponseData::Null)
+            .with_errors(vec![GraphQlError::new("no exposed port 80")]);
+        let unresolved = SocketError::Unresolved(QueryError::GraphQl { response });
+        assert_eq!(
+            ModuleError::from(unresolved).message(),
+            "no exposed port 80"
+        );
+    }
+
+    #[test]
+    fn a_socket_failure_names_its_sdk_causes_and_not_the_transport_error() {
+        let wrapped = LibraryError(io::Error::from(io::ErrorKind::ConnectionRefused));
+        let lost = SocketError::Transport(EngineConnectionError::with_source(
+            EngineConnectionErrorKind::Transport,
+            wrapped,
+        ));
+        assert_eq!(
+            ModuleError::from(lost).message(),
+            "the connection to the engine's session failed: the engine transport failed: connection refused"
         );
     }
 }

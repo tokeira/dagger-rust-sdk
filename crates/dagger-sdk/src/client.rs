@@ -125,14 +125,19 @@ pub(crate) async fn connect_with_connector(
 
     let request = ConnectionRequest::try_from(plan).map_err(|_| internal_connect_error())?;
     let (startup_timeout, http_connect_timeout, execution_timeout) = request.timeouts();
-    let connection = tokio::time::timeout(startup_timeout, connector.connect(request))
+    let connected = tokio::time::timeout(startup_timeout, connector.connect(request))
         .await
         .map_err(|_| ConnectError::StartupTimeout {
             duration: startup_timeout,
         })??;
 
     Ok(Client {
-        session: SessionHandle::new(connection, Some(http_connect_timeout), execution_timeout),
+        session: SessionHandle::with_streams(
+            connected.connection,
+            connected.streams,
+            Some(http_connect_timeout),
+            execution_timeout,
+        ),
     })
 }
 

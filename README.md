@@ -113,6 +113,7 @@ installation and application usage.
 | Capability | Current boundary |
 | --- | --- |
 | Client API | Generated Core types and raw GraphQL over one owned asynchronous session |
+| Sockets | Live connections to services, processes, and host sockets, and from containers to the program that runs them |
 | Connection safety | Engine floor and API-view checks, checksum-verified CLI downloads, loopback-only authenticated transport, and credential-safe diagnostics |
 | Module support | Typed authoring attributes, descriptor generation, registration, dispatch, cancellation, and single-result publication |
 | Module clients | `dagger module client add` gives a Cargo package a typed client for each module it names, on the package's own session, and gives a module its dependencies |
@@ -321,6 +322,43 @@ the agent role is experimental in Dagger.
 
 The application examples under [`examples`](examples) each have their own
 manifest; their exact commands are listed in [`examples/README.md`](examples/README.md).
+
+## Sockets
+
+A program can connect to what its containers serve, and containers can connect to the
+program that runs them. The engine carries each connection, so neither needs a port of the
+host. Here a container reports to the program while it works:
+
+```rust
+// This program answers the connections to the listener's socket.
+let listener = query.socket_listener().await?;
+let server = socket::listen(&listener).await?;
+let reports = tokio::spawn(async move {
+    let mut lines = BufReader::new(server.accept().await?).lines();
+    while let Some(line) = lines.next_line().await? {
+        println!("{line}");
+    }
+    Ok::<_, Box<dyn Error + Send + Sync>>(())
+});
+
+// A container reaches that socket as a port of the host `reports`.
+let port = listener.socket().as_service_endpoint().with_tcp_port(9000);
+let host = query.service().with_endpoint(port, "reports");
+query
+    .container()
+    .from("alpine:3.22")
+    .with_service_binding("reports", host)
+    .with_exec(vec!["sh", "-c", WORK])
+    .sync()
+    .await?;
+```
+
+The whole program is
+[`crates/dagger-sdk/examples/sockets.rs`](crates/dagger-sdk/examples/sockets.rs). The
+[`socket` module's documentation](https://docs.rs/tokeira-dagger-sdk/latest/dagger_sdk/socket/)
+also covers connecting to a service or a process, and giving a socket a local port. A
+module's object can serve a socket too, as
+[`docs/module-authoring.md`](docs/module-authoring.md#sockets) describes.
 
 ## Engine compatibility
 

@@ -70,3 +70,4 @@ interface
 methods
 object
 scalar
+socket

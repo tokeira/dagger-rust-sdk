@@ -205,6 +205,49 @@ keeps its base, as `without_examples` does. A value built afresh starts from
 `CollectionBase::default()` and is its own base. A collection declares exactly one
 such field, and no other object declares one.
 
+### Sockets
+
+An object becomes a server when it has a function named `serve` whose only argument is a
+`SocketListener` named `listener` and which returns nothing. Callers then see `asSocket` on
+the object, and can connect to that socket, mount it in a container, or give it a port:
+
+```rust
+use dagger_sdk::{ModuleError, SocketListener, socket};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+#[dagger_sdk::object]
+pub(crate) struct Answering {
+    #[dagger(state)]
+    greeting: String,
+}
+
+#[dagger_sdk::methods]
+impl Answering {
+    #[dagger(function)]
+    async fn serve(&self, listener: SocketListener) -> Result<(), ModuleError> {
+        let server = socket::listen(&listener).await?;
+        loop {
+            let mut connection = server.accept().await?;
+            let greeting = self.greeting.clone();
+            tokio::spawn(async move {
+                let mut name = String::new();
+                connection.read_to_string(&mut name).await?;
+                connection.write_all(format!("{greeting}, {name}").as_bytes()).await?;
+                connection.shutdown().await
+            });
+        }
+    }
+}
+```
+
+The engine calls `serve` when something first connects, shares that one call between all
+the socket's connections, and stops it when nothing uses the socket. A `serve` that returns
+earlier, with or without an error, fails the socket for its users. `serve` takes no other
+argument, so what the server needs to know is kept in the object's state.
+
+A function can also take a `Socket` and connect to it with `socket::dial`. The
+documentation of `dagger_sdk::socket` describes connections and how they end.
+
 ### Dependencies
 
 A module calls another module through typed bindings that `dagger generate` writes into

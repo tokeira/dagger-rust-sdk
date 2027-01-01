@@ -162,6 +162,28 @@ applies only when that evidence is missing; an older release, another major vers
 another view always fail. A caller-supplied `EngineConnection` remains a complete
 abstraction and therefore does not receive this probe.
 
+## Sockets
+
+Connections to sockets use the engine's `dagger.stream.v1` protocol: gRPC over HTTP/2, on
+the same loopback port and with the same token and keepalive as the session's GraphQL. The
+gRPC library is private to the `stream` module, and the public `socket` module offers only
+Tokio's traits and the SDK's own errors.
+
+Each connection to a socket has a TCP connection of its own. The library cannot cancel a
+request whose peer stopped reading: the request would stay open, and hold its share of a
+connection it had in common with others. Closing its own TCP connection always ends it, and
+a stalled peer never slows another connection.
+
+To serve, the SDK opens one connection to the session, which the engine then uses in
+reverse, as the client of a gRPC server inside this process. All the session's listeners
+share it, and a listener that starts after it was lost opens another. Its flow-control
+window as a whole is larger than any number of streams can fill, so a connection that the
+application does not read holds back only its own sender.
+
+Every connection and server holds a lease on the session, as generated handles do, and
+closing the client ends them all before the session itself closes. A caller-supplied
+`EngineConnection` carries GraphQL alone, so sockets report that they are unsupported.
+
 ## Shared shutdown
 
 Every `Client`, `QueryBuilder`, and generated handle owns an application lease on one
@@ -181,10 +203,11 @@ idempotent abort operation remains the no-runtime backstop.
 guards, credentials, Reqwest values, propagators, compatibility probes, clocks, and
 fixture controls are private. Public errors expose safe semantic coordinates and typed
 inspection methods; ordinary `Display` and `Debug` do not interpolate URLs, paths,
-tokens, response bodies, command output, or opaque callback text. Three errors carry the
+tokens, response bodies, command output, or opaque callback text. Four errors carry the
 engine's own message, and give it in both, so that a `main` that returns one prints the
-reason: `QueryError::GraphQl`, `ExecError`, and `SessionRefusedError`, which an engine
-that cannot load a session's workspace gives when a client connects.
+reason: `QueryError::GraphQl`, `ExecError`, `SocketError::Status`, and
+`SessionRefusedError`, which an engine that cannot load a session's workspace gives when a
+client connects.
 
 The stable surface is fenced by a normalized API manifest, compile-pass and
 compile-fail fixtures, denied rustdoc warnings, source-policy tests, deterministic

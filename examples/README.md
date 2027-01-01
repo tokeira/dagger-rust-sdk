@@ -13,6 +13,8 @@ session is desired.
 
 The smaller API-focused examples packaged inside `dagger-sdk` run with
 `cargo run -p tokeira-dagger-sdk --example first-pipeline` and related example names.
+[`sockets`](../crates/dagger-sdk/examples/sockets.rs) follows a container's work live, over
+a connection from the container to the program.
 
 The backend and frontend examples are build-only by default and make no registry write.
 Publishing is deliberately separate: select the `publish` subcommand, provide the complete

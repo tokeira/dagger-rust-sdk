@@ -34,6 +34,7 @@ use crate::runtime_errors::{
 };
 use crate::session::{ExistingSessionInput, validate_existing_session};
 use crate::session_startup::{SessionLauncher, SessionResources, SessionStartError};
+use crate::stream::SessionStreams;
 use crate::target::ArchiveDescriptor;
 use crate::transport::{LoopbackTransportFactory, ReqwestLoopbackFactory};
 
@@ -77,22 +78,22 @@ impl TryFrom<ConnectionPlan> for ConnectionRequest {
     }
 }
 
+/// A session ready for use: its GraphQL connection, and its streams when it has them.
+pub(crate) struct ConnectedSession {
+    pub(crate) connection: Box<dyn EngineConnection>,
+    pub(crate) streams: Option<SessionStreams>,
+}
+
 #[async_trait]
 pub(crate) trait Connector: Send + Sync {
-    async fn connect(
-        &self,
-        request: ConnectionRequest,
-    ) -> Result<Box<dyn EngineConnection>, ConnectError>;
+    async fn connect(&self, request: ConnectionRequest) -> Result<ConnectedSession, ConnectError>;
 }
 
 pub(crate) struct DefaultConnector;
 
 #[async_trait]
 impl Connector for DefaultConnector {
-    async fn connect(
-        &self,
-        request: ConnectionRequest,
-    ) -> Result<Box<dyn EngineConnection>, ConnectError> {
+    async fn connect(&self, request: ConnectionRequest) -> Result<ConnectedSession, ConnectError> {
         match request {
             ConnectionRequest::Existing { input, request } => {
                 let session = validate_existing_session(input)?;
@@ -109,7 +110,11 @@ impl Connector for DefaultConnector {
                 validator
                     .validate(&connection, request.allow_unverified_compatibility)
                     .await?;
-                Ok(Box::new(connection))
+                let streams = connection.streams();
+                Ok(ConnectedSession {
+                    connection: Box::new(connection),
+                    streams,
+                })
             }
             ConnectionRequest::NewCli { source, request } => connect_new_cli(source, request).await,
         }
@@ -119,7 +124,7 @@ impl Connector for DefaultConnector {
 async fn connect_new_cli(
     source: Box<CliSourcePlan>,
     request: CliLaunchRequest,
-) -> Result<Box<dyn EngineConnection>, ConnectError> {
+) -> Result<ConnectedSession, ConnectError> {
     let prepared = PreparedCliSource::from_plan(source)?;
     #[cfg(test)]
     let compiled_source = matches!(&prepared, PreparedCliSource::CompiledRelease { .. });
@@ -188,7 +193,11 @@ async fn connect_new_cli(
         return Err(error);
     }
     let (_, resources) = started.transfer();
-    Ok(Box::new(OwnedCliConnection::new(transport, resources)))
+    let streams = transport.streams();
+    Ok(ConnectedSession {
+        connection: Box::new(OwnedCliConnection::new(transport, resources)),
+        streams,
+    })
 }
 
 fn map_selection_error(error: CliSelectionError) -> ConnectError {

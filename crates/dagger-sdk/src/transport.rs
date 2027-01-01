@@ -9,6 +9,7 @@
 //! never Reqwest's defaults, and must tolerate at least as much silence as the Go SDK.
 
 use std::fmt;
+use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -18,15 +19,16 @@ use crate::graphql::{RawRequest, RawResponse};
 use crate::preflight::PropagationEnvironment;
 use crate::propagation::W3cPropagation;
 use crate::session::{ExistingSessionResource, SecretString};
+use crate::stream::SessionStreams;
 
 // The Go SDK dials the session with `net.Dial` (`defaultHTTPClient` in
 // sdk/go/engineconn/engineconn.go), so its connection keeps Go's defaults
 // (`defaultTCPKeepAliveIdle`, `defaultTCPKeepAliveInterval` and `defaultTCPKeepAliveCount` in
 // Go's net/dial.go): the first probe after 15 s of silence, then one every 15 s, and the
 // connection is dead after 9 unanswered probes, about two and a half minutes of silence.
-const KEEPALIVE_IDLE: Duration = Duration::from_secs(15);
-const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(15);
-const KEEPALIVE_PROBES: u32 = 9;
+pub(crate) const KEEPALIVE_IDLE: Duration = Duration::from_secs(15);
+pub(crate) const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(15);
+pub(crate) const KEEPALIVE_PROBES: u32 = 9;
 
 /// Compile-time factory boundary for the concrete connector and transport fixtures.
 pub(crate) trait LoopbackTransportFactory: Send + Sync {
@@ -66,7 +68,8 @@ pub(crate) struct ReqwestLoopbackConnection {
     client: reqwest::Client,
     endpoint: reqwest::Url,
     token: SecretString,
-    propagation: W3cPropagation,
+    connect_timeout: Duration,
+    propagation: Arc<W3cPropagation>,
     external_resource: Option<ExistingSessionResource>,
 }
 
@@ -103,9 +106,22 @@ impl ReqwestLoopbackConnection {
             client,
             endpoint,
             token,
-            propagation: W3cPropagation::new(inherited),
+            connect_timeout,
+            propagation: Arc::new(W3cPropagation::new(inherited)),
             external_resource,
         })
+    }
+
+    /// Returns the streams of the same session, which share its port, token, and trace
+    /// context with this connection.
+    pub(crate) fn streams(&self) -> Option<SessionStreams> {
+        Some(SessionStreams::new(
+            self.client.clone(),
+            self.endpoint.port()?,
+            self.token.clone(),
+            self.connect_timeout,
+            Arc::clone(&self.propagation),
+        ))
     }
 
     #[cfg(test)]

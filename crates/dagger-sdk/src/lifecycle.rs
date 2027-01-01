@@ -19,6 +19,8 @@ use crate::connector::map_connection_error;
 use crate::errors::{CloseError, QueryError, RequestError};
 use crate::graphql::{RawRequest, RawResponse};
 use crate::module_load::{ModuleLoads, ModuleRequirement, Turn};
+use crate::socket::SocketError;
+use crate::stream::SessionStreams;
 
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -48,6 +50,7 @@ pub(crate) struct SharedSession {
     terminal: OnceLock<TerminalCloseResult>,
     closed: Notify,
     connection: Arc<dyn EngineConnection>,
+    streams: Option<SessionStreams>,
     http_connect_timeout: Option<Duration>,
     execution_timeout: Option<Duration>,
     modules: ModuleLoads,
@@ -56,6 +59,7 @@ pub(crate) struct SharedSession {
 impl SharedSession {
     fn new(
         connection: Box<dyn EngineConnection>,
+        streams: Option<SessionStreams>,
         http_connect_timeout: Option<Duration>,
         execution_timeout: Option<Duration>,
     ) -> Arc<Self> {
@@ -66,6 +70,7 @@ impl SharedSession {
             terminal: OnceLock::new(),
             closed: Notify::new(),
             connection: Arc::from(connection),
+            streams,
             http_connect_timeout,
             execution_timeout,
             modules: ModuleLoads::default(),
@@ -113,6 +118,8 @@ impl SharedSession {
         // lifecycle permanently Closing.
         let mut completion = CloseCompletionGuard::new(Arc::clone(&session));
         let close_future = async move {
+            // Streams end first, so that none outlives the session it belongs to.
+            session.end_streams();
             let outcome = AssertUnwindSafe(session.connection.close())
                 .catch_unwind()
                 .await;
@@ -161,6 +168,12 @@ impl SharedSession {
         self.closed.notify_waiters();
     }
 
+    fn end_streams(&self) {
+        if let Some(streams) = &self.streams {
+            streams.close();
+        }
+    }
+
     fn abort_once(&self) {
         if self
             .abort_started
@@ -170,6 +183,7 @@ impl SharedSession {
             return;
         }
 
+        self.end_streams();
         if catch_unwind(AssertUnwindSafe(|| self.connection.abort())).is_err() {
             // Never include an implementation-authored panic payload: injected
             // connections may carry credentials or endpoint material in it.
@@ -312,9 +326,41 @@ impl SessionHandle {
         http_connect_timeout: Option<Duration>,
         execution_timeout: Option<Duration>,
     ) -> Self {
+        Self::with_streams(connection, None, http_connect_timeout, execution_timeout)
+    }
+
+    /// Takes the first lease on a session that also has byte streams.
+    pub(crate) fn with_streams(
+        connection: Box<dyn EngineConnection>,
+        streams: Option<SessionStreams>,
+        http_connect_timeout: Option<Duration>,
+        execution_timeout: Option<Duration>,
+    ) -> Self {
         Self {
-            shared: SharedSession::new(connection, http_connect_timeout, execution_timeout),
+            shared: SharedSession::new(
+                connection,
+                streams,
+                http_connect_timeout,
+                execution_timeout,
+            ),
             module: None,
+        }
+    }
+
+    /// Returns the session's byte streams, while it is open and when it has them.
+    pub(crate) fn streams(&self) -> Result<&SessionStreams, SocketError> {
+        if self.shared.state() != LifecycleState::Open {
+            return Err(SocketError::ClientClosed);
+        }
+        self.shared.streams.as_ref().ok_or(SocketError::Unsupported)
+    }
+
+    /// Classifies a stream's failure: whatever it was, a closing session caused it.
+    pub(crate) fn stream_error(&self, error: SocketError) -> SocketError {
+        if self.shared.state() == LifecycleState::Open {
+            error
+        } else {
+            SocketError::ClientClosed
         }
     }
 

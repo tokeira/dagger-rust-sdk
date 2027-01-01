@@ -611,7 +611,8 @@ async fn default_connector_launches_validates_queries_and_shuts_down_the_rust_fi
     let connection = DefaultConnector
         .connect(request)
         .await
-        .expect("default connector validates the exact fixture target");
+        .expect("default connector validates the exact fixture target")
+        .connection;
     let response = connection
         .execute(RawRequest::new("query { version }"))
         .await
