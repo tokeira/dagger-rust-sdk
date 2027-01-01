@@ -65,12 +65,12 @@ impl Identifier {
         opts: &IdentifierFormatOpts,
     ) -> Result<String, crate::QueryError> {
         let query = self.selection.select("format");
+        let query = query.arg("casing", casing);
         let query = if let Some(value) = &opts.acronyms {
             query.arg("acronyms", value)
         } else {
             query
         };
-        let query = query.arg("casing", casing);
         query.execute(&self.session).await
     }
     #[doc = "A unique identifier for this Identifier.\n\nSelects GraphQL field `id` on `Identifier`."]

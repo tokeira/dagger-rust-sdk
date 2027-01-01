@@ -394,13 +394,13 @@ fn the_constructor_is_a_method_of_the_client_with_and_without_options() {
     // Required arguments, and an optional one.
     let generated = client(&dependency_core_schema(0), "dagger_sdk", "/vault", "");
     for expected in [
-        "#[must_use] pub fn vault(&self, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, name: impl Into<String>) -> super::Vault {
+        "#[must_use] pub fn vault(&self, name: impl Into<String>, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>) -> super::Vault {
             let __query = self.__query_builder().select(\"vault\");
-            let __query = __query.generated_argument_id_shape(\"mount\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount));
             let __query = __query.argument(\"name\", Into::<String>::into(name));
+            let __query = __query.generated_argument_id_shape(\"mount\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount));
             super::Vault::__from_query(__query)
         }",
-        "#[must_use] pub fn vault_opts(&self, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, name: impl Into<String>, opts: &QueryVaultOpts) -> super::Vault {",
+        "#[must_use] pub fn vault_opts(&self, name: impl Into<String>, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, opts: &QueryVaultOpts) -> super::Vault {",
         "pub fn with_ttl(mut self, value: i64) -> Self { self.ttl = Option::Some(value); self }",
     ] {
         assert_binds("vault.rs", &generated["vault.rs"], expected);

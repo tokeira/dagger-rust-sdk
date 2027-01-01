@@ -70,38 +70,26 @@ impl DirectoryDirectoryOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct DirectoryDockerBuildOpts {
-    #[doc = "Build arguments to use in the build.\n\n`None` omits GraphQL field `buildArgs` and preserves engine default `List(\\[\\])`."]
-    pub build_args: Option<Vec<super::BuildArg>>,
     #[doc = "Path to the Dockerfile to use (e.g., \"frontend.Dockerfile\").\n\n`None` omits GraphQL field `dockerfile` and preserves engine default `String(\"Dockerfile\")`."]
     pub dockerfile: Option<String>,
-    #[doc = "If set, skip the automatic init process injected into containers created by RUN statements.\n\nThis should only be used if the user requires that their exec processes be the pid 1 process in the container. Otherwise it may result in unexpected behavior.\n\n`None` omits GraphQL field `noInit` and preserves engine default `Boolean(false)`."]
-    pub no_init: Option<bool>,
     #[doc = "The platform to build.\n\n`None` omits GraphQL field `platform`."]
     pub platform: Option<crate::Platform>,
-    #[doc = "Secrets to pass to the build.\n\nThey will be mounted at /run/secrets/\\[secret-name\\].\n\n`None` omits GraphQL field `secrets` and preserves engine default `List(\\[\\])`."]
-    pub secrets: Option<Vec<crate::IdInput<super::Secret>>>,
-    #[doc = "A socket to use for SSH authentication during the build\n\n(e.g., for Dockerfile RUN --mount=type=ssh instructions).\n\nTypically obtained via host.unixSocket() pointing to the SSH_AUTH_SOCK.\n\n`None` omits GraphQL field `ssh`."]
-    pub ssh: Option<crate::IdInput<super::Socket>>,
+    #[doc = "Build arguments to use in the build.\n\n`None` omits GraphQL field `buildArgs` and preserves engine default `List(\\[\\])`."]
+    pub build_args: Option<Vec<super::BuildArg>>,
     #[doc = "Target build stage to build.\n\n`None` omits GraphQL field `target` and preserves engine default `String(\"\")`."]
     pub target: Option<String>,
+    #[doc = "Secrets to pass to the build.\n\nThey will be mounted at /run/secrets/\\[secret-name\\].\n\n`None` omits GraphQL field `secrets` and preserves engine default `List(\\[\\])`."]
+    pub secrets: Option<Vec<crate::IdInput<super::Secret>>>,
+    #[doc = "If set, skip the automatic init process injected into containers created by RUN statements.\n\nThis should only be used if the user requires that their exec processes be the pid 1 process in the container. Otherwise it may result in unexpected behavior.\n\n`None` omits GraphQL field `noInit` and preserves engine default `Boolean(false)`."]
+    pub no_init: Option<bool>,
+    #[doc = "A socket to use for SSH authentication during the build\n\n(e.g., for Dockerfile RUN --mount=type=ssh instructions).\n\nTypically obtained via host.unixSocket() pointing to the SSH_AUTH_SOCK.\n\n`None` omits GraphQL field `ssh`."]
+    pub ssh: Option<crate::IdInput<super::Socket>>,
 }
 impl DirectoryDockerBuildOpts {
-    #[doc = "Sets GraphQL argument `buildArgs` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_build_args(mut self, value: Vec<super::BuildArg>) -> Self {
-        self.build_args = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `dockerfile` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_dockerfile(mut self, value: impl Into<String>) -> Self {
         self.dockerfile = Some(value.into());
-        self
-    }
-    #[doc = "Sets GraphQL argument `noInit` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_no_init(mut self, value: bool) -> Self {
-        self.no_init = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `platform` to a concrete value instead of omitting it."]
@@ -110,22 +98,34 @@ impl DirectoryDockerBuildOpts {
         self.platform = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `secrets` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `buildArgs` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_secrets(mut self, value: Vec<crate::IdInput<super::Secret>>) -> Self {
-        self.secrets = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `ssh` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_ssh(mut self, value: crate::IdInput<super::Socket>) -> Self {
-        self.ssh = Some(value);
+    pub fn with_build_args(mut self, value: Vec<super::BuildArg>) -> Self {
+        self.build_args = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `target` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_target(mut self, value: impl Into<String>) -> Self {
         self.target = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `secrets` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_secrets(mut self, value: Vec<crate::IdInput<super::Secret>>) -> Self {
+        self.secrets = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `noInit` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_no_init(mut self, value: bool) -> Self {
+        self.no_init = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `ssh` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_ssh(mut self, value: crate::IdInput<super::Socket>) -> Self {
+        self.ssh = Some(value);
         self
     }
 }
@@ -148,22 +148,22 @@ impl DirectoryEntriesOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct DirectoryExistsOpts {
-    #[doc = "If specified, do not follow symlinks.\n\n`None` omits GraphQL field `doNotFollowSymlinks` and preserves engine default `Boolean(false)`."]
-    pub do_not_follow_symlinks: Option<bool>,
     #[doc = "If specified, also validate the type of file (e.g. \"REGULAR_TYPE\", \"DIRECTORY_TYPE\", or \"SYMLINK_TYPE\").\n\n`None` omits GraphQL field `expectedType`."]
     pub expected_type: Option<super::ExistsType>,
+    #[doc = "If specified, do not follow symlinks.\n\n`None` omits GraphQL field `doNotFollowSymlinks` and preserves engine default `Boolean(false)`."]
+    pub do_not_follow_symlinks: Option<bool>,
 }
 impl DirectoryExistsOpts {
-    #[doc = "Sets GraphQL argument `doNotFollowSymlinks` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_do_not_follow_symlinks(mut self, value: bool) -> Self {
-        self.do_not_follow_symlinks = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `expectedType` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_expected_type(mut self, value: super::ExistsType) -> Self {
         self.expected_type = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `doNotFollowSymlinks` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_do_not_follow_symlinks(mut self, value: bool) -> Self {
+        self.do_not_follow_symlinks = Some(value);
         self
     }
 }
@@ -188,10 +188,10 @@ impl DirectoryExportOpts {
 pub struct DirectoryFilterOpts {
     #[doc = "If set, paths matching one of these glob patterns is excluded from the new snapshot. Example: \\[\"node_modules/\", \".git*\", \".env\"\\]\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
     pub exclude: Option<Vec<String>>,
-    #[doc = "If set, apply .gitignore rules when filtering the directory.\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
-    pub gitignore: Option<bool>,
     #[doc = "If set, only paths matching one of these glob patterns is included in the new snapshot. Example: (e.g., \\[\"app/\", \"package.*\"\\]).\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
+    #[doc = "If set, apply .gitignore rules when filtering the directory.\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
+    pub gitignore: Option<bool>,
 }
 impl DirectoryFilterOpts {
     #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
@@ -200,16 +200,16 @@ impl DirectoryFilterOpts {
         self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_gitignore(mut self, value: bool) -> Self {
-        self.gitignore = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include(mut self, value: Vec<impl Into<String>>) -> Self {
         self.include = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_gitignore(mut self, value: bool) -> Self {
+        self.gitignore = Some(value);
         self
     }
 }
@@ -217,56 +217,38 @@ impl DirectoryFilterOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct DirectorySearchOpts {
-    #[doc = "Allow the . pattern to match newlines in multiline mode.\n\n`None` omits GraphQL field `dotall` and preserves engine default `Boolean(false)`."]
-    pub dotall: Option<bool>,
-    #[doc = "Only return matching files, not lines and content\n\n`None` omits GraphQL field `filesOnly` and preserves engine default `Boolean(false)`."]
-    pub files_only: Option<bool>,
+    #[doc = "Directory or file paths to search\n\n`None` omits GraphQL field `paths` and preserves engine default `List(\\[\\])`."]
+    pub paths: Option<Vec<String>>,
     #[doc = "Glob patterns to match (e.g., \"*.md\")\n\n`None` omits GraphQL field `globs` and preserves engine default `List(\\[\\])`."]
     pub globs: Option<Vec<String>>,
-    #[doc = "Enable case-insensitive matching.\n\n`None` omits GraphQL field `insensitive` and preserves engine default `Boolean(false)`."]
-    pub insensitive: Option<bool>,
-    #[doc = "Limit the number of results to return.\n\nWithout a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.\n\n`None` omits GraphQL field `limit`."]
-    pub limit: Option<i64>,
     #[doc = "Interpret the pattern as a literal string instead of a regular expression.\n\n`None` omits GraphQL field `literal` and preserves engine default `Boolean(false)`."]
     pub literal: Option<bool>,
     #[doc = "Enable searching across multiple lines.\n\n`None` omits GraphQL field `multiline` and preserves engine default `Boolean(false)`."]
     pub multiline: Option<bool>,
-    #[doc = "Directory or file paths to search\n\n`None` omits GraphQL field `paths` and preserves engine default `List(\\[\\])`."]
-    pub paths: Option<Vec<String>>,
-    #[doc = "Skip hidden files (files starting with .).\n\n`None` omits GraphQL field `skipHidden` and preserves engine default `Boolean(false)`."]
-    pub skip_hidden: Option<bool>,
+    #[doc = "Allow the . pattern to match newlines in multiline mode.\n\n`None` omits GraphQL field `dotall` and preserves engine default `Boolean(false)`."]
+    pub dotall: Option<bool>,
+    #[doc = "Enable case-insensitive matching.\n\n`None` omits GraphQL field `insensitive` and preserves engine default `Boolean(false)`."]
+    pub insensitive: Option<bool>,
     #[doc = "Honor .gitignore, .ignore, and .rgignore files.\n\n`None` omits GraphQL field `skipIgnored` and preserves engine default `Boolean(false)`."]
     pub skip_ignored: Option<bool>,
+    #[doc = "Skip hidden files (files starting with .).\n\n`None` omits GraphQL field `skipHidden` and preserves engine default `Boolean(false)`."]
+    pub skip_hidden: Option<bool>,
+    #[doc = "Only return matching files, not lines and content\n\n`None` omits GraphQL field `filesOnly` and preserves engine default `Boolean(false)`."]
+    pub files_only: Option<bool>,
+    #[doc = "Limit the number of results to return.\n\nWithout a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.\n\n`None` omits GraphQL field `limit`."]
+    pub limit: Option<i64>,
 }
 impl DirectorySearchOpts {
-    #[doc = "Sets GraphQL argument `dotall` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `paths` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_dotall(mut self, value: bool) -> Self {
-        self.dotall = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `filesOnly` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_files_only(mut self, value: bool) -> Self {
-        self.files_only = Some(value);
+    pub fn with_paths(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.paths = Some(value.into_iter().map(Into::into).collect());
         self
     }
     #[doc = "Sets GraphQL argument `globs` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_globs(mut self, value: Vec<impl Into<String>>) -> Self {
         self.globs = Some(value.into_iter().map(Into::into).collect());
-        self
-    }
-    #[doc = "Sets GraphQL argument `insensitive` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_insensitive(mut self, value: bool) -> Self {
-        self.insensitive = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `limit` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_limit(mut self, value: i64) -> Self {
-        self.limit = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `literal` to a concrete value instead of omitting it."]
@@ -281,10 +263,22 @@ impl DirectorySearchOpts {
         self.multiline = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `paths` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `dotall` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_paths(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.paths = Some(value.into_iter().map(Into::into).collect());
+    pub fn with_dotall(mut self, value: bool) -> Self {
+        self.dotall = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `insensitive` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_insensitive(mut self, value: bool) -> Self {
+        self.insensitive = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `skipIgnored` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_skip_ignored(mut self, value: bool) -> Self {
+        self.skip_ignored = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `skipHidden` to a concrete value instead of omitting it."]
@@ -293,10 +287,16 @@ impl DirectorySearchOpts {
         self.skip_hidden = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `skipIgnored` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `filesOnly` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_skip_ignored(mut self, value: bool) -> Self {
-        self.skip_ignored = Some(value);
+    pub fn with_files_only(mut self, value: bool) -> Self {
+        self.files_only = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `limit` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_limit(mut self, value: i64) -> Self {
+        self.limit = Some(value);
         self
     }
 }
@@ -319,10 +319,10 @@ impl DirectoryStatOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct DirectoryTerminalOpts {
-    #[doc = "If set, override the container's default terminal command and invoke these command arguments instead.\n\n`None` omits GraphQL field `cmd` and preserves engine default `List(\\[\\])`."]
-    pub cmd: Option<Vec<String>>,
     #[doc = "If set, override the default container used for the terminal.\n\n`None` omits GraphQL field `container`."]
     pub container: Option<crate::IdInput<super::Container>>,
+    #[doc = "If set, override the container's default terminal command and invoke these command arguments instead.\n\n`None` omits GraphQL field `cmd` and preserves engine default `List(\\[\\])`."]
+    pub cmd: Option<Vec<String>>,
     #[doc = "Disable Dagger API access for the executed command. By default, commands can connect to the current Dagger engine.\n\n`None` omits GraphQL field `disableDaggerInDagger` and preserves engine default `Boolean(false)`."]
     pub disable_dagger_in_dagger: Option<bool>,
     #[doc = "`None` omits GraphQL field `experimentalPrivilegedNesting`.\n\n**Deprecated:** Commands can access Dagger by default. Use \"disableDaggerInDagger\" to opt out."]
@@ -331,16 +331,16 @@ pub struct DirectoryTerminalOpts {
     pub insecure_root_capabilities: Option<bool>,
 }
 impl DirectoryTerminalOpts {
-    #[doc = "Sets GraphQL argument `cmd` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_cmd(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.cmd = Some(value.into_iter().map(Into::into).collect());
-        self
-    }
     #[doc = "Sets GraphQL argument `container` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_container(mut self, value: crate::IdInput<super::Container>) -> Self {
         self.container = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `cmd` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_cmd(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.cmd = Some(value.into_iter().map(Into::into).collect());
         self
     }
     #[doc = "Sets GraphQL argument `disableDaggerInDagger` to a concrete value instead of omitting it."]
@@ -368,10 +368,10 @@ impl DirectoryTerminalOpts {
 pub struct DirectoryWithDirectoryOpts {
     #[doc = "Exclude artifacts that match the given pattern (e.g., \\[\"node_modules/\", \".git*\"\\]).\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
     pub exclude: Option<Vec<String>>,
-    #[doc = "Apply .gitignore filter rules inside the directory\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
-    pub gitignore: Option<bool>,
     #[doc = "Include only artifacts that match the given pattern (e.g., \\[\"app/\", \"package.*\"\\]).\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
+    #[doc = "Apply .gitignore filter rules inside the directory\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
+    pub gitignore: Option<bool>,
     #[doc = "A user:group to set for the copied directory and its contents.\n\nThe user and group can either be an ID (1000:1000) or a name (foo:bar).\n\nIf the group is omitted, it defaults to the same as the user.\n\n`None` omits GraphQL field `owner` and preserves engine default `String(\"\")`."]
     pub owner: Option<String>,
     #[doc = "Permission given to the copied directory and contents (e.g., 0755).\n\n`None` omits GraphQL field `permissions`."]
@@ -384,16 +384,16 @@ impl DirectoryWithDirectoryOpts {
         self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_gitignore(mut self, value: bool) -> Self {
-        self.gitignore = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include(mut self, value: Vec<impl Into<String>>) -> Self {
         self.include = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_gitignore(mut self, value: bool) -> Self {
+        self.gitignore = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `owner` to a concrete value instead of omitting it."]
@@ -413,22 +413,22 @@ impl DirectoryWithDirectoryOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct DirectoryWithFileOpts {
-    #[doc = "A user:group to set for the copied directory and its contents.\n\nThe user and group can either be an ID (1000:1000) or a name (foo:bar).\n\nIf the group is omitted, it defaults to the same as the user.\n\n`None` omits GraphQL field `owner` and preserves engine default `String(\"\")`."]
-    pub owner: Option<String>,
     #[doc = "Permission given to the copied file (e.g., 0600).\n\n`None` omits GraphQL field `permissions`."]
     pub permissions: Option<i64>,
+    #[doc = "A user:group to set for the copied directory and its contents.\n\nThe user and group can either be an ID (1000:1000) or a name (foo:bar).\n\nIf the group is omitted, it defaults to the same as the user.\n\n`None` omits GraphQL field `owner` and preserves engine default `String(\"\")`."]
+    pub owner: Option<String>,
 }
 impl DirectoryWithFileOpts {
-    #[doc = "Sets GraphQL argument `owner` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_owner(mut self, value: impl Into<String>) -> Self {
-        self.owner = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `permissions` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_permissions(mut self, value: i64) -> Self {
         self.permissions = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `owner` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_owner(mut self, value: impl Into<String>) -> Self {
+        self.owner = Some(value.into());
         self
     }
 }
@@ -638,10 +638,10 @@ impl Directory {
     }
     #[doc = "Change the owner of the directory contents recursively.\n\nSelects GraphQL field `chown` on `Directory`."]
     #[must_use]
-    pub fn chown(&self, owner: impl Into<String>, path: impl Into<String>) -> super::Directory {
+    pub fn chown(&self, path: impl Into<String>, owner: impl Into<String>) -> super::Directory {
         let query = self.selection.select("chown");
-        let query = query.arg("owner", owner.into());
         let query = query.arg("path", path.into());
+        let query = query.arg("owner", owner.into());
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -704,18 +704,8 @@ impl Directory {
     #[must_use]
     pub fn docker_build_opts(&self, opts: &DirectoryDockerBuildOpts) -> super::Container {
         let query = self.selection.select("dockerBuild");
-        let query = if let Some(value) = &opts.build_args {
-            query.arg("buildArgs", value)
-        } else {
-            query
-        };
         let query = if let Some(value) = &opts.dockerfile {
             query.arg("dockerfile", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.no_init {
-            query.arg("noInit", value)
         } else {
             query
         };
@@ -724,18 +714,28 @@ impl Directory {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.secrets {
-            query.arg_id_input("secrets", value.clone())
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.ssh {
-            query.arg_id_input("ssh", value.clone())
+        let query = if let Some(value) = &opts.build_args {
+            query.arg("buildArgs", value)
         } else {
             query
         };
         let query = if let Some(value) = &opts.target {
             query.arg("target", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.secrets {
+            query.arg_id_input("secrets", value.clone())
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.no_init {
+            query.arg("noInit", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.ssh {
+            query.arg_id_input("ssh", value.clone())
         } else {
             query
         };
@@ -775,17 +775,17 @@ impl Directory {
         opts: &DirectoryExistsOpts,
     ) -> Result<bool, crate::QueryError> {
         let query = self.selection.select("exists");
-        let query = if let Some(value) = &opts.do_not_follow_symlinks {
-            query.arg("doNotFollowSymlinks", value)
-        } else {
-            query
-        };
+        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.expected_type {
             query.arg("expectedType", value)
         } else {
             query
         };
-        let query = query.arg("path", path.into());
+        let query = if let Some(value) = &opts.do_not_follow_symlinks {
+            query.arg("doNotFollowSymlinks", value)
+        } else {
+            query
+        };
         query.execute(&self.session).await
     }
     #[doc = "Writes the contents of the directory to a path on the host.\n\nSelects GraphQL field `export` on `Directory`."]
@@ -837,13 +837,13 @@ impl Directory {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.gitignore {
-            query.arg("gitignore", value)
+        let query = if let Some(value) = &opts.include {
+            query.arg("include", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.include {
-            query.arg("include", value)
+        let query = if let Some(value) = &opts.gitignore {
+            query.arg("gitignore", value)
         } else {
             query
         };
@@ -898,13 +898,8 @@ impl Directory {
         opts: &DirectorySearchOpts,
     ) -> Result<Vec<super::SearchResult>, crate::QueryError> {
         let query = self.selection.select("search");
-        let query = if let Some(value) = &opts.dotall {
-            query.arg("dotall", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.files_only {
-            query.arg("filesOnly", value)
+        let query = if let Some(value) = &opts.paths {
+            query.arg("paths", value)
         } else {
             query
         };
@@ -913,16 +908,7 @@ impl Directory {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.insensitive {
-            query.arg("insensitive", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.limit {
-            query.arg("limit", value)
-        } else {
-            query
-        };
+        let query = query.arg("pattern", pattern.into());
         let query = if let Some(value) = &opts.literal {
             query.arg("literal", value)
         } else {
@@ -933,19 +919,33 @@ impl Directory {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.paths {
-            query.arg("paths", value)
+        let query = if let Some(value) = &opts.dotall {
+            query.arg("dotall", value)
         } else {
             query
         };
-        let query = query.arg("pattern", pattern.into());
-        let query = if let Some(value) = &opts.skip_hidden {
-            query.arg("skipHidden", value)
+        let query = if let Some(value) = &opts.insensitive {
+            query.arg("insensitive", value)
         } else {
             query
         };
         let query = if let Some(value) = &opts.skip_ignored {
             query.arg("skipIgnored", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.skip_hidden {
+            query.arg("skipHidden", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.files_only {
+            query.arg("filesOnly", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.limit {
+            query.arg("limit", value)
         } else {
             query
         };
@@ -973,12 +973,12 @@ impl Directory {
         opts: &DirectoryStatOpts,
     ) -> Result<Option<super::Stat>, crate::QueryError> {
         let query = self.selection.select("stat");
+        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.do_not_follow_symlinks {
             query.arg("doNotFollowSymlinks", value)
         } else {
             query
         };
-        let query = query.arg("path", path.into());
         let query = query.select("id");
         query
             .execute_reentry::<super::Stat, Option<crate::Id>>(&self.session, "Stat")
@@ -1007,13 +1007,13 @@ impl Directory {
     #[must_use]
     pub fn terminal_opts(&self, opts: &DirectoryTerminalOpts) -> super::Directory {
         let query = self.selection.select("terminal");
-        let query = if let Some(value) = &opts.cmd {
-            query.arg("cmd", value)
+        let query = if let Some(value) = &opts.container {
+            query.arg_id_input("container", value.clone())
         } else {
             query
         };
-        let query = if let Some(value) = &opts.container {
-            query.arg_id_input("container", value.clone())
+        let query = if let Some(value) = &opts.cmd {
+            query.arg("cmd", value)
         } else {
             query
         };
@@ -1074,13 +1074,10 @@ impl Directory {
         opts: &DirectoryWithDirectoryOpts,
     ) -> super::Directory {
         let query = self.selection.select("withDirectory");
+        let query = query.arg("path", path.into());
+        let query = query.arg_id_input("source", source.into());
         let query = if let Some(value) = &opts.exclude {
             query.arg("exclude", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.gitignore {
-            query.arg("gitignore", value)
         } else {
             query
         };
@@ -1089,18 +1086,21 @@ impl Directory {
         } else {
             query
         };
+        let query = if let Some(value) = &opts.gitignore {
+            query.arg("gitignore", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.owner {
             query.arg("owner", value)
         } else {
             query
         };
-        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
             query
         };
-        let query = query.arg_id_input("source", source.into());
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -1140,18 +1140,18 @@ impl Directory {
         opts: &DirectoryWithFileOpts,
     ) -> super::Directory {
         let query = self.selection.select("withFile");
-        let query = if let Some(value) = &opts.owner {
-            query.arg("owner", value)
-        } else {
-            query
-        };
         let query = query.arg("path", path.into());
+        let query = query.arg_id_input("source", source.into());
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
             query
         };
-        let query = query.arg_id_input("source", source.into());
+        let query = if let Some(value) = &opts.owner {
+            query.arg("owner", value)
+        } else {
+            query
+        };
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -1182,12 +1182,12 @@ impl Directory {
     ) -> super::Directory {
         let query = self.selection.select("withFiles");
         let query = query.arg("path", path.into());
+        let query = query.arg_id_input("sources", sources);
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
             query
         };
-        let query = query.arg_id_input("sources", sources);
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -1226,12 +1226,12 @@ impl Directory {
     #[must_use]
     pub fn with_new_file(
         &self,
-        contents: impl Into<String>,
         path: impl Into<String>,
+        contents: impl Into<String>,
     ) -> super::Directory {
         let query = self.selection.select("withNewFile");
-        let query = query.arg("contents", contents.into());
         let query = query.arg("path", path.into());
+        let query = query.arg("contents", contents.into());
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -1241,13 +1241,13 @@ impl Directory {
     #[must_use]
     pub fn with_new_file_opts(
         &self,
-        contents: impl Into<String>,
         path: impl Into<String>,
+        contents: impl Into<String>,
         opts: &DirectoryWithNewFileOpts,
     ) -> super::Directory {
         let query = self.selection.select("withNewFile");
-        let query = query.arg("contents", contents.into());
         let query = query.arg("path", path.into());
+        let query = query.arg("contents", contents.into());
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
@@ -1276,12 +1276,12 @@ impl Directory {
         opts: &DirectoryWithPatchOpts,
     ) -> super::Directory {
         let query = self.selection.select("withPatch");
+        let query = query.arg("patch", patch.into());
         let query = if let Some(value) = &opts.on_conflict {
             query.arg("onConflict", value)
         } else {
             query
         };
-        let query = query.arg("patch", patch.into());
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -1308,12 +1308,12 @@ impl Directory {
         opts: &DirectoryWithPatchFileOpts,
     ) -> super::Directory {
         let query = self.selection.select("withPatchFile");
+        let query = query.arg_id_input("patch", patch.into());
         let query = if let Some(value) = &opts.on_conflict {
             query.arg("onConflict", value)
         } else {
             query
         };
-        let query = query.arg_id_input("patch", patch.into());
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -1333,12 +1333,12 @@ impl Directory {
     #[must_use]
     pub fn with_symlink(
         &self,
-        link_name: impl Into<String>,
         target: impl Into<String>,
+        link_name: impl Into<String>,
     ) -> super::Directory {
         let query = self.selection.select("withSymlink");
-        let query = query.arg("linkName", link_name.into());
         let query = query.arg("target", target.into());
+        let query = query.arg("linkName", link_name.into());
         super::Directory {
             session: self.session.clone(),
             selection: query,

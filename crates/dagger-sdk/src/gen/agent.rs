@@ -55,14 +55,20 @@ impl AgentPauseOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct AgentSendOpts {
+    #[doc = "The ref of a message in the SENDER's own mailbox this send answers (e.g. \"#3\", from its attribution header). The recipient sees the two paired, and awaiters of the replied-to message resolve with this reply immediately instead of at the sender's turn end.\n\n`None` omits GraphQL field `replyTo` and preserves engine default `String(\"\")`."]
+    pub reply_to: Option<String>,
     #[doc = "Ordered TEXT, IMAGE, AUDIO, or DOCUMENT user content blocks. File inputs are resolved and all content is validated before enqueueing. Pass an empty message for media-only sends.\n\n`None` omits GraphQL field `content` and preserves engine default `List(\\[\\])`."]
     pub content: Option<Vec<super::LlmContentBlockInput>>,
     #[doc = "Deliver only into a model step the agent takes anyway, never waking it: none of the starting, restarting, or queueing above applies.\n\nA passive message never starts, restarts, resumes, or prolongs a turn. If the agent has no turn in flight (it is idle, never started, paused, failed, or stopped), the message expires at once and the agent is untouched. Mid-turn it waits without interrupting the in-flight step or tool call, and joins the turn's next model step when there is one (pending tool results, or another message to answer): delivery then reports STEERED.\n\nIf the turn instead settles with no further model step, or is paused, interrupted, or stopped first, the message expires: delivery reports EXPIRED and response fails. The check and the enqueue are atomic with the turn's completion, so a passive send racing a settling turn can never open a new one.\n\n`None` omits GraphQL field `passive` and preserves engine default `Boolean(false)`."]
     pub passive: Option<bool>,
-    #[doc = "The ref of a message in the SENDER's own mailbox this send answers (e.g. \"#3\", from its attribution header). The recipient sees the two paired, and awaiters of the replied-to message resolve with this reply immediately instead of at the sender's turn end.\n\n`None` omits GraphQL field `replyTo` and preserves engine default `String(\"\")`."]
-    pub reply_to: Option<String>,
 }
 impl AgentSendOpts {
+    #[doc = "Sets GraphQL argument `replyTo` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_reply_to(mut self, value: impl Into<String>) -> Self {
+        self.reply_to = Some(value.into());
+        self
+    }
     #[doc = "Sets GraphQL argument `content` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_content(mut self, value: Vec<super::LlmContentBlockInput>) -> Self {
@@ -73,12 +79,6 @@ impl AgentSendOpts {
     #[must_use]
     pub fn with_passive(mut self, value: bool) -> Self {
         self.passive = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `replyTo` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_reply_to(mut self, value: impl Into<String>) -> Self {
-        self.reply_to = Some(value.into());
         self
     }
 }
@@ -233,12 +233,12 @@ impl Agent {
         opts: &AgentNotifyOpts,
     ) -> Result<super::Agent, crate::QueryError> {
         let query = self.selection.select("notify");
+        let query = query.arg_id_input("subscriber", subscriber.into());
         let query = if let Some(value) = &opts.on {
             query.arg("on", value)
         } else {
             query
         };
-        let query = query.arg_id_input("subscriber", subscriber.into());
         let id: crate::Id = query.execute(&self.session).await?;
         Ok(crate::query::reenter::<super::Agent>(
             &self.session,
@@ -336,19 +336,19 @@ impl Agent {
         opts: &AgentSendOpts,
     ) -> Result<super::AgentMessage, crate::QueryError> {
         let query = self.selection.select("send");
+        let query = query.arg("message", message.into());
+        let query = if let Some(value) = &opts.reply_to {
+            query.arg("replyTo", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.content {
             query.arg("content", value)
         } else {
             query
         };
-        let query = query.arg("message", message.into());
         let query = if let Some(value) = &opts.passive {
             query.arg("passive", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.reply_to {
-            query.arg("replyTo", value)
         } else {
             query
         };

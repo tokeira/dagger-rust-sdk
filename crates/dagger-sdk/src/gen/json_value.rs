@@ -10,22 +10,22 @@ pub struct JsonValue {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct JsonValueContentsOpts {
-    #[doc = "Optional line prefix\n\n`None` omits GraphQL field `indent` and preserves engine default `String(\"  \")`."]
-    pub indent: Option<String>,
     #[doc = "Pretty-print\n\n`None` omits GraphQL field `pretty` and preserves engine default `Boolean(false)`."]
     pub pretty: Option<bool>,
+    #[doc = "Optional line prefix\n\n`None` omits GraphQL field `indent` and preserves engine default `String(\"  \")`."]
+    pub indent: Option<String>,
 }
 impl JsonValueContentsOpts {
-    #[doc = "Sets GraphQL argument `indent` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_indent(mut self, value: impl Into<String>) -> Self {
-        self.indent = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `pretty` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_pretty(mut self, value: bool) -> Self {
         self.pretty = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `indent` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_indent(mut self, value: impl Into<String>) -> Self {
+        self.indent = Some(value.into());
         self
     }
 }
@@ -94,13 +94,13 @@ impl JsonValue {
         opts: &JsonValueContentsOpts,
     ) -> Result<crate::Json, crate::QueryError> {
         let query = self.selection.select("contents");
-        let query = if let Some(value) = &opts.indent {
-            query.arg("indent", value)
+        let query = if let Some(value) = &opts.pretty {
+            query.arg("pretty", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.pretty {
-            query.arg("pretty", value)
+        let query = if let Some(value) = &opts.indent {
+            query.arg("indent", value)
         } else {
             query
         };

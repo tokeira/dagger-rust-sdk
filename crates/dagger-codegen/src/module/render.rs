@@ -957,10 +957,10 @@ fn append_string_option(output: &mut String, method: &str, value: Option<&str>) 
 
 fn render_source_map(query: &str, source: &SourceCoordinate) -> String {
     format!(
-        "{query}.source_map({}, {:?}, {})",
-        source.column.get(),
+        "{query}.source_map({:?}, {}, {})",
         source.path.as_str(),
-        source.line.get()
+        source.line.get(),
+        source.column.get()
     )
 }
 

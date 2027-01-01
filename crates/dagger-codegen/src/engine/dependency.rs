@@ -958,7 +958,7 @@ impl<'a> Renderer<'a> {
             .collect()
     }
 
-    /// Selects the field on `receiver` and records its arguments in wire-name order.
+    /// Selects the field on `receiver` and records its arguments in the schema's order.
     ///
     /// A value is encoded as it is recorded. An ID input is kept and resolved when the
     /// request is built, so a handle passed as an argument costs no request until then.

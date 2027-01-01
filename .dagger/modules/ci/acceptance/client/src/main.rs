@@ -19,7 +19,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     client
         .query()
         .container()
-        .with_new_file("void canary", "/rust-sdk-acceptance-canary")
+        .with_new_file("/rust-sdk-acceptance-canary", "void canary")
         .export("canary.tar")
         .await?;
     client.close().await?;

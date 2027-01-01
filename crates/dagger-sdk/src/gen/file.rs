@@ -25,22 +25,22 @@ impl FileAsEnvFileOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct FileContentsOpts {
-    #[doc = "Maximum number of lines to read\n\n`None` omits GraphQL field `limitLines`."]
-    pub limit_lines: Option<i64>,
     #[doc = "Start reading after this line\n\n`None` omits GraphQL field `offsetLines`."]
     pub offset_lines: Option<i64>,
+    #[doc = "Maximum number of lines to read\n\n`None` omits GraphQL field `limitLines`."]
+    pub limit_lines: Option<i64>,
 }
 impl FileContentsOpts {
-    #[doc = "Sets GraphQL argument `limitLines` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_limit_lines(mut self, value: i64) -> Self {
-        self.limit_lines = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `offsetLines` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_offset_lines(mut self, value: i64) -> Self {
         self.offset_lines = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `limitLines` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_limit_lines(mut self, value: i64) -> Self {
+        self.limit_lines = Some(value);
         self
     }
 }
@@ -78,18 +78,18 @@ impl FileExportOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct FileExtractOpts {
-    #[doc = "If set, entries matching one of these glob patterns, or in a directory that does, are not extracted (e.g., \\[\"**/testdata\", \"**/*_test.go\"\\]).\n\nPatterns match entry paths after stripComponents is applied.\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
-    pub exclude: Option<Vec<String>>,
-    #[doc = "If set, only entries matching one of these glob patterns, or in a directory that does, are extracted (e.g., \\[\"src/\", \"*.go\"\\]).\n\nPatterns match entry paths after stripComponents is applied.\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
-    pub include: Option<Vec<String>>,
     #[doc = "Remove this many leading elements from each entry's path, as tar --strip-components does.\n\nEntries with no more elements than this are skipped.\n\n`None` omits GraphQL field `stripComponents` and preserves engine default `Int(0)`."]
     pub strip_components: Option<i64>,
+    #[doc = "If set, only entries matching one of these glob patterns, or in a directory that does, are extracted (e.g., \\[\"src/\", \"*.go\"\\]).\n\nPatterns match entry paths after stripComponents is applied.\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
+    pub include: Option<Vec<String>>,
+    #[doc = "If set, entries matching one of these glob patterns, or in a directory that does, are not extracted (e.g., \\[\"**/testdata\", \"**/*_test.go\"\\]).\n\nPatterns match entry paths after stripComponents is applied.\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
+    pub exclude: Option<Vec<String>>,
 }
 impl FileExtractOpts {
-    #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `stripComponents` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_exclude(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.exclude = Some(value.into_iter().map(Into::into).collect());
+    pub fn with_strip_components(mut self, value: i64) -> Self {
+        self.strip_components = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
@@ -98,10 +98,10 @@ impl FileExtractOpts {
         self.include = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `stripComponents` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_strip_components(mut self, value: i64) -> Self {
-        self.strip_components = Some(value);
+    pub fn with_exclude(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
 }
@@ -109,58 +109,28 @@ impl FileExtractOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct FileSearchOpts {
-    #[doc = "Allow the . pattern to match newlines in multiline mode.\n\n`None` omits GraphQL field `dotall` and preserves engine default `Boolean(false)`."]
-    pub dotall: Option<bool>,
-    #[doc = "Only return matching files, not lines and content\n\n`None` omits GraphQL field `filesOnly` and preserves engine default `Boolean(false)`."]
-    pub files_only: Option<bool>,
-    #[doc = "`None` omits GraphQL field `globs` and preserves engine default `List(\\[\\])`."]
-    pub globs: Option<Vec<String>>,
-    #[doc = "Enable case-insensitive matching.\n\n`None` omits GraphQL field `insensitive` and preserves engine default `Boolean(false)`."]
-    pub insensitive: Option<bool>,
-    #[doc = "Limit the number of results to return.\n\nWithout a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.\n\n`None` omits GraphQL field `limit`."]
-    pub limit: Option<i64>,
     #[doc = "Interpret the pattern as a literal string instead of a regular expression.\n\n`None` omits GraphQL field `literal` and preserves engine default `Boolean(false)`."]
     pub literal: Option<bool>,
     #[doc = "Enable searching across multiple lines.\n\n`None` omits GraphQL field `multiline` and preserves engine default `Boolean(false)`."]
     pub multiline: Option<bool>,
-    #[doc = "`None` omits GraphQL field `paths` and preserves engine default `List(\\[\\])`."]
-    pub paths: Option<Vec<String>>,
-    #[doc = "Skip hidden files (files starting with .).\n\n`None` omits GraphQL field `skipHidden` and preserves engine default `Boolean(false)`."]
-    pub skip_hidden: Option<bool>,
+    #[doc = "Allow the . pattern to match newlines in multiline mode.\n\n`None` omits GraphQL field `dotall` and preserves engine default `Boolean(false)`."]
+    pub dotall: Option<bool>,
+    #[doc = "Enable case-insensitive matching.\n\n`None` omits GraphQL field `insensitive` and preserves engine default `Boolean(false)`."]
+    pub insensitive: Option<bool>,
     #[doc = "Honor .gitignore, .ignore, and .rgignore files.\n\n`None` omits GraphQL field `skipIgnored` and preserves engine default `Boolean(false)`."]
     pub skip_ignored: Option<bool>,
+    #[doc = "Skip hidden files (files starting with .).\n\n`None` omits GraphQL field `skipHidden` and preserves engine default `Boolean(false)`."]
+    pub skip_hidden: Option<bool>,
+    #[doc = "Only return matching files, not lines and content\n\n`None` omits GraphQL field `filesOnly` and preserves engine default `Boolean(false)`."]
+    pub files_only: Option<bool>,
+    #[doc = "Limit the number of results to return.\n\nWithout a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.\n\n`None` omits GraphQL field `limit`."]
+    pub limit: Option<i64>,
+    #[doc = "`None` omits GraphQL field `paths` and preserves engine default `List(\\[\\])`."]
+    pub paths: Option<Vec<String>>,
+    #[doc = "`None` omits GraphQL field `globs` and preserves engine default `List(\\[\\])`."]
+    pub globs: Option<Vec<String>>,
 }
 impl FileSearchOpts {
-    #[doc = "Sets GraphQL argument `dotall` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_dotall(mut self, value: bool) -> Self {
-        self.dotall = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `filesOnly` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_files_only(mut self, value: bool) -> Self {
-        self.files_only = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `globs` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_globs(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.globs = Some(value.into_iter().map(Into::into).collect());
-        self
-    }
-    #[doc = "Sets GraphQL argument `insensitive` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_insensitive(mut self, value: bool) -> Self {
-        self.insensitive = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `limit` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_limit(mut self, value: i64) -> Self {
-        self.limit = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `literal` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_literal(mut self, value: bool) -> Self {
@@ -173,10 +143,22 @@ impl FileSearchOpts {
         self.multiline = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `paths` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `dotall` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_paths(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.paths = Some(value.into_iter().map(Into::into).collect());
+    pub fn with_dotall(mut self, value: bool) -> Self {
+        self.dotall = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `insensitive` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_insensitive(mut self, value: bool) -> Self {
+        self.insensitive = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `skipIgnored` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_skip_ignored(mut self, value: bool) -> Self {
+        self.skip_ignored = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `skipHidden` to a concrete value instead of omitting it."]
@@ -185,10 +167,28 @@ impl FileSearchOpts {
         self.skip_hidden = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `skipIgnored` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `filesOnly` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_skip_ignored(mut self, value: bool) -> Self {
-        self.skip_ignored = Some(value);
+    pub fn with_files_only(mut self, value: bool) -> Self {
+        self.files_only = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `limit` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_limit(mut self, value: i64) -> Self {
+        self.limit = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `paths` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_paths(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.paths = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `globs` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_globs(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.globs = Some(value.into_iter().map(Into::into).collect());
         self
     }
 }
@@ -333,13 +333,13 @@ impl File {
         opts: &FileContentsOpts,
     ) -> Result<String, crate::QueryError> {
         let query = self.selection.select("contents");
-        let query = if let Some(value) = &opts.limit_lines {
-            query.arg("limitLines", value)
+        let query = if let Some(value) = &opts.offset_lines {
+            query.arg("offsetLines", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.offset_lines {
-            query.arg("offsetLines", value)
+        let query = if let Some(value) = &opts.limit_lines {
+            query.arg("limitLines", value)
         } else {
             query
         };
@@ -373,12 +373,12 @@ impl File {
         opts: &FileExportOpts,
     ) -> Result<String, crate::QueryError> {
         let query = self.selection.select("export");
+        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.allow_parent_dir_path {
             query.arg("allowParentDirPath", value)
         } else {
             query
         };
-        let query = query.arg("path", path.into());
         query.execute(&self.session).await
     }
     #[doc = "Extracts this archive file into a directory.\n\nThe format is detected from the file's contents: zip, or tar, either uncompressed or compressed with gzip, bzip2, xz or zstd.\n\nAn entry whose path would leave the directory is an error.\n\nSelects GraphQL field `extract` on `File`."]
@@ -394,8 +394,8 @@ impl File {
     #[must_use]
     pub fn extract_opts(&self, opts: &FileExtractOpts) -> super::Directory {
         let query = self.selection.select("extract");
-        let query = if let Some(value) = &opts.exclude {
-            query.arg("exclude", value)
+        let query = if let Some(value) = &opts.strip_components {
+            query.arg("stripComponents", value)
         } else {
             query
         };
@@ -404,8 +404,8 @@ impl File {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.strip_components {
-            query.arg("stripComponents", value)
+        let query = if let Some(value) = &opts.exclude {
+            query.arg("exclude", value)
         } else {
             query
         };
@@ -443,31 +443,7 @@ impl File {
         opts: &FileSearchOpts,
     ) -> Result<Vec<super::SearchResult>, crate::QueryError> {
         let query = self.selection.select("search");
-        let query = if let Some(value) = &opts.dotall {
-            query.arg("dotall", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.files_only {
-            query.arg("filesOnly", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.globs {
-            query.arg("globs", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.insensitive {
-            query.arg("insensitive", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.limit {
-            query.arg("limit", value)
-        } else {
-            query
-        };
+        let query = query.arg("pattern", pattern.into());
         let query = if let Some(value) = &opts.literal {
             query.arg("literal", value)
         } else {
@@ -478,19 +454,43 @@ impl File {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.paths {
-            query.arg("paths", value)
+        let query = if let Some(value) = &opts.dotall {
+            query.arg("dotall", value)
         } else {
             query
         };
-        let query = query.arg("pattern", pattern.into());
-        let query = if let Some(value) = &opts.skip_hidden {
-            query.arg("skipHidden", value)
+        let query = if let Some(value) = &opts.insensitive {
+            query.arg("insensitive", value)
         } else {
             query
         };
         let query = if let Some(value) = &opts.skip_ignored {
             query.arg("skipIgnored", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.skip_hidden {
+            query.arg("skipHidden", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.files_only {
+            query.arg("filesOnly", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.limit {
+            query.arg("limit", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.paths {
+            query.arg("paths", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.globs {
+            query.arg("globs", value)
         } else {
             query
         };
@@ -551,12 +551,12 @@ impl File {
     #[must_use]
     pub fn with_replaced(
         &self,
-        replacement: impl Into<String>,
         search: impl Into<String>,
+        replacement: impl Into<String>,
     ) -> super::File {
         let query = self.selection.select("withReplaced");
-        let query = query.arg("replacement", replacement.into());
         let query = query.arg("search", search.into());
+        let query = query.arg("replacement", replacement.into());
         super::File {
             session: self.session.clone(),
             selection: query,
@@ -566,11 +566,13 @@ impl File {
     #[must_use]
     pub fn with_replaced_opts(
         &self,
-        replacement: impl Into<String>,
         search: impl Into<String>,
+        replacement: impl Into<String>,
         opts: &FileWithReplacedOpts,
     ) -> super::File {
         let query = self.selection.select("withReplaced");
+        let query = query.arg("search", search.into());
+        let query = query.arg("replacement", replacement.into());
         let query = if let Some(value) = &opts.all {
             query.arg("all", value)
         } else {
@@ -581,8 +583,6 @@ impl File {
         } else {
             query
         };
-        let query = query.arg("replacement", replacement.into());
-        let query = query.arg("search", search.into());
         super::File {
             session: self.session.clone(),
             selection: query,

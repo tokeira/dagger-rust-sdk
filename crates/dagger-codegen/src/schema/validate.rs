@@ -888,7 +888,7 @@ fn canonicalize_fields(
             &coordinate,
             diagnostics,
         );
-        let arguments = canonicalize_field_arguments(
+        let (arguments, argument_order) = canonicalize_field_arguments(
             owner,
             &field_name,
             raw_field,
@@ -901,6 +901,7 @@ fn canonicalize_fields(
             coordinate: coordinate.clone(),
             description: raw_field.description.clone(),
             arguments,
+            argument_order,
             type_use,
             directives,
             deprecation,
@@ -923,15 +924,16 @@ fn canonicalize_field_arguments(
     type_index: &TypeIndex<'_>,
     directive_index: &DirectiveIndex<'_>,
     diagnostics: &mut Vec<Diagnostic>,
-) -> BTreeMap<SchemaName, ArgumentDefinition> {
+) -> (BTreeMap<SchemaName, ArgumentDefinition>, Vec<SchemaName>) {
     let mut arguments = BTreeMap::new();
+    let mut order = Vec::new();
     let Some(raw_arguments) = field.args.as_ref() else {
         diagnostics.push(schema_error(
             DiagnosticCode::SchemaReferenceInvalid,
             &SchemaCoordinate::field(owner, field_name).to_string(),
             "field does not contain an argument collection",
         ));
-        return arguments;
+        return (arguments, order);
     };
     for (position, raw_argument) in raw_arguments.iter().enumerate() {
         let fallback = format!("{owner}.{field_name}[{position}]");
@@ -948,7 +950,7 @@ fn canonicalize_field_arguments(
             continue;
         };
         let coordinate = SchemaCoordinate::argument(owner, field_name, &argument_name);
-        if let Some(argument) = canonicalize_input_value(
+        let Some(argument) = canonicalize_input_value(
             raw_input,
             argument_name.clone(),
             coordinate.clone(),
@@ -956,16 +958,20 @@ fn canonicalize_field_arguments(
             type_index,
             directive_index,
             diagnostics,
-        ) && arguments.insert(argument_name, argument).is_some()
-        {
+        ) else {
+            continue;
+        };
+        if arguments.insert(argument_name.clone(), argument).is_some() {
             diagnostics.push(schema_error(
                 DiagnosticCode::SchemaReferenceInvalid,
                 coordinate.as_str(),
                 "duplicate field argument",
             ));
+        } else {
+            order.push(argument_name);
         }
     }
-    arguments
+    (arguments, order)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2070,6 +2076,8 @@ mod tests {
     proptest! {
         #![proptest_config(property_config(concat!(env!("CARGO_MANIFEST_DIR"), "/proptest-regressions/schema-order.txt")))]
 
+        // The order of a field's arguments is part of the schema: a generated function's
+        // parameters follow it. No other order is.
         #[test]
         fn property_05_canonicalization_rendering_ignore_source_order(
             keys in any::<[u8; 10]>(),
@@ -2347,7 +2355,6 @@ mod tests {
                 permute_option(&mut full_type.fields, keys[0]);
                 if let Some(fields) = full_type.fields.as_mut() {
                     for field in fields {
-                        permute_option(&mut field.args, keys[1]);
                         permute_applications(&mut field.directives, keys[6], keys[7]);
                         if let Some(arguments) = field.args.as_mut() {
                             for argument in arguments.iter_mut().flatten() {

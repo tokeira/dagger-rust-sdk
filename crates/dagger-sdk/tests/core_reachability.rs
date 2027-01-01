@@ -17,10 +17,10 @@ fn reach_address(value: &Address) {
     drop(value.directory_opts(&opts));
     let _ = &opts.exclude;
     drop(AddressDirectoryOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.gitignore;
-    drop(AddressDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(AddressDirectoryOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.gitignore;
+    drop(AddressDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.no_cache;
     drop(AddressDirectoryOpts::default().with_no_cache(generated_value::<bool>()));
     let _ = &opts.no_lock;
@@ -30,10 +30,10 @@ fn reach_address(value: &Address) {
     drop(value.file_opts(&opts));
     let _ = &opts.exclude;
     drop(AddressFileOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.gitignore;
-    drop(AddressFileOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(AddressFileOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.gitignore;
+    drop(AddressFileOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.no_cache;
     drop(AddressFileOpts::default().with_no_cache(generated_value::<bool>()));
     let _ = &opts.no_lock;
@@ -83,12 +83,12 @@ fn reach_agent(value: &Agent) {
     drop(value.send(String::new()));
     let opts = AgentSendOpts::default();
     drop(value.send_opts(String::new(), &opts));
+    let _ = &opts.reply_to;
+    drop(AgentSendOpts::default().with_reply_to(String::new()));
     let _ = &opts.content;
     drop(AgentSendOpts::default().with_content(generated_value::<Vec<LlmContentBlockInput>>()));
     let _ = &opts.passive;
     drop(AgentSendOpts::default().with_passive(generated_value::<bool>()));
-    let _ = &opts.reply_to;
-    drop(AgentSendOpts::default().with_reply_to(String::new()));
     drop(value.snapshot());
     drop(value.state());
     drop(value.stop());
@@ -252,10 +252,10 @@ fn reach_changeset(value: &Changeset) {
     drop(value.filter());
     let opts = ChangesetFilterOpts::default();
     drop(value.filter_opts(&opts));
-    let _ = &opts.exclude;
-    drop(ChangesetFilterOpts::default().with_exclude(generated_value::<Vec<String>>()));
     let _ = &opts.include;
     drop(ChangesetFilterOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.exclude;
+    drop(ChangesetFilterOpts::default().with_exclude(generated_value::<Vec<String>>()));
     drop(value.id());
     drop(value.is_empty());
     drop(value.layer());
@@ -328,60 +328,65 @@ fn reach_container(value: &Container) {
     drop(value.as_service_opts(&opts));
     let _ = &opts.args;
     drop(ContainerAsServiceOpts::default().with_args(generated_value::<Vec<String>>()));
-    let _ = &opts.dagger_in_dagger_new_session;
-    drop(
-        ContainerAsServiceOpts::default()
-            .with_dagger_in_dagger_new_session(generated_value::<bool>()),
-    );
+    let _ = &opts.use_entrypoint;
+    drop(ContainerAsServiceOpts::default().with_use_entrypoint(generated_value::<bool>()));
     let _ = &opts.disable_dagger_in_dagger;
     drop(
         ContainerAsServiceOpts::default().with_disable_dagger_in_dagger(generated_value::<bool>()),
     );
-    let _ = &opts.expand;
-    drop(ContainerAsServiceOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.experimental_privileged_nesting;
     drop(
         ContainerAsServiceOpts::default()
             .with_experimental_privileged_nesting(generated_value::<bool>()),
     );
+    let _ = &opts.dagger_in_dagger_new_session;
+    drop(
+        ContainerAsServiceOpts::default()
+            .with_dagger_in_dagger_new_session(generated_value::<bool>()),
+    );
     let _ = &opts.insecure_root_capabilities;
     drop(
         ContainerAsServiceOpts::default()
             .with_insecure_root_capabilities(generated_value::<bool>()),
     );
+    let _ = &opts.expand;
+    drop(ContainerAsServiceOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.no_init;
     drop(ContainerAsServiceOpts::default().with_no_init(generated_value::<bool>()));
-    let _ = &opts.use_entrypoint;
-    drop(ContainerAsServiceOpts::default().with_use_entrypoint(generated_value::<bool>()));
     drop(value.as_stdio_server());
     let opts = ContainerAsStdioServerOpts::default();
     drop(value.as_stdio_server_opts(&opts));
     let _ = &opts.args;
     drop(ContainerAsStdioServerOpts::default().with_args(generated_value::<Vec<String>>()));
-    let _ = &opts.dagger_in_dagger_new_session;
-    drop(
-        ContainerAsStdioServerOpts::default()
-            .with_dagger_in_dagger_new_session(generated_value::<bool>()),
-    );
+    let _ = &opts.use_entrypoint;
+    drop(ContainerAsStdioServerOpts::default().with_use_entrypoint(generated_value::<bool>()));
     let _ = &opts.disable_dagger_in_dagger;
     drop(
         ContainerAsStdioServerOpts::default()
             .with_disable_dagger_in_dagger(generated_value::<bool>()),
     );
-    let _ = &opts.expand;
-    drop(ContainerAsStdioServerOpts::default().with_expand(generated_value::<bool>()));
+    let _ = &opts.dagger_in_dagger_new_session;
+    drop(
+        ContainerAsStdioServerOpts::default()
+            .with_dagger_in_dagger_new_session(generated_value::<bool>()),
+    );
     let _ = &opts.insecure_root_capabilities;
     drop(
         ContainerAsStdioServerOpts::default()
             .with_insecure_root_capabilities(generated_value::<bool>()),
     );
+    let _ = &opts.expand;
+    drop(ContainerAsStdioServerOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.no_init;
     drop(ContainerAsStdioServerOpts::default().with_no_init(generated_value::<bool>()));
-    let _ = &opts.use_entrypoint;
-    drop(ContainerAsStdioServerOpts::default().with_use_entrypoint(generated_value::<bool>()));
     drop(value.as_tarball());
     let opts = ContainerAsTarballOpts::default();
     drop(value.as_tarball_opts(&opts));
+    let _ = &opts.platform_variants;
+    drop(
+        ContainerAsTarballOpts::default()
+            .with_platform_variants(generated_value::<Vec<dagger_sdk::IdInput<Container>>>()),
+    );
     let _ = &opts.forced_compression;
     drop(
         ContainerAsTarballOpts::default()
@@ -389,11 +394,6 @@ fn reach_container(value: &Container) {
     );
     let _ = &opts.media_types;
     drop(ContainerAsTarballOpts::default().with_media_types(generated_value::<ImageMediaTypes>()));
-    let _ = &opts.platform_variants;
-    drop(
-        ContainerAsTarballOpts::default()
-            .with_platform_variants(generated_value::<Vec<dagger_sdk::IdInput<Container>>>()),
-    );
     let _ = &opts.source_date_epoch;
     drop(ContainerAsTarballOpts::default().with_source_date_epoch(generated_value::<i64>()));
     drop(value.combined_output());
@@ -412,20 +412,23 @@ fn reach_container(value: &Container) {
     drop(value.exists(String::new()));
     let opts = ContainerExistsOpts::default();
     drop(value.exists_opts(String::new(), &opts));
+    let _ = &opts.expected_type;
+    drop(ContainerExistsOpts::default().with_expected_type(generated_value::<ExistsType>()));
     let _ = &opts.do_not_follow_symlinks;
     drop(ContainerExistsOpts::default().with_do_not_follow_symlinks(generated_value::<bool>()));
     let _ = &opts.expand;
     drop(ContainerExistsOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.expected_type;
-    drop(ContainerExistsOpts::default().with_expected_type(generated_value::<ExistsType>()));
     drop(value.exit_code());
     drop(value.experimental_with_all_gpus());
     drop(value.experimental_with_gpu(generated_value::<Vec<String>>()));
     drop(value.export(String::new()));
     let opts = ContainerExportOpts::default();
     drop(value.export_opts(String::new(), &opts));
-    let _ = &opts.expand;
-    drop(ContainerExportOpts::default().with_expand(generated_value::<bool>()));
+    let _ = &opts.platform_variants;
+    drop(
+        ContainerExportOpts::default()
+            .with_platform_variants(generated_value::<Vec<dagger_sdk::IdInput<Container>>>()),
+    );
     let _ = &opts.forced_compression;
     drop(
         ContainerExportOpts::default()
@@ -433,16 +436,18 @@ fn reach_container(value: &Container) {
     );
     let _ = &opts.media_types;
     drop(ContainerExportOpts::default().with_media_types(generated_value::<ImageMediaTypes>()));
-    let _ = &opts.platform_variants;
-    drop(
-        ContainerExportOpts::default()
-            .with_platform_variants(generated_value::<Vec<dagger_sdk::IdInput<Container>>>()),
-    );
+    let _ = &opts.expand;
+    drop(ContainerExportOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.source_date_epoch;
     drop(ContainerExportOpts::default().with_source_date_epoch(generated_value::<i64>()));
     drop(value.export_image(String::new()));
     let opts = ContainerExportImageOpts::default();
     drop(value.export_image_opts(String::new(), &opts));
+    let _ = &opts.platform_variants;
+    drop(
+        ContainerExportImageOpts::default()
+            .with_platform_variants(generated_value::<Vec<dagger_sdk::IdInput<Container>>>()),
+    );
     let _ = &opts.forced_compression;
     drop(
         ContainerExportImageOpts::default()
@@ -451,11 +456,6 @@ fn reach_container(value: &Container) {
     let _ = &opts.media_types;
     drop(
         ContainerExportImageOpts::default().with_media_types(generated_value::<ImageMediaTypes>()),
-    );
-    let _ = &opts.platform_variants;
-    drop(
-        ContainerExportImageOpts::default()
-            .with_platform_variants(generated_value::<Vec<dagger_sdk::IdInput<Container>>>()),
     );
     let _ = &opts.source_date_epoch;
     drop(ContainerExportImageOpts::default().with_source_date_epoch(generated_value::<i64>()));
@@ -468,18 +468,18 @@ fn reach_container(value: &Container) {
     drop(value.from(String::new()));
     let opts = ContainerFromOpts::default();
     drop(value.from_opts(String::new(), &opts));
+    let _ = &opts.version;
+    drop(ContainerFromOpts::default().with_version(String::new()));
+    let _ = &opts.registry_service;
+    drop(ContainerFromOpts::default().with_registry_service(Id::from("generated-id").into()));
+    let _ = &opts.protocol;
+    drop(ContainerFromOpts::default().with_protocol(generated_value::<RegistryProtocol>()));
     let _ = &opts.insecure_skip_tls_verify;
     drop(ContainerFromOpts::default().with_insecure_skip_tls_verify(generated_value::<bool>()));
     let _ = &opts.no_lock;
     drop(ContainerFromOpts::default().with_no_lock(generated_value::<bool>()));
-    let _ = &opts.protocol;
-    drop(ContainerFromOpts::default().with_protocol(generated_value::<RegistryProtocol>()));
     let _ = &opts.registry_auth_provider;
     drop(ContainerFromOpts::default().with_registry_auth_provider(Id::from("generated-id").into()));
-    let _ = &opts.registry_service;
-    drop(ContainerFromOpts::default().with_registry_service(Id::from("generated-id").into()));
-    let _ = &opts.version;
-    drop(ContainerFromOpts::default().with_version(String::new()));
     drop(value.id());
     drop(value.image_ref());
     drop(value.import(Id::from("generated-id")));
@@ -514,31 +514,31 @@ fn reach_container(value: &Container) {
     drop(value.publish(String::new()));
     let opts = ContainerPublishOpts::default();
     drop(value.publish_opts(String::new(), &opts));
-    let _ = &opts.forced_compression;
-    drop(
-        ContainerPublishOpts::default()
-            .with_forced_compression(generated_value::<ImageLayerCompression>()),
-    );
-    let _ = &opts.insecure_skip_tls_verify;
-    drop(ContainerPublishOpts::default().with_insecure_skip_tls_verify(generated_value::<bool>()));
-    let _ = &opts.media_types;
-    drop(ContainerPublishOpts::default().with_media_types(generated_value::<ImageMediaTypes>()));
     let _ = &opts.platform_variants;
     drop(
         ContainerPublishOpts::default()
             .with_platform_variants(generated_value::<Vec<dagger_sdk::IdInput<Container>>>()),
     );
+    let _ = &opts.forced_compression;
+    drop(
+        ContainerPublishOpts::default()
+            .with_forced_compression(generated_value::<ImageLayerCompression>()),
+    );
+    let _ = &opts.media_types;
+    drop(ContainerPublishOpts::default().with_media_types(generated_value::<ImageMediaTypes>()));
+    let _ = &opts.registry_service;
+    drop(ContainerPublishOpts::default().with_registry_service(Id::from("generated-id").into()));
     let _ = &opts.protocol;
     drop(ContainerPublishOpts::default().with_protocol(generated_value::<RegistryProtocol>()));
+    let _ = &opts.insecure_skip_tls_verify;
+    drop(ContainerPublishOpts::default().with_insecure_skip_tls_verify(generated_value::<bool>()));
+    let _ = &opts.source_date_epoch;
+    drop(ContainerPublishOpts::default().with_source_date_epoch(generated_value::<i64>()));
     let _ = &opts.registry_auth_provider;
     drop(
         ContainerPublishOpts::default()
             .with_registry_auth_provider(Id::from("generated-id").into()),
     );
-    let _ = &opts.registry_service;
-    drop(ContainerPublishOpts::default().with_registry_service(Id::from("generated-id").into()));
-    let _ = &opts.source_date_epoch;
-    drop(ContainerPublishOpts::default().with_source_date_epoch(generated_value::<i64>()));
     drop(value.rootfs());
     drop(value.shell());
     let opts = ContainerShellOpts::default();
@@ -572,30 +572,30 @@ fn reach_container(value: &Container) {
     drop(value.up());
     let opts = ContainerUpOpts::default();
     drop(value.up_opts(&opts));
-    let _ = &opts.all_interfaces;
-    drop(ContainerUpOpts::default().with_all_interfaces(generated_value::<bool>()));
+    let _ = &opts.random;
+    drop(ContainerUpOpts::default().with_random(generated_value::<bool>()));
+    let _ = &opts.ports;
+    drop(ContainerUpOpts::default().with_ports(generated_value::<Vec<PortForward>>()));
     let _ = &opts.args;
     drop(ContainerUpOpts::default().with_args(generated_value::<Vec<String>>()));
-    let _ = &opts.dagger_in_dagger_new_session;
-    drop(ContainerUpOpts::default().with_dagger_in_dagger_new_session(generated_value::<bool>()));
+    let _ = &opts.use_entrypoint;
+    drop(ContainerUpOpts::default().with_use_entrypoint(generated_value::<bool>()));
     let _ = &opts.disable_dagger_in_dagger;
     drop(ContainerUpOpts::default().with_disable_dagger_in_dagger(generated_value::<bool>()));
-    let _ = &opts.expand;
-    drop(ContainerUpOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.experimental_privileged_nesting;
     drop(
         ContainerUpOpts::default().with_experimental_privileged_nesting(generated_value::<bool>()),
     );
+    let _ = &opts.dagger_in_dagger_new_session;
+    drop(ContainerUpOpts::default().with_dagger_in_dagger_new_session(generated_value::<bool>()));
     let _ = &opts.insecure_root_capabilities;
     drop(ContainerUpOpts::default().with_insecure_root_capabilities(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerUpOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.no_init;
     drop(ContainerUpOpts::default().with_no_init(generated_value::<bool>()));
-    let _ = &opts.ports;
-    drop(ContainerUpOpts::default().with_ports(generated_value::<Vec<PortForward>>()));
-    let _ = &opts.random;
-    drop(ContainerUpOpts::default().with_random(generated_value::<bool>()));
-    let _ = &opts.use_entrypoint;
-    drop(ContainerUpOpts::default().with_use_entrypoint(generated_value::<bool>()));
+    let _ = &opts.all_interfaces;
+    drop(ContainerUpOpts::default().with_all_interfaces(generated_value::<bool>()));
     drop(value.user());
     drop(value.with_annotation(String::new(), String::new()));
     drop(value.with_default_args(generated_value::<Vec<String>>()));
@@ -622,33 +622,33 @@ fn reach_container(value: &Container) {
     drop(value.with_directory_opts(String::new(), Id::from("generated-id"), &opts));
     let _ = &opts.exclude;
     drop(ContainerWithDirectoryOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.expand;
-    drop(ContainerWithDirectoryOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.gitignore;
-    drop(ContainerWithDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(ContainerWithDirectoryOpts::default().with_include(generated_value::<Vec<String>>()));
-    let _ = &opts.inherit_owner;
-    drop(ContainerWithDirectoryOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.gitignore;
+    drop(ContainerWithDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.owner;
     drop(ContainerWithDirectoryOpts::default().with_owner(String::new()));
+    let _ = &opts.inherit_owner;
+    drop(ContainerWithDirectoryOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithDirectoryOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.permissions;
     drop(ContainerWithDirectoryOpts::default().with_permissions(generated_value::<i64>()));
     drop(value.with_docker_healthcheck(generated_value::<Vec<String>>()));
     let opts = ContainerWithDockerHealthcheckOpts::default();
     drop(value.with_docker_healthcheck_opts(generated_value::<Vec<String>>(), &opts));
-    let _ = &opts.interval;
-    drop(ContainerWithDockerHealthcheckOpts::default().with_interval(String::new()));
-    let _ = &opts.retries;
-    drop(ContainerWithDockerHealthcheckOpts::default().with_retries(generated_value::<i64>()));
     let _ = &opts.shell;
     drop(ContainerWithDockerHealthcheckOpts::default().with_shell(generated_value::<bool>()));
-    let _ = &opts.start_interval;
-    drop(ContainerWithDockerHealthcheckOpts::default().with_start_interval(String::new()));
-    let _ = &opts.start_period;
-    drop(ContainerWithDockerHealthcheckOpts::default().with_start_period(String::new()));
+    let _ = &opts.interval;
+    drop(ContainerWithDockerHealthcheckOpts::default().with_interval(String::new()));
     let _ = &opts.timeout;
     drop(ContainerWithDockerHealthcheckOpts::default().with_timeout(String::new()));
+    let _ = &opts.start_period;
+    drop(ContainerWithDockerHealthcheckOpts::default().with_start_period(String::new()));
+    let _ = &opts.start_interval;
+    drop(ContainerWithDockerHealthcheckOpts::default().with_start_interval(String::new()));
+    let _ = &opts.retries;
+    drop(ContainerWithDockerHealthcheckOpts::default().with_retries(generated_value::<i64>()));
     drop(value.with_entrypoint(generated_value::<Vec<String>>()));
     let opts = ContainerWithEntrypointOpts::default();
     drop(value.with_entrypoint_opts(generated_value::<Vec<String>>(), &opts));
@@ -664,45 +664,49 @@ fn reach_container(value: &Container) {
     drop(value.with_exec(generated_value::<Vec<String>>()));
     let opts = ContainerWithExecOpts::default();
     drop(value.with_exec_opts(generated_value::<Vec<String>>(), &opts));
-    let _ = &opts.dagger_in_dagger_new_session;
-    drop(
-        ContainerWithExecOpts::default()
-            .with_dagger_in_dagger_new_session(generated_value::<bool>()),
-    );
-    let _ = &opts.disable_dagger_in_dagger;
-    drop(ContainerWithExecOpts::default().with_disable_dagger_in_dagger(generated_value::<bool>()));
-    let _ = &opts.expand;
-    drop(ContainerWithExecOpts::default().with_expand(generated_value::<bool>()));
+    let _ = &opts.use_entrypoint;
+    drop(ContainerWithExecOpts::default().with_use_entrypoint(generated_value::<bool>()));
+    let _ = &opts.stdin;
+    drop(ContainerWithExecOpts::default().with_stdin(String::new()));
+    let _ = &opts.redirect_stdin;
+    drop(ContainerWithExecOpts::default().with_redirect_stdin(String::new()));
+    let _ = &opts.redirect_stdout;
+    drop(ContainerWithExecOpts::default().with_redirect_stdout(String::new()));
+    let _ = &opts.redirect_stderr;
+    drop(ContainerWithExecOpts::default().with_redirect_stderr(String::new()));
     let _ = &opts.expect;
     drop(ContainerWithExecOpts::default().with_expect(generated_value::<ReturnType>()));
+    let _ = &opts.disable_dagger_in_dagger;
+    drop(ContainerWithExecOpts::default().with_disable_dagger_in_dagger(generated_value::<bool>()));
     let _ = &opts.experimental_privileged_nesting;
     drop(
         ContainerWithExecOpts::default()
             .with_experimental_privileged_nesting(generated_value::<bool>()),
     );
+    let _ = &opts.dagger_in_dagger_new_session;
+    drop(
+        ContainerWithExecOpts::default()
+            .with_dagger_in_dagger_new_session(generated_value::<bool>()),
+    );
     let _ = &opts.insecure_root_capabilities;
     drop(
         ContainerWithExecOpts::default().with_insecure_root_capabilities(generated_value::<bool>()),
     );
+    let _ = &opts.expand;
+    drop(ContainerWithExecOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.no_init;
     drop(ContainerWithExecOpts::default().with_no_init(generated_value::<bool>()));
-    let _ = &opts.redirect_stderr;
-    drop(ContainerWithExecOpts::default().with_redirect_stderr(String::new()));
-    let _ = &opts.redirect_stdin;
-    drop(ContainerWithExecOpts::default().with_redirect_stdin(String::new()));
-    let _ = &opts.redirect_stdout;
-    drop(ContainerWithExecOpts::default().with_redirect_stdout(String::new()));
-    let _ = &opts.reproducible;
-    drop(ContainerWithExecOpts::default().with_reproducible(generated_value::<bool>()));
-    let _ = &opts.stdin;
-    drop(ContainerWithExecOpts::default().with_stdin(String::new()));
     let _ = &opts.transparent_huge_pages;
     drop(ContainerWithExecOpts::default().with_transparent_huge_pages(generated_value::<bool>()));
-    let _ = &opts.use_entrypoint;
-    drop(ContainerWithExecOpts::default().with_use_entrypoint(generated_value::<bool>()));
+    let _ = &opts.reproducible;
+    drop(ContainerWithExecOpts::default().with_reproducible(generated_value::<bool>()));
     drop(value.with_exposed_port(generated_value::<i64>()));
     let opts = ContainerWithExposedPortOpts::default();
     drop(value.with_exposed_port_opts(generated_value::<i64>(), &opts));
+    let _ = &opts.protocol;
+    drop(
+        ContainerWithExposedPortOpts::default().with_protocol(generated_value::<NetworkProtocol>()),
+    );
     let _ = &opts.description;
     drop(ContainerWithExposedPortOpts::default().with_description(String::new()));
     let _ = &opts.experimental_skip_healthcheck;
@@ -712,22 +716,18 @@ fn reach_container(value: &Container) {
     );
     let _ = &opts.name;
     drop(ContainerWithExposedPortOpts::default().with_name(String::new()));
-    let _ = &opts.protocol;
-    drop(
-        ContainerWithExposedPortOpts::default().with_protocol(generated_value::<NetworkProtocol>()),
-    );
     drop(value.with_exposed_unix_socket(String::new()));
     drop(value.with_file(String::new(), Id::from("generated-id")));
     let opts = ContainerWithFileOpts::default();
     drop(value.with_file_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithFileOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.inherit_owner;
-    drop(ContainerWithFileOpts::default().with_inherit_owner(generated_value::<bool>()));
-    let _ = &opts.owner;
-    drop(ContainerWithFileOpts::default().with_owner(String::new()));
     let _ = &opts.permissions;
     drop(ContainerWithFileOpts::default().with_permissions(generated_value::<i64>()));
+    let _ = &opts.owner;
+    drop(ContainerWithFileOpts::default().with_owner(String::new()));
+    let _ = &opts.inherit_owner;
+    drop(ContainerWithFileOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithFileOpts::default().with_expand(generated_value::<bool>()));
     drop(value.with_files(
         String::new(),
         generated_value::<Vec<dagger_sdk::IdInput<File>>>(),
@@ -738,54 +738,54 @@ fn reach_container(value: &Container) {
         generated_value::<Vec<dagger_sdk::IdInput<File>>>(),
         &opts,
     ));
-    let _ = &opts.expand;
-    drop(ContainerWithFilesOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.inherit_owner;
-    drop(ContainerWithFilesOpts::default().with_inherit_owner(generated_value::<bool>()));
-    let _ = &opts.owner;
-    drop(ContainerWithFilesOpts::default().with_owner(String::new()));
     let _ = &opts.permissions;
     drop(ContainerWithFilesOpts::default().with_permissions(generated_value::<i64>()));
+    let _ = &opts.owner;
+    drop(ContainerWithFilesOpts::default().with_owner(String::new()));
+    let _ = &opts.inherit_owner;
+    drop(ContainerWithFilesOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithFilesOpts::default().with_expand(generated_value::<bool>()));
     drop(value.with_gpu());
     drop(value.with_label(String::new(), String::new()));
-    drop(value.with_mounted_cache(Id::from("generated-id"), String::new()));
+    drop(value.with_mounted_cache(String::new(), Id::from("generated-id")));
     let opts = ContainerWithMountedCacheOpts::default();
-    drop(value.with_mounted_cache_opts(Id::from("generated-id"), String::new(), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithMountedCacheOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.inherit_owner;
-    drop(ContainerWithMountedCacheOpts::default().with_inherit_owner(generated_value::<bool>()));
-    let _ = &opts.owner;
-    drop(ContainerWithMountedCacheOpts::default().with_owner(String::new()));
+    drop(value.with_mounted_cache_opts(String::new(), Id::from("generated-id"), &opts));
+    let _ = &opts.source;
+    drop(ContainerWithMountedCacheOpts::default().with_source(Id::from("generated-id").into()));
     let _ = &opts.sharing;
     drop(
         ContainerWithMountedCacheOpts::default()
             .with_sharing(generated_value::<CacheSharingMode>()),
     );
-    let _ = &opts.source;
-    drop(ContainerWithMountedCacheOpts::default().with_source(Id::from("generated-id").into()));
+    let _ = &opts.owner;
+    drop(ContainerWithMountedCacheOpts::default().with_owner(String::new()));
+    let _ = &opts.inherit_owner;
+    drop(ContainerWithMountedCacheOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithMountedCacheOpts::default().with_expand(generated_value::<bool>()));
     drop(value.with_mounted_directory(String::new(), Id::from("generated-id")));
     let opts = ContainerWithMountedDirectoryOpts::default();
     drop(value.with_mounted_directory_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithMountedDirectoryOpts::default().with_expand(generated_value::<bool>()));
+    let _ = &opts.owner;
+    drop(ContainerWithMountedDirectoryOpts::default().with_owner(String::new()));
     let _ = &opts.inherit_owner;
     drop(
         ContainerWithMountedDirectoryOpts::default().with_inherit_owner(generated_value::<bool>()),
     );
-    let _ = &opts.owner;
-    drop(ContainerWithMountedDirectoryOpts::default().with_owner(String::new()));
     let _ = &opts.read_only;
     drop(ContainerWithMountedDirectoryOpts::default().with_read_only(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithMountedDirectoryOpts::default().with_expand(generated_value::<bool>()));
     drop(value.with_mounted_file(String::new(), Id::from("generated-id")));
     let opts = ContainerWithMountedFileOpts::default();
     drop(value.with_mounted_file_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithMountedFileOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.inherit_owner;
-    drop(ContainerWithMountedFileOpts::default().with_inherit_owner(generated_value::<bool>()));
     let _ = &opts.owner;
     drop(ContainerWithMountedFileOpts::default().with_owner(String::new()));
+    let _ = &opts.inherit_owner;
+    drop(ContainerWithMountedFileOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithMountedFileOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.read_only;
     drop(ContainerWithMountedFileOpts::default().with_read_only(generated_value::<bool>()));
     drop(value.with_mounted_files(
@@ -803,46 +803,48 @@ fn reach_container(value: &Container) {
     drop(value.with_mounted_secret(String::new(), Id::from("generated-id")));
     let opts = ContainerWithMountedSecretOpts::default();
     drop(value.with_mounted_secret_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithMountedSecretOpts::default().with_expand(generated_value::<bool>()));
+    let _ = &opts.owner;
+    drop(ContainerWithMountedSecretOpts::default().with_owner(String::new()));
     let _ = &opts.inherit_owner;
     drop(ContainerWithMountedSecretOpts::default().with_inherit_owner(generated_value::<bool>()));
     let _ = &opts.mode;
     drop(ContainerWithMountedSecretOpts::default().with_mode(generated_value::<i64>()));
-    let _ = &opts.owner;
-    drop(ContainerWithMountedSecretOpts::default().with_owner(String::new()));
+    let _ = &opts.expand;
+    drop(ContainerWithMountedSecretOpts::default().with_expand(generated_value::<bool>()));
     drop(value.with_mounted_temp(String::new()));
     let opts = ContainerWithMountedTempOpts::default();
     drop(value.with_mounted_temp_opts(String::new(), &opts));
-    let _ = &opts.disk;
-    drop(ContainerWithMountedTempOpts::default().with_disk(generated_value::<bool>()));
-    let _ = &opts.expand;
-    drop(ContainerWithMountedTempOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.size;
     drop(ContainerWithMountedTempOpts::default().with_size(generated_value::<i64>()));
+    let _ = &opts.expand;
+    drop(ContainerWithMountedTempOpts::default().with_expand(generated_value::<bool>()));
+    let _ = &opts.disk;
+    drop(ContainerWithMountedTempOpts::default().with_disk(generated_value::<bool>()));
     drop(value.with_mounted_volume(String::new(), Id::from("generated-id")));
     let opts = ContainerWithMountedVolumeOpts::default();
     drop(value.with_mounted_volume_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithMountedVolumeOpts::default().with_expand(generated_value::<bool>()));
     let _ = &opts.read_only;
     drop(ContainerWithMountedVolumeOpts::default().with_read_only(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithMountedVolumeOpts::default().with_expand(generated_value::<bool>()));
     drop(value.with_new_file(String::new(), String::new()));
     let opts = ContainerWithNewFileOpts::default();
     drop(value.with_new_file_opts(String::new(), String::new(), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithNewFileOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.inherit_owner;
-    drop(ContainerWithNewFileOpts::default().with_inherit_owner(generated_value::<bool>()));
-    let _ = &opts.owner;
-    drop(ContainerWithNewFileOpts::default().with_owner(String::new()));
     let _ = &opts.permissions;
     drop(ContainerWithNewFileOpts::default().with_permissions(generated_value::<i64>()));
-    drop(value.with_registry_auth(String::new(), Id::from("generated-id"), String::new()));
+    let _ = &opts.owner;
+    drop(ContainerWithNewFileOpts::default().with_owner(String::new()));
+    let _ = &opts.inherit_owner;
+    drop(ContainerWithNewFileOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithNewFileOpts::default().with_expand(generated_value::<bool>()));
+    drop(value.with_registry_auth(String::new(), String::new(), Id::from("generated-id")));
     drop(value.with_rootfs(Id::from("generated-id")));
     drop(value.with_run(String::new()));
     let opts = ContainerWithRunOpts::default();
     drop(value.with_run_opts(String::new(), &opts));
+    let _ = &opts.shell;
+    drop(ContainerWithRunOpts::default().with_shell(generated_value::<Vec<String>>()));
     let _ = &opts.disable_dagger_in_dagger;
     drop(ContainerWithRunOpts::default().with_disable_dagger_in_dagger(generated_value::<bool>()));
     let _ = &opts.experimental_privileged_nesting;
@@ -854,8 +856,6 @@ fn reach_container(value: &Container) {
     drop(
         ContainerWithRunOpts::default().with_insecure_root_capabilities(generated_value::<bool>()),
     );
-    let _ = &opts.shell;
-    drop(ContainerWithRunOpts::default().with_shell(generated_value::<Vec<String>>()));
     drop(value.with_secret_variable(String::new(), Id::from("generated-id")));
     drop(value.with_service_binding(String::new(), Id::from("generated-id")));
     drop(value.with_service_endpoint_variable(String::new(), String::new(), String::new()));
@@ -895,12 +895,12 @@ fn reach_container(value: &Container) {
     drop(value.with_unix_socket(String::new(), Id::from("generated-id")));
     let opts = ContainerWithUnixSocketOpts::default();
     drop(value.with_unix_socket_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.expand;
-    drop(ContainerWithUnixSocketOpts::default().with_expand(generated_value::<bool>()));
-    let _ = &opts.inherit_owner;
-    drop(ContainerWithUnixSocketOpts::default().with_inherit_owner(generated_value::<bool>()));
     let _ = &opts.owner;
     drop(ContainerWithUnixSocketOpts::default().with_owner(String::new()));
+    let _ = &opts.inherit_owner;
+    drop(ContainerWithUnixSocketOpts::default().with_inherit_owner(generated_value::<bool>()));
+    let _ = &opts.expand;
+    drop(ContainerWithUnixSocketOpts::default().with_expand(generated_value::<bool>()));
     drop(value.with_user(String::new()));
     drop(value.with_volatile_variable(String::new(), String::new()));
     drop(value.with_workdir(String::new()));
@@ -981,10 +981,10 @@ fn reach_currentmodule(value: &CurrentModule) {
     drop(value.workdir_opts(String::new(), &opts));
     let _ = &opts.exclude;
     drop(CurrentModuleWorkdirOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.gitignore;
-    drop(CurrentModuleWorkdirOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(CurrentModuleWorkdirOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.gitignore;
+    drop(CurrentModuleWorkdirOpts::default().with_gitignore(generated_value::<bool>()));
     drop(value.workdir_file(String::new()));
 }
 #[allow(deprecated)]
@@ -1026,26 +1026,26 @@ fn reach_directory(value: &Directory) {
     drop(value.docker_build());
     let opts = DirectoryDockerBuildOpts::default();
     drop(value.docker_build_opts(&opts));
-    let _ = &opts.build_args;
-    drop(DirectoryDockerBuildOpts::default().with_build_args(generated_value::<Vec<BuildArg>>()));
     let _ = &opts.dockerfile;
     drop(DirectoryDockerBuildOpts::default().with_dockerfile(String::new()));
-    let _ = &opts.no_init;
-    drop(DirectoryDockerBuildOpts::default().with_no_init(generated_value::<bool>()));
     let _ = &opts.platform;
     drop(
         DirectoryDockerBuildOpts::default()
             .with_platform(generated_value::<dagger_sdk::Platform>()),
     );
+    let _ = &opts.build_args;
+    drop(DirectoryDockerBuildOpts::default().with_build_args(generated_value::<Vec<BuildArg>>()));
+    let _ = &opts.target;
+    drop(DirectoryDockerBuildOpts::default().with_target(String::new()));
     let _ = &opts.secrets;
     drop(
         DirectoryDockerBuildOpts::default()
             .with_secrets(generated_value::<Vec<dagger_sdk::IdInput<Secret>>>()),
     );
+    let _ = &opts.no_init;
+    drop(DirectoryDockerBuildOpts::default().with_no_init(generated_value::<bool>()));
     let _ = &opts.ssh;
     drop(DirectoryDockerBuildOpts::default().with_ssh(Id::from("generated-id").into()));
-    let _ = &opts.target;
-    drop(DirectoryDockerBuildOpts::default().with_target(String::new()));
     drop(value.entries());
     let opts = DirectoryEntriesOpts::default();
     drop(value.entries_opts(&opts));
@@ -1054,10 +1054,10 @@ fn reach_directory(value: &Directory) {
     drop(value.exists(String::new()));
     let opts = DirectoryExistsOpts::default();
     drop(value.exists_opts(String::new(), &opts));
-    let _ = &opts.do_not_follow_symlinks;
-    drop(DirectoryExistsOpts::default().with_do_not_follow_symlinks(generated_value::<bool>()));
     let _ = &opts.expected_type;
     drop(DirectoryExistsOpts::default().with_expected_type(generated_value::<ExistsType>()));
+    let _ = &opts.do_not_follow_symlinks;
+    drop(DirectoryExistsOpts::default().with_do_not_follow_symlinks(generated_value::<bool>()));
     drop(value.export(String::new()));
     let opts = DirectoryExportOpts::default();
     drop(value.export_opts(String::new(), &opts));
@@ -1069,10 +1069,10 @@ fn reach_directory(value: &Directory) {
     drop(value.filter_opts(&opts));
     let _ = &opts.exclude;
     drop(DirectoryFilterOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.gitignore;
-    drop(DirectoryFilterOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(DirectoryFilterOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.gitignore;
+    drop(DirectoryFilterOpts::default().with_gitignore(generated_value::<bool>()));
     drop(value.find_up(String::new(), String::new()));
     drop(value.glob(String::new()));
     drop(value.id());
@@ -1080,26 +1080,26 @@ fn reach_directory(value: &Directory) {
     drop(value.search(String::new()));
     let opts = DirectorySearchOpts::default();
     drop(value.search_opts(String::new(), &opts));
-    let _ = &opts.dotall;
-    drop(DirectorySearchOpts::default().with_dotall(generated_value::<bool>()));
-    let _ = &opts.files_only;
-    drop(DirectorySearchOpts::default().with_files_only(generated_value::<bool>()));
+    let _ = &opts.paths;
+    drop(DirectorySearchOpts::default().with_paths(generated_value::<Vec<String>>()));
     let _ = &opts.globs;
     drop(DirectorySearchOpts::default().with_globs(generated_value::<Vec<String>>()));
-    let _ = &opts.insensitive;
-    drop(DirectorySearchOpts::default().with_insensitive(generated_value::<bool>()));
-    let _ = &opts.limit;
-    drop(DirectorySearchOpts::default().with_limit(generated_value::<i64>()));
     let _ = &opts.literal;
     drop(DirectorySearchOpts::default().with_literal(generated_value::<bool>()));
     let _ = &opts.multiline;
     drop(DirectorySearchOpts::default().with_multiline(generated_value::<bool>()));
-    let _ = &opts.paths;
-    drop(DirectorySearchOpts::default().with_paths(generated_value::<Vec<String>>()));
-    let _ = &opts.skip_hidden;
-    drop(DirectorySearchOpts::default().with_skip_hidden(generated_value::<bool>()));
+    let _ = &opts.dotall;
+    drop(DirectorySearchOpts::default().with_dotall(generated_value::<bool>()));
+    let _ = &opts.insensitive;
+    drop(DirectorySearchOpts::default().with_insensitive(generated_value::<bool>()));
     let _ = &opts.skip_ignored;
     drop(DirectorySearchOpts::default().with_skip_ignored(generated_value::<bool>()));
+    let _ = &opts.skip_hidden;
+    drop(DirectorySearchOpts::default().with_skip_hidden(generated_value::<bool>()));
+    let _ = &opts.files_only;
+    drop(DirectorySearchOpts::default().with_files_only(generated_value::<bool>()));
+    let _ = &opts.limit;
+    drop(DirectorySearchOpts::default().with_limit(generated_value::<i64>()));
     drop(value.stat(String::new()));
     let opts = DirectoryStatOpts::default();
     drop(value.stat_opts(String::new(), &opts));
@@ -1109,10 +1109,10 @@ fn reach_directory(value: &Directory) {
     drop(value.terminal());
     let opts = DirectoryTerminalOpts::default();
     drop(value.terminal_opts(&opts));
-    let _ = &opts.cmd;
-    drop(DirectoryTerminalOpts::default().with_cmd(generated_value::<Vec<String>>()));
     let _ = &opts.container;
     drop(DirectoryTerminalOpts::default().with_container(Id::from("generated-id").into()));
+    let _ = &opts.cmd;
+    drop(DirectoryTerminalOpts::default().with_cmd(generated_value::<Vec<String>>()));
     let _ = &opts.disable_dagger_in_dagger;
     drop(DirectoryTerminalOpts::default().with_disable_dagger_in_dagger(generated_value::<bool>()));
     let _ = &opts.experimental_privileged_nesting;
@@ -1130,10 +1130,10 @@ fn reach_directory(value: &Directory) {
     drop(value.with_directory_opts(String::new(), Id::from("generated-id"), &opts));
     let _ = &opts.exclude;
     drop(DirectoryWithDirectoryOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.gitignore;
-    drop(DirectoryWithDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(DirectoryWithDirectoryOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.gitignore;
+    drop(DirectoryWithDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.owner;
     drop(DirectoryWithDirectoryOpts::default().with_owner(String::new()));
     let _ = &opts.permissions;
@@ -1142,10 +1142,10 @@ fn reach_directory(value: &Directory) {
     drop(value.with_file(String::new(), Id::from("generated-id")));
     let opts = DirectoryWithFileOpts::default();
     drop(value.with_file_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.owner;
-    drop(DirectoryWithFileOpts::default().with_owner(String::new()));
     let _ = &opts.permissions;
     drop(DirectoryWithFileOpts::default().with_permissions(generated_value::<i64>()));
+    let _ = &opts.owner;
+    drop(DirectoryWithFileOpts::default().with_owner(String::new()));
     drop(value.with_files(
         String::new(),
         generated_value::<Vec<dagger_sdk::IdInput<File>>>(),
@@ -1207,20 +1207,20 @@ fn reach_enginecache(value: &EngineCache) {
     drop(value.prune());
     let opts = EngineCachePruneOpts::default();
     drop(value.prune_opts(&opts));
-    let _ = &opts.max_estimated_bytes;
-    drop(EngineCachePruneOpts::default().with_max_estimated_bytes(generated_value::<i64>()));
-    let _ = &opts.max_used_space;
-    drop(EngineCachePruneOpts::default().with_max_used_space(String::new()));
-    let _ = &opts.min_free_space;
-    drop(EngineCachePruneOpts::default().with_min_free_space(String::new()));
-    let _ = &opts.reserved_space;
-    drop(EngineCachePruneOpts::default().with_reserved_space(String::new()));
-    let _ = &opts.target_estimated_bytes;
-    drop(EngineCachePruneOpts::default().with_target_estimated_bytes(generated_value::<i64>()));
-    let _ = &opts.target_space;
-    drop(EngineCachePruneOpts::default().with_target_space(String::new()));
     let _ = &opts.use_default_policy;
     drop(EngineCachePruneOpts::default().with_use_default_policy(generated_value::<bool>()));
+    let _ = &opts.max_used_space;
+    drop(EngineCachePruneOpts::default().with_max_used_space(String::new()));
+    let _ = &opts.reserved_space;
+    drop(EngineCachePruneOpts::default().with_reserved_space(String::new()));
+    let _ = &opts.min_free_space;
+    drop(EngineCachePruneOpts::default().with_min_free_space(String::new()));
+    let _ = &opts.target_space;
+    drop(EngineCachePruneOpts::default().with_target_space(String::new()));
+    let _ = &opts.max_estimated_bytes;
+    drop(EngineCachePruneOpts::default().with_max_estimated_bytes(generated_value::<i64>()));
+    let _ = &opts.target_estimated_bytes;
+    drop(EngineCachePruneOpts::default().with_target_estimated_bytes(generated_value::<i64>()));
     drop(value.reserved_space());
     drop(value.target_space());
 }
@@ -1341,10 +1341,10 @@ fn reach_file(value: &File) {
     drop(value.contents());
     let opts = FileContentsOpts::default();
     drop(value.contents_opts(&opts));
-    let _ = &opts.limit_lines;
-    drop(FileContentsOpts::default().with_limit_lines(generated_value::<i64>()));
     let _ = &opts.offset_lines;
     drop(FileContentsOpts::default().with_offset_lines(generated_value::<i64>()));
+    let _ = &opts.limit_lines;
+    drop(FileContentsOpts::default().with_limit_lines(generated_value::<i64>()));
     drop(value.digest());
     let opts = FileDigestOpts::default();
     drop(value.digest_opts(&opts));
@@ -1358,37 +1358,37 @@ fn reach_file(value: &File) {
     drop(value.extract());
     let opts = FileExtractOpts::default();
     drop(value.extract_opts(&opts));
-    let _ = &opts.exclude;
-    drop(FileExtractOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.include;
-    drop(FileExtractOpts::default().with_include(generated_value::<Vec<String>>()));
     let _ = &opts.strip_components;
     drop(FileExtractOpts::default().with_strip_components(generated_value::<i64>()));
+    let _ = &opts.include;
+    drop(FileExtractOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.exclude;
+    drop(FileExtractOpts::default().with_exclude(generated_value::<Vec<String>>()));
     drop(value.id());
     drop(value.name());
     drop(value.search(String::new()));
     let opts = FileSearchOpts::default();
     drop(value.search_opts(String::new(), &opts));
-    let _ = &opts.dotall;
-    drop(FileSearchOpts::default().with_dotall(generated_value::<bool>()));
-    let _ = &opts.files_only;
-    drop(FileSearchOpts::default().with_files_only(generated_value::<bool>()));
-    let _ = &opts.globs;
-    drop(FileSearchOpts::default().with_globs(generated_value::<Vec<String>>()));
-    let _ = &opts.insensitive;
-    drop(FileSearchOpts::default().with_insensitive(generated_value::<bool>()));
-    let _ = &opts.limit;
-    drop(FileSearchOpts::default().with_limit(generated_value::<i64>()));
     let _ = &opts.literal;
     drop(FileSearchOpts::default().with_literal(generated_value::<bool>()));
     let _ = &opts.multiline;
     drop(FileSearchOpts::default().with_multiline(generated_value::<bool>()));
-    let _ = &opts.paths;
-    drop(FileSearchOpts::default().with_paths(generated_value::<Vec<String>>()));
-    let _ = &opts.skip_hidden;
-    drop(FileSearchOpts::default().with_skip_hidden(generated_value::<bool>()));
+    let _ = &opts.dotall;
+    drop(FileSearchOpts::default().with_dotall(generated_value::<bool>()));
+    let _ = &opts.insensitive;
+    drop(FileSearchOpts::default().with_insensitive(generated_value::<bool>()));
     let _ = &opts.skip_ignored;
     drop(FileSearchOpts::default().with_skip_ignored(generated_value::<bool>()));
+    let _ = &opts.skip_hidden;
+    drop(FileSearchOpts::default().with_skip_hidden(generated_value::<bool>()));
+    let _ = &opts.files_only;
+    drop(FileSearchOpts::default().with_files_only(generated_value::<bool>()));
+    let _ = &opts.limit;
+    drop(FileSearchOpts::default().with_limit(generated_value::<i64>()));
+    let _ = &opts.paths;
+    drop(FileSearchOpts::default().with_paths(generated_value::<Vec<String>>()));
+    let _ = &opts.globs;
+    drop(FileSearchOpts::default().with_globs(generated_value::<Vec<String>>()));
     drop(value.size());
     drop(value.stat());
     drop(value.sync());
@@ -1420,20 +1420,20 @@ fn reach_function(value: &Function) {
     drop(value.with_arg(String::new(), Id::from("generated-id")));
     let opts = FunctionWithArgOpts::default();
     drop(value.with_arg_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.default_address;
-    drop(FunctionWithArgOpts::default().with_default_address(String::new()));
-    let _ = &opts.default_path;
-    drop(FunctionWithArgOpts::default().with_default_path(String::new()));
-    let _ = &opts.default_value;
-    drop(FunctionWithArgOpts::default().with_default_value(generated_value::<dagger_sdk::Json>()));
-    let _ = &opts.deprecated;
-    drop(FunctionWithArgOpts::default().with_deprecated(String::new()));
     let _ = &opts.description;
     drop(FunctionWithArgOpts::default().with_description(String::new()));
+    let _ = &opts.default_value;
+    drop(FunctionWithArgOpts::default().with_default_value(generated_value::<dagger_sdk::Json>()));
+    let _ = &opts.default_path;
+    drop(FunctionWithArgOpts::default().with_default_path(String::new()));
     let _ = &opts.ignore;
     drop(FunctionWithArgOpts::default().with_ignore(generated_value::<Vec<String>>()));
     let _ = &opts.source_map;
     drop(FunctionWithArgOpts::default().with_source_map(Id::from("generated-id").into()));
+    let _ = &opts.deprecated;
+    drop(FunctionWithArgOpts::default().with_deprecated(String::new()));
+    let _ = &opts.default_address;
+    drop(FunctionWithArgOpts::default().with_default_address(String::new()));
     drop(value.with_cache_policy(generated_value::<FunctionCachePolicy>()));
     let opts = FunctionWithCachePolicyOpts::default();
     drop(value.with_cache_policy_opts(generated_value::<FunctionCachePolicy>(), &opts));
@@ -1547,10 +1547,10 @@ fn reach_gitcommit(value: &GitCommit) {
     drop(value.tree());
     let opts = GitCommitTreeOpts::default();
     drop(value.tree_opts(&opts));
-    let _ = &opts.depth;
-    drop(GitCommitTreeOpts::default().with_depth(generated_value::<i64>()));
     let _ = &opts.discard_git_dir;
     drop(GitCommitTreeOpts::default().with_discard_git_dir(generated_value::<bool>()));
+    let _ = &opts.depth;
+    drop(GitCommitTreeOpts::default().with_depth(generated_value::<i64>()));
     let _ = &opts.include_tags;
     drop(GitCommitTreeOpts::default().with_include_tags(generated_value::<bool>()));
     drop(value.tree_sha());
@@ -1583,59 +1583,59 @@ fn reach_gitref(value: &GitRef) {
     drop(value.log());
     let opts = GitRefLogOpts::default();
     drop(value.log_opts(&opts));
-    let _ = &opts.base;
-    drop(GitRefLogOpts::default().with_base(Id::from("generated-id").into()));
     let _ = &opts.limit;
     drop(GitRefLogOpts::default().with_limit(generated_value::<i64>()));
     let _ = &opts.paths;
     drop(GitRefLogOpts::default().with_paths(generated_value::<Vec<String>>()));
+    let _ = &opts.base;
+    drop(GitRefLogOpts::default().with_base(Id::from("generated-id").into()));
     drop(value.name());
     drop(value.push());
     let opts = GitRefPushOpts::default();
     drop(value.push_opts(&opts));
+    let _ = &opts.to;
+    drop(GitRefPushOpts::default().with_to(Id::from("generated-id").into()));
+    let _ = &opts.remote;
+    drop(GitRefPushOpts::default().with_remote(String::new()));
     let _ = &opts.branch;
     drop(GitRefPushOpts::default().with_branch(String::new()));
     let _ = &opts.expected_remote_sha;
     drop(GitRefPushOpts::default().with_expected_remote_sha(String::new()));
-    let _ = &opts.remote;
-    drop(GitRefPushOpts::default().with_remote(String::new()));
-    let _ = &opts.to;
-    drop(GitRefPushOpts::default().with_to(Id::from("generated-id").into()));
     drop(value.r#ref());
     drop(value.target_commit());
     drop(value.tree());
     let opts = GitRefTreeOpts::default();
     drop(value.tree_opts(&opts));
-    let _ = &opts.depth;
-    drop(GitRefTreeOpts::default().with_depth(generated_value::<i64>()));
     let _ = &opts.discard_git_dir;
     drop(GitRefTreeOpts::default().with_discard_git_dir(generated_value::<bool>()));
+    let _ = &opts.depth;
+    drop(GitRefTreeOpts::default().with_depth(generated_value::<i64>()));
     let _ = &opts.include_tags;
     drop(GitRefTreeOpts::default().with_include_tags(generated_value::<bool>()));
     drop(value.with_commit(
-        String::new(),
-        String::new(),
         Id::from("generated-id"),
+        String::new(),
+        String::new(),
         String::new(),
         String::new(),
     ));
     let opts = GitRefWithCommitOpts::default();
     drop(value.with_commit_opts(
-        String::new(),
-        String::new(),
         Id::from("generated-id"),
+        String::new(),
+        String::new(),
         String::new(),
         String::new(),
         &opts,
     ));
-    let _ = &opts.allow_empty;
-    drop(GitRefWithCommitOpts::default().with_allow_empty(generated_value::<bool>()));
-    let _ = &opts.committer_date;
-    drop(GitRefWithCommitOpts::default().with_committer_date(String::new()));
-    let _ = &opts.committer_email;
-    drop(GitRefWithCommitOpts::default().with_committer_email(String::new()));
     let _ = &opts.committer_name;
     drop(GitRefWithCommitOpts::default().with_committer_name(String::new()));
+    let _ = &opts.committer_email;
+    drop(GitRefWithCommitOpts::default().with_committer_email(String::new()));
+    let _ = &opts.committer_date;
+    drop(GitRefWithCommitOpts::default().with_committer_date(String::new()));
+    let _ = &opts.allow_empty;
+    drop(GitRefWithCommitOpts::default().with_allow_empty(generated_value::<bool>()));
     let _ = &opts.signoff;
     drop(GitRefWithCommitOpts::default().with_signoff(generated_value::<bool>()));
 }
@@ -1678,10 +1678,10 @@ fn reach_gitrepository(value: &GitRepository) {
     drop(value.latest());
     let opts = GitRepositoryLatestOpts::default();
     drop(value.latest_opts(&opts));
-    let _ = &opts.no_lock;
-    drop(GitRepositoryLatestOpts::default().with_no_lock(generated_value::<bool>()));
     let _ = &opts.version;
     drop(GitRepositoryLatestOpts::default().with_version(String::new()));
+    let _ = &opts.no_lock;
+    drop(GitRepositoryLatestOpts::default().with_no_lock(generated_value::<bool>()));
     drop(value.r#ref(String::new()));
     let opts = GitRepositoryRefOpts::default();
     drop(value.ref_opts(String::new(), &opts));
@@ -1736,12 +1736,12 @@ fn reach_host(value: &Host) {
     drop(value.directory_opts(String::new(), &opts));
     let _ = &opts.exclude;
     drop(HostDirectoryOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.gitignore;
-    drop(HostDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(HostDirectoryOpts::default().with_include(generated_value::<Vec<String>>()));
     let _ = &opts.no_cache;
     drop(HostDirectoryOpts::default().with_no_cache(generated_value::<bool>()));
+    let _ = &opts.gitignore;
+    drop(HostDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     drop(value.file(String::new()));
     let opts = HostFileOpts::default();
     drop(value.file_opts(String::new(), &opts));
@@ -1815,10 +1815,10 @@ fn reach_jsonvalue(value: &JsonValue) {
     drop(value.contents());
     let opts = JsonValueContentsOpts::default();
     drop(value.contents_opts(&opts));
-    let _ = &opts.indent;
-    drop(JsonValueContentsOpts::default().with_indent(String::new()));
     let _ = &opts.pretty;
     drop(JsonValueContentsOpts::default().with_pretty(generated_value::<bool>()));
+    let _ = &opts.indent;
+    drop(JsonValueContentsOpts::default().with_indent(String::new()));
     drop(value.field(generated_value::<Vec<String>>()));
     drop(value.fields());
     drop(value.id());
@@ -1866,21 +1866,21 @@ fn reach_llm(value: &Llm) {
     drop(value.spawn());
     let opts = LlmSpawnOpts::default();
     drop(value.spawn_opts(&opts));
-    let _ = &opts.error;
-    drop(LlmSpawnOpts::default().with_error(String::new()));
     let _ = &opts.expertise;
     drop(
         LlmSpawnOpts::default()
             .with_expertise(generated_value::<Vec<dagger_sdk::IdInput<Expertise>>>()),
     );
-    let _ = &opts.handle;
-    drop(LlmSpawnOpts::default().with_handle(String::new()));
     let _ = &opts.name;
     drop(LlmSpawnOpts::default().with_name(String::new()));
-    let _ = &opts.parent_handle;
-    drop(LlmSpawnOpts::default().with_parent_handle(String::new()));
+    let _ = &opts.handle;
+    drop(LlmSpawnOpts::default().with_handle(String::new()));
     let _ = &opts.state;
     drop(LlmSpawnOpts::default().with_state(generated_value::<AgentState>()));
+    let _ = &opts.parent_handle;
+    drop(LlmSpawnOpts::default().with_parent_handle(String::new()));
+    let _ = &opts.error;
+    drop(LlmSpawnOpts::default().with_error(String::new()));
     drop(value.step());
     let opts = LlmStepOpts::default();
     drop(value.step_opts(&opts));
@@ -1924,14 +1924,14 @@ fn reach_llm(value: &Llm) {
     drop(value.with_response(generated_value::<Vec<LlmContentBlockInput>>()));
     let opts = LlmWithResponseOpts::default();
     drop(value.with_response_opts(generated_value::<Vec<LlmContentBlockInput>>(), &opts));
-    let _ = &opts.cached_token_reads;
-    drop(LlmWithResponseOpts::default().with_cached_token_reads(generated_value::<i64>()));
-    let _ = &opts.cached_token_writes;
-    drop(LlmWithResponseOpts::default().with_cached_token_writes(generated_value::<i64>()));
     let _ = &opts.input_tokens;
     drop(LlmWithResponseOpts::default().with_input_tokens(generated_value::<i64>()));
     let _ = &opts.output_tokens;
     drop(LlmWithResponseOpts::default().with_output_tokens(generated_value::<i64>()));
+    let _ = &opts.cached_token_reads;
+    drop(LlmWithResponseOpts::default().with_cached_token_reads(generated_value::<i64>()));
+    let _ = &opts.cached_token_writes;
+    drop(LlmWithResponseOpts::default().with_cached_token_writes(generated_value::<i64>()));
     let _ = &opts.total_tokens;
     drop(LlmWithResponseOpts::default().with_total_tokens(generated_value::<i64>()));
     drop(value.with_skills(Id::from("generated-id")));
@@ -2099,12 +2099,12 @@ fn reach_module(value: &Module) {
     drop(value.serve());
     let opts = ModuleServeOpts::default();
     drop(value.serve_opts(&opts));
-    let _ = &opts.entrypoint;
-    drop(ModuleServeOpts::default().with_entrypoint(generated_value::<bool>()));
     let _ = &opts.include_dependencies;
     drop(ModuleServeOpts::default().with_include_dependencies(generated_value::<bool>()));
     let _ = &opts.main;
     drop(ModuleServeOpts::default().with_main(generated_value::<bool>()));
+    let _ = &opts.entrypoint;
+    drop(ModuleServeOpts::default().with_entrypoint(generated_value::<bool>()));
     drop(value.source());
     drop(value.sync());
     drop(value.user_defaults());
@@ -2204,13 +2204,13 @@ fn reach_modulesource(value: &ModuleSource) {
 fn reach_naming(value: &Naming) {
     drop(value.dictionary());
     drop(value.format_identifiers(
-        generated_value::<Casing>(),
         generated_value::<Vec<String>>(),
+        generated_value::<Casing>(),
     ));
     let opts = NamingFormatIdentifiersOpts::default();
     drop(value.format_identifiers_opts(
-        generated_value::<Casing>(),
         generated_value::<Vec<String>>(),
+        generated_value::<Casing>(),
         &opts,
     ));
     let _ = &opts.acronyms;
@@ -2287,10 +2287,10 @@ fn reach_prompt(value: &Prompt) {
     drop(value.choice());
     let opts = PromptChoiceOpts::default();
     drop(value.choice_opts(&opts));
-    let _ = &opts.allow_notes;
-    drop(PromptChoiceOpts::default().with_allow_notes(generated_value::<bool>()));
     let _ = &opts.allow_other;
     drop(PromptChoiceOpts::default().with_allow_other(generated_value::<bool>()));
+    let _ = &opts.allow_notes;
+    drop(PromptChoiceOpts::default().with_allow_notes(generated_value::<bool>()));
     drop(value.id());
     drop(value.secret());
     let opts = PromptSecretOpts::default();
@@ -2323,22 +2323,22 @@ fn reach_promptanswer(value: &PromptAnswer) {
 fn reach_query(value: &Query) {
     drop(value.address(String::new()));
     drop(value.agent(String::new()));
-    drop(value.blob(generated_value::<Bytes>(), String::new()));
+    drop(value.blob(String::new(), generated_value::<Bytes>()));
     let opts = QueryBlobOpts::default();
-    drop(value.blob_opts(generated_value::<Bytes>(), String::new(), &opts));
+    drop(value.blob_opts(String::new(), generated_value::<Bytes>(), &opts));
     let _ = &opts.permissions;
     drop(QueryBlobOpts::default().with_permissions(generated_value::<i64>()));
     drop(value.cache_volume(String::new()));
     let opts = QueryCacheVolumeOpts::default();
     drop(value.cache_volume_opts(String::new(), &opts));
-    let _ = &opts.mergeable;
-    drop(QueryCacheVolumeOpts::default().with_mergeable(generated_value::<bool>()));
-    let _ = &opts.owner;
-    drop(QueryCacheVolumeOpts::default().with_owner(String::new()));
-    let _ = &opts.sharing;
-    drop(QueryCacheVolumeOpts::default().with_sharing(generated_value::<CacheSharingMode>()));
     let _ = &opts.source;
     drop(QueryCacheVolumeOpts::default().with_source(Id::from("generated-id").into()));
+    let _ = &opts.sharing;
+    drop(QueryCacheVolumeOpts::default().with_sharing(generated_value::<CacheSharingMode>()));
+    let _ = &opts.owner;
+    drop(QueryCacheVolumeOpts::default().with_owner(String::new()));
+    let _ = &opts.mergeable;
+    drop(QueryCacheVolumeOpts::default().with_mergeable(generated_value::<bool>()));
     drop(value.changeset());
     drop(value.cloud());
     drop(value.container());
@@ -2354,10 +2354,10 @@ fn reach_query(value: &Query) {
     drop(value.current_type_defs());
     let opts = QueryCurrentTypeDefsOpts::default();
     drop(value.current_type_defs_opts(&opts));
-    let _ = &opts.hide_core;
-    drop(QueryCurrentTypeDefsOpts::default().with_hide_core(generated_value::<bool>()));
     let _ = &opts.return_all_types;
     drop(QueryCurrentTypeDefsOpts::default().with_return_all_types(generated_value::<bool>()));
+    let _ = &opts.hide_core;
+    drop(QueryCurrentTypeDefsOpts::default().with_hide_core(generated_value::<bool>()));
     drop(value.current_workspace());
     drop(value.default_platform());
     drop(value.directory());
@@ -2383,37 +2383,37 @@ fn reach_query(value: &Query) {
     drop(value.git(String::new()));
     let opts = QueryGitOpts::default();
     drop(value.git_opts(String::new(), &opts));
-    let _ = &opts.experimental_service_host;
-    drop(QueryGitOpts::default().with_experimental_service_host(Id::from("generated-id").into()));
-    let _ = &opts.http_auth_header;
-    drop(QueryGitOpts::default().with_http_auth_header(Id::from("generated-id").into()));
-    let _ = &opts.http_auth_provider;
-    drop(QueryGitOpts::default().with_http_auth_provider(Id::from("generated-id").into()));
-    let _ = &opts.http_auth_token;
-    drop(QueryGitOpts::default().with_http_auth_token(Id::from("generated-id").into()));
-    let _ = &opts.http_auth_username;
-    drop(QueryGitOpts::default().with_http_auth_username(String::new()));
     let _ = &opts.keep_git_dir;
     drop(QueryGitOpts::default().with_keep_git_dir(generated_value::<bool>()));
-    let _ = &opts.ssh_auth_socket;
-    drop(QueryGitOpts::default().with_ssh_auth_socket(Id::from("generated-id").into()));
     let _ = &opts.ssh_known_hosts;
     drop(QueryGitOpts::default().with_ssh_known_hosts(String::new()));
+    let _ = &opts.ssh_auth_socket;
+    drop(QueryGitOpts::default().with_ssh_auth_socket(Id::from("generated-id").into()));
+    let _ = &opts.http_auth_username;
+    drop(QueryGitOpts::default().with_http_auth_username(String::new()));
+    let _ = &opts.http_auth_token;
+    drop(QueryGitOpts::default().with_http_auth_token(Id::from("generated-id").into()));
+    let _ = &opts.http_auth_header;
+    drop(QueryGitOpts::default().with_http_auth_header(Id::from("generated-id").into()));
+    let _ = &opts.experimental_service_host;
+    drop(QueryGitOpts::default().with_experimental_service_host(Id::from("generated-id").into()));
+    let _ = &opts.http_auth_provider;
+    drop(QueryGitOpts::default().with_http_auth_provider(Id::from("generated-id").into()));
     drop(value.git_http_auth_provider(Id::from("generated-id")));
     drop(value.host());
     drop(value.http(String::new()));
     let opts = QueryHttpOpts::default();
     drop(value.http_opts(String::new(), &opts));
-    let _ = &opts.auth_header;
-    drop(QueryHttpOpts::default().with_auth_header(Id::from("generated-id").into()));
-    let _ = &opts.checksum;
-    drop(QueryHttpOpts::default().with_checksum(String::new()));
-    let _ = &opts.experimental_service_host;
-    drop(QueryHttpOpts::default().with_experimental_service_host(Id::from("generated-id").into()));
     let _ = &opts.name;
     drop(QueryHttpOpts::default().with_name(String::new()));
     let _ = &opts.permissions;
     drop(QueryHttpOpts::default().with_permissions(generated_value::<i64>()));
+    let _ = &opts.checksum;
+    drop(QueryHttpOpts::default().with_checksum(String::new()));
+    let _ = &opts.auth_header;
+    drop(QueryHttpOpts::default().with_auth_header(Id::from("generated-id").into()));
+    let _ = &opts.experimental_service_host;
+    drop(QueryHttpOpts::default().with_experimental_service_host(Id::from("generated-id").into()));
     drop(value.id());
     drop(value.json());
     drop(value.llm());
@@ -2428,16 +2428,16 @@ fn reach_query(value: &Query) {
     drop(value.module_source(String::new()));
     let opts = QueryModuleSourceOpts::default();
     drop(value.module_source_opts(String::new(), &opts));
-    let _ = &opts.allow_not_exists;
-    drop(QueryModuleSourceOpts::default().with_allow_not_exists(generated_value::<bool>()));
-    let _ = &opts.disable_find_up;
-    drop(QueryModuleSourceOpts::default().with_disable_find_up(generated_value::<bool>()));
-    let _ = &opts.ref_pin;
-    drop(QueryModuleSourceOpts::default().with_ref_pin(String::new()));
-    let _ = &opts.require_kind;
-    drop(QueryModuleSourceOpts::default().with_require_kind(generated_value::<ModuleSourceKind>()));
     let _ = &opts.version;
     drop(QueryModuleSourceOpts::default().with_version(String::new()));
+    let _ = &opts.ref_pin;
+    drop(QueryModuleSourceOpts::default().with_ref_pin(String::new()));
+    let _ = &opts.disable_find_up;
+    drop(QueryModuleSourceOpts::default().with_disable_find_up(generated_value::<bool>()));
+    let _ = &opts.allow_not_exists;
+    drop(QueryModuleSourceOpts::default().with_allow_not_exists(generated_value::<bool>()));
+    let _ = &opts.require_kind;
+    drop(QueryModuleSourceOpts::default().with_require_kind(generated_value::<ModuleSourceKind>()));
     drop(value.naming());
     let opts = QueryNamingOpts::default();
     drop(value.naming_opts(&opts));
@@ -2465,15 +2465,22 @@ fn reach_query(value: &Query) {
     drop(value.set_session_title(String::new()));
     drop(value.socket_listener());
     drop(value.source_map(
-        generated_value::<i64>(),
         String::new(),
+        generated_value::<i64>(),
         generated_value::<i64>(),
     ));
     drop(value.sshfs_volume(String::new(), Id::from("generated-id")));
     let opts = QuerySshfsVolumeOpts::default();
     drop(value.sshfs_volume_opts(String::new(), Id::from("generated-id"), &opts));
+    let _ = &opts.known_hosts;
+    drop(QuerySshfsVolumeOpts::default().with_known_hosts(Id::from("generated-id").into()));
     let _ = &opts.cache_key;
     drop(QuerySshfsVolumeOpts::default().with_cache_key(String::new()));
+    let _ = &opts.insecure_skip_host_key_check;
+    drop(
+        QuerySshfsVolumeOpts::default()
+            .with_insecure_skip_host_key_check(generated_value::<bool>()),
+    );
     let _ = &opts.experimental_service_host;
     drop(
         QuerySshfsVolumeOpts::default()
@@ -2481,13 +2488,6 @@ fn reach_query(value: &Query) {
     );
     let _ = &opts.follow_symlinks;
     drop(QuerySshfsVolumeOpts::default().with_follow_symlinks(generated_value::<bool>()));
-    let _ = &opts.insecure_skip_host_key_check;
-    drop(
-        QuerySshfsVolumeOpts::default()
-            .with_insecure_skip_host_key_check(generated_value::<bool>()),
-    );
-    let _ = &opts.known_hosts;
-    drop(QuerySshfsVolumeOpts::default().with_known_hosts(Id::from("generated-id").into()));
     drop(value.type_def());
     drop(value.version());
 }
@@ -2512,7 +2512,7 @@ fn reach_scalartypedef(value: &ScalarTypeDef) {
 fn reach_schema(value: &Schema) {
     drop(value.contents());
     drop(value.id());
-    drop(value.merge(String::new(), generated_value::<dagger_sdk::Json>()));
+    drop(value.merge(generated_value::<dagger_sdk::Json>(), String::new()));
 }
 #[allow(deprecated)]
 fn reach_searchresult(value: &SearchResult) {
@@ -2565,13 +2565,13 @@ fn reach_service(value: &Service) {
     drop(value.up());
     let opts = ServiceUpOpts::default();
     drop(value.up_opts(&opts));
-    let _ = &opts.all_interfaces;
-    drop(ServiceUpOpts::default().with_all_interfaces(generated_value::<bool>()));
     let _ = &opts.ports;
     drop(ServiceUpOpts::default().with_ports(generated_value::<Vec<PortForward>>()));
     let _ = &opts.random;
     drop(ServiceUpOpts::default().with_random(generated_value::<bool>()));
-    drop(value.with_endpoint(Id::from("generated-id"), String::new()));
+    let _ = &opts.all_interfaces;
+    drop(ServiceUpOpts::default().with_all_interfaces(generated_value::<bool>()));
+    drop(value.with_endpoint(String::new(), Id::from("generated-id")));
     drop(value.with_endpoint_name(String::new(), String::new()));
     drop(value.with_hostname(String::new()));
     drop(value.with_tcp_port(String::new(), generated_value::<i64>()));
@@ -2674,32 +2674,32 @@ fn reach_typedef(value: &TypeDef) {
     drop(value.with_enum_member(String::new()));
     let opts = TypeDefWithEnumMemberOpts::default();
     drop(value.with_enum_member_opts(String::new(), &opts));
-    let _ = &opts.deprecated;
-    drop(TypeDefWithEnumMemberOpts::default().with_deprecated(String::new()));
+    let _ = &opts.value;
+    drop(TypeDefWithEnumMemberOpts::default().with_value(String::new()));
     let _ = &opts.description;
     drop(TypeDefWithEnumMemberOpts::default().with_description(String::new()));
     let _ = &opts.source_map;
     drop(TypeDefWithEnumMemberOpts::default().with_source_map(Id::from("generated-id").into()));
-    let _ = &opts.value;
-    drop(TypeDefWithEnumMemberOpts::default().with_value(String::new()));
+    let _ = &opts.deprecated;
+    drop(TypeDefWithEnumMemberOpts::default().with_deprecated(String::new()));
     drop(value.with_enum_value(String::new()));
     let opts = TypeDefWithEnumValueOpts::default();
     drop(value.with_enum_value_opts(String::new(), &opts));
-    let _ = &opts.deprecated;
-    drop(TypeDefWithEnumValueOpts::default().with_deprecated(String::new()));
     let _ = &opts.description;
     drop(TypeDefWithEnumValueOpts::default().with_description(String::new()));
     let _ = &opts.source_map;
     drop(TypeDefWithEnumValueOpts::default().with_source_map(Id::from("generated-id").into()));
+    let _ = &opts.deprecated;
+    drop(TypeDefWithEnumValueOpts::default().with_deprecated(String::new()));
     drop(value.with_field(String::new(), Id::from("generated-id")));
     let opts = TypeDefWithFieldOpts::default();
     drop(value.with_field_opts(String::new(), Id::from("generated-id"), &opts));
-    let _ = &opts.deprecated;
-    drop(TypeDefWithFieldOpts::default().with_deprecated(String::new()));
     let _ = &opts.description;
     drop(TypeDefWithFieldOpts::default().with_description(String::new()));
     let _ = &opts.source_map;
     drop(TypeDefWithFieldOpts::default().with_source_map(Id::from("generated-id").into()));
+    let _ = &opts.deprecated;
+    drop(TypeDefWithFieldOpts::default().with_deprecated(String::new()));
     drop(value.with_function(Id::from("generated-id")));
     drop(value.with_interface(String::new()));
     let opts = TypeDefWithInterfaceOpts::default();
@@ -2713,12 +2713,12 @@ fn reach_typedef(value: &TypeDef) {
     drop(value.with_object(String::new()));
     let opts = TypeDefWithObjectOpts::default();
     drop(value.with_object_opts(String::new(), &opts));
-    let _ = &opts.deprecated;
-    drop(TypeDefWithObjectOpts::default().with_deprecated(String::new()));
     let _ = &opts.description;
     drop(TypeDefWithObjectOpts::default().with_description(String::new()));
     let _ = &opts.source_map;
     drop(TypeDefWithObjectOpts::default().with_source_map(Id::from("generated-id").into()));
+    let _ = &opts.deprecated;
+    drop(TypeDefWithObjectOpts::default().with_deprecated(String::new()));
     drop(value.with_optional(generated_value::<bool>()));
     drop(value.with_scalar(String::new()));
     let opts = TypeDefWithScalarOpts::default();
@@ -2754,10 +2754,10 @@ fn reach_workspace(value: &Workspace) {
     drop(value.config_read());
     let opts = WorkspaceConfigReadOpts::default();
     drop(value.config_read_opts(&opts));
-    let _ = &opts.effective;
-    drop(WorkspaceConfigReadOpts::default().with_effective(generated_value::<bool>()));
     let _ = &opts.key;
     drop(WorkspaceConfigReadOpts::default().with_key(String::new()));
+    let _ = &opts.effective;
+    drop(WorkspaceConfigReadOpts::default().with_effective(generated_value::<bool>()));
     drop(value.cwd());
     drop(value.detect_scope(String::new()));
     drop(value.directory(String::new()));
@@ -2765,27 +2765,27 @@ fn reach_workspace(value: &Workspace) {
     drop(value.directory_opts(String::new(), &opts));
     let _ = &opts.exclude;
     drop(WorkspaceDirectoryOpts::default().with_exclude(generated_value::<Vec<String>>()));
-    let _ = &opts.gitignore;
-    drop(WorkspaceDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     let _ = &opts.include;
     drop(WorkspaceDirectoryOpts::default().with_include(generated_value::<Vec<String>>()));
+    let _ = &opts.gitignore;
+    drop(WorkspaceDirectoryOpts::default().with_gitignore(generated_value::<bool>()));
     drop(value.entrypoint());
     drop(value.env_list());
     drop(value.export());
     let opts = WorkspaceExportOpts::default();
     drop(value.export_opts(&opts));
-    let _ = &opts.from;
-    drop(WorkspaceExportOpts::default().with_from(Id::from("generated-id").into()));
     let _ = &opts.path;
     drop(WorkspaceExportOpts::default().with_path(String::new()));
+    let _ = &opts.from;
+    drop(WorkspaceExportOpts::default().with_from(Id::from("generated-id").into()));
     drop(value.file(String::new()));
     drop(value.find_roots(generated_value::<Vec<String>>()));
     let opts = WorkspaceFindRootsOpts::default();
     drop(value.find_roots_opts(generated_value::<Vec<String>>(), &opts));
-    let _ = &opts.exclude;
-    drop(WorkspaceFindRootsOpts::default().with_exclude(generated_value::<Vec<String>>()));
     let _ = &opts.start;
     drop(WorkspaceFindRootsOpts::default().with_start(String::new()));
+    let _ = &opts.exclude;
+    drop(WorkspaceFindRootsOpts::default().with_exclude(generated_value::<Vec<String>>()));
     drop(value.find_up(String::new()));
     let opts = WorkspaceFindUpOpts::default();
     drop(value.find_up_opts(String::new(), &opts));
@@ -2814,26 +2814,26 @@ fn reach_workspace(value: &Workspace) {
     drop(value.search(String::new()));
     let opts = WorkspaceSearchOpts::default();
     drop(value.search_opts(String::new(), &opts));
-    let _ = &opts.dotall;
-    drop(WorkspaceSearchOpts::default().with_dotall(generated_value::<bool>()));
-    let _ = &opts.files_only;
-    drop(WorkspaceSearchOpts::default().with_files_only(generated_value::<bool>()));
+    let _ = &opts.paths;
+    drop(WorkspaceSearchOpts::default().with_paths(generated_value::<Vec<String>>()));
     let _ = &opts.globs;
     drop(WorkspaceSearchOpts::default().with_globs(generated_value::<Vec<String>>()));
-    let _ = &opts.insensitive;
-    drop(WorkspaceSearchOpts::default().with_insensitive(generated_value::<bool>()));
-    let _ = &opts.limit;
-    drop(WorkspaceSearchOpts::default().with_limit(generated_value::<i64>()));
     let _ = &opts.literal;
     drop(WorkspaceSearchOpts::default().with_literal(generated_value::<bool>()));
     let _ = &opts.multiline;
     drop(WorkspaceSearchOpts::default().with_multiline(generated_value::<bool>()));
-    let _ = &opts.paths;
-    drop(WorkspaceSearchOpts::default().with_paths(generated_value::<Vec<String>>()));
-    let _ = &opts.skip_hidden;
-    drop(WorkspaceSearchOpts::default().with_skip_hidden(generated_value::<bool>()));
+    let _ = &opts.dotall;
+    drop(WorkspaceSearchOpts::default().with_dotall(generated_value::<bool>()));
+    let _ = &opts.insensitive;
+    drop(WorkspaceSearchOpts::default().with_insensitive(generated_value::<bool>()));
     let _ = &opts.skip_ignored;
     drop(WorkspaceSearchOpts::default().with_skip_ignored(generated_value::<bool>()));
+    let _ = &opts.skip_hidden;
+    drop(WorkspaceSearchOpts::default().with_skip_hidden(generated_value::<bool>()));
+    let _ = &opts.files_only;
+    drop(WorkspaceSearchOpts::default().with_files_only(generated_value::<bool>()));
+    let _ = &opts.limit;
+    drop(WorkspaceSearchOpts::default().with_limit(generated_value::<i64>()));
     drop(value.snapshot());
     drop(value.with_changes(Id::from("generated-id")));
     drop(value.with_client(String::new()));
@@ -2851,10 +2851,10 @@ fn reach_workspace(value: &Workspace) {
         String::new(),
         &opts,
     ));
-    let _ = &opts.author_email;
-    drop(WorkspaceWithCommitOpts::default().with_author_email(String::new()));
     let _ = &opts.author_name;
     drop(WorkspaceWithCommitOpts::default().with_author_name(String::new()));
+    let _ = &opts.author_email;
+    drop(WorkspaceWithCommitOpts::default().with_author_email(String::new()));
     let _ = &opts.signoff;
     drop(WorkspaceWithCommitOpts::default().with_signoff(generated_value::<bool>()));
     drop(value.with_commits_from(Id::from("generated-id")));
@@ -2874,10 +2874,10 @@ fn reach_workspace(value: &Workspace) {
     drop(value.with_config_value(String::new(), String::new()));
     let opts = WorkspaceWithConfigValueOpts::default();
     drop(value.with_config_value_opts(String::new(), String::new(), &opts));
-    let _ = &opts.here;
-    drop(WorkspaceWithConfigValueOpts::default().with_here(generated_value::<bool>()));
     let _ = &opts.values;
     drop(WorkspaceWithConfigValueOpts::default().with_values(generated_value::<Vec<String>>()));
+    let _ = &opts.here;
+    drop(WorkspaceWithConfigValueOpts::default().with_here(generated_value::<bool>()));
     drop(value.with_directory(String::new(), Id::from("generated-id")));
     drop(value.with_entrypoint(String::new()));
     drop(value.with_file(String::new(), Id::from("generated-id")));
@@ -2888,16 +2888,16 @@ fn reach_workspace(value: &Workspace) {
     drop(value.with_init_module(String::new()));
     let opts = WorkspaceWithInitModuleOpts::default();
     drop(value.with_init_module_opts(String::new(), &opts));
-    let _ = &opts.entrypoint;
-    drop(WorkspaceWithInitModuleOpts::default().with_entrypoint(generated_value::<bool>()));
-    let _ = &opts.install;
-    drop(WorkspaceWithInitModuleOpts::default().with_install(generated_value::<bool>()));
-    let _ = &opts.main;
-    drop(WorkspaceWithInitModuleOpts::default().with_main(generated_value::<bool>()));
     let _ = &opts.name;
     drop(WorkspaceWithInitModuleOpts::default().with_name(String::new()));
     let _ = &opts.path;
     drop(WorkspaceWithInitModuleOpts::default().with_path(String::new()));
+    let _ = &opts.install;
+    drop(WorkspaceWithInitModuleOpts::default().with_install(generated_value::<bool>()));
+    let _ = &opts.main;
+    drop(WorkspaceWithInitModuleOpts::default().with_main(generated_value::<bool>()));
+    let _ = &opts.entrypoint;
+    drop(WorkspaceWithInitModuleOpts::default().with_entrypoint(generated_value::<bool>()));
     let _ = &opts.settings;
     drop(
         WorkspaceWithInitModuleOpts::default().with_settings(generated_value::<dagger_sdk::Json>()),
@@ -2907,10 +2907,10 @@ fn reach_workspace(value: &Workspace) {
     drop(value.with_module(String::new()));
     let opts = WorkspaceWithModuleOpts::default();
     drop(value.with_module_opts(String::new(), &opts));
-    let _ = &opts.here;
-    drop(WorkspaceWithModuleOpts::default().with_here(generated_value::<bool>()));
     let _ = &opts.name;
     drop(WorkspaceWithModuleOpts::default().with_name(String::new()));
+    let _ = &opts.here;
+    drop(WorkspaceWithModuleOpts::default().with_here(generated_value::<bool>()));
     drop(value.with_mounted_directory(String::new(), Id::from("generated-id")));
     drop(value.with_mounted_file(String::new(), Id::from("generated-id")));
     drop(value.with_new_directory(String::new(), Id::from("generated-id")));
@@ -2934,19 +2934,19 @@ fn reach_workspace(value: &Workspace) {
     drop(value.with_sdk(String::new()));
     let opts = WorkspaceWithSdkOpts::default();
     drop(value.with_sdk_opts(String::new(), &opts));
-    let _ = &opts.as_sdk_name;
-    drop(WorkspaceWithSdkOpts::default().with_as_sdk_name(String::new()));
-    let _ = &opts.here;
-    drop(WorkspaceWithSdkOpts::default().with_here(generated_value::<bool>()));
     let _ = &opts.name;
     drop(WorkspaceWithSdkOpts::default().with_name(String::new()));
+    let _ = &opts.here;
+    drop(WorkspaceWithSdkOpts::default().with_here(generated_value::<bool>()));
+    let _ = &opts.as_sdk_name;
+    drop(WorkspaceWithSdkOpts::default().with_as_sdk_name(String::new()));
     drop(value.with_updated_clients());
     let opts = WorkspaceWithUpdatedClientsOpts::default();
     drop(value.with_updated_clients_opts(&opts));
-    let _ = &opts.all;
-    drop(WorkspaceWithUpdatedClientsOpts::default().with_all(generated_value::<bool>()));
     let _ = &opts.modules;
     drop(WorkspaceWithUpdatedClientsOpts::default().with_modules(generated_value::<Vec<String>>()));
+    let _ = &opts.all;
+    drop(WorkspaceWithUpdatedClientsOpts::default().with_all(generated_value::<bool>()));
     let _ = &opts.sdk;
     drop(WorkspaceWithUpdatedClientsOpts::default().with_sdk(String::new()));
     drop(value.with_updated_lock());
@@ -2959,10 +2959,10 @@ fn reach_workspace(value: &Workspace) {
     drop(value.with_updated_modules_opts(&opts));
     let _ = &opts.names;
     drop(WorkspaceWithUpdatedModulesOpts::default().with_names(generated_value::<Vec<String>>()));
-    let _ = &opts.source;
-    drop(WorkspaceWithUpdatedModulesOpts::default().with_source(String::new()));
     let _ = &opts.version;
     drop(WorkspaceWithUpdatedModulesOpts::default().with_version(String::new()));
+    let _ = &opts.source;
+    drop(WorkspaceWithUpdatedModulesOpts::default().with_source(String::new()));
     drop(value.with_user_config());
     drop(value.with_workdir(String::new()));
     drop(value.without_client(String::new()));

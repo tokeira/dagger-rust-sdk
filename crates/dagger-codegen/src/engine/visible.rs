@@ -82,9 +82,10 @@ impl VisibleSchemaPlan {
         &self.extension_coordinates
     }
 
-    /// Returns the order-independent semantic identity of the consumed schema. Engines
-    /// that serve the same reviewed core contract and the same extensions give the same
-    /// identity, whatever documentation or unconsumed additions they serve beside it.
+    /// Returns the semantic identity of the consumed schema. Only the order of a
+    /// function's arguments counts, because its parameters follow it. Engines that serve
+    /// the same reviewed core contract and the same extensions give the same identity,
+    /// whatever documentation or unconsumed additions they serve beside it.
     #[must_use]
     pub const fn digest(&self) -> &SemanticDigest {
         &self.digest

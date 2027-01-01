@@ -373,9 +373,8 @@ async fn welcome(
 arguments of the dependency's constructor. Calls follow the convention of the Core
 bindings:
 
-- Required arguments are positional, in the alphabetical order of their GraphQL names,
-  not the order the dependency declares them in. `vault(name:, mount:)` is
-  `query.vault(mount, name)`.
+- Required arguments are positional, in the order in which the dependency declares them.
+  `vault(name:, mount:)` is `query.vault(name, mount)`.
 - A function with optional arguments has a second method, `<function>_opts`, that
   borrows an options struct after the required arguments. The struct is named after the
   owner and the function, `GreeterShoutOpts`, or `Query<Dependency>Opts` for a

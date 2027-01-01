@@ -1,5 +1,5 @@
 //! Bindings owned by visible GraphQL type `Vault`.
-// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:194446b503c8b6f3be3b665a90b913bf7d77469baba867470df1b6f579509b8c","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
+// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:33e7f55d6ed2b9fae138e0af7b62ac8171b8c9f0339c607bbc43f10480e96653","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[cfg_attr(not(doctest), doc = "Client fixture object Vault.")]
 #[derive(Clone)]
 pub struct Vault {
@@ -134,17 +134,17 @@ impl super::ModuleQuery {
     #[must_use]
     pub fn vault(
         &self,
-        mount: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
         name: impl ::core::convert::Into<::std::string::String>,
+        mount: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
     ) -> super::Vault {
         let __query = self.__query_builder().select("vault");
-        let __query = __query.generated_argument_id_shape(
-            "mount",
-            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount),
-        );
         let __query = __query.argument(
             "name",
             ::core::convert::Into::<::std::string::String>::into(name),
+        );
+        let __query = __query.generated_argument_id_shape(
+            "mount",
+            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount),
         );
         super::Vault::__from_query(__query)
     }
@@ -155,18 +155,18 @@ impl super::ModuleQuery {
     #[must_use]
     pub fn vault_opts(
         &self,
-        mount: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
         name: impl ::core::convert::Into<::std::string::String>,
+        mount: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
         opts: &QueryVaultOpts,
     ) -> super::Vault {
         let __query = self.__query_builder().select("vault");
-        let __query = __query.generated_argument_id_shape(
-            "mount",
-            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount),
-        );
         let __query = __query.argument(
             "name",
             ::core::convert::Into::<::std::string::String>::into(name),
+        );
+        let __query = __query.generated_argument_id_shape(
+            "mount",
+            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount),
         );
         let __query = if let ::core::option::Option::Some(__value) = &opts.ttl {
             __query.argument("ttl", __value)

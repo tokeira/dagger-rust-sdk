@@ -15,7 +15,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .container()
         .from("node:16")
         .with_mounted_directory("/src", host_source_dir)
-        .with_mounted_cache(node_cache, "/root/.npm");
+        .with_mounted_cache("/root/.npm", node_cache);
 
     let runner = source
         .with_workdir("/src")

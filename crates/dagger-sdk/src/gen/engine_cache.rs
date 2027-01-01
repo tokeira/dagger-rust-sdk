@@ -25,26 +25,26 @@ impl EngineCacheEntrySetOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct EngineCachePruneOpts {
-    #[doc = "Override the maximum structural metadata estimate in absolute bytes. Explicit values must be positive; the configured/default value is used when omitted.\n\n`None` omits GraphQL field `maxEstimatedBytes`."]
-    pub max_estimated_bytes: Option<i64>,
-    #[doc = "Override the maximum disk space to keep before pruning (e.g. \"200GB\" or \"80%\").\n\n`None` omits GraphQL field `maxUsedSpace` and preserves engine default `String(\"\")`."]
-    pub max_used_space: Option<String>,
-    #[doc = "Override the minimum free disk space target during pruning (e.g. \"20GB\" or \"20%\").\n\n`None` omits GraphQL field `minFreeSpace` and preserves engine default `String(\"\")`."]
-    pub min_free_space: Option<String>,
-    #[doc = "Override the minimum disk space to retain during pruning (e.g. \"500GB\" or \"10%\").\n\n`None` omits GraphQL field `reservedSpace` and preserves engine default `String(\"\")`."]
-    pub reserved_space: Option<String>,
-    #[doc = "Override the structural metadata estimate to target in absolute bytes. Explicit values must be positive and lower than the resolved maximum; the configured/default value is used when omitted.\n\n`None` omits GraphQL field `targetEstimatedBytes`."]
-    pub target_estimated_bytes: Option<i64>,
-    #[doc = "Override the target disk space to keep after pruning (e.g. \"200GB\" or \"50%\").\n\n`None` omits GraphQL field `targetSpace` and preserves engine default `String(\"\")`."]
-    pub target_space: Option<String>,
     #[doc = "Use enabled engine-wide default disk and structural policies. If no default disk policy is enabled, the disk stage falls back to pruning all releasable disk-cache entries. If false, explicit options select stages; with no options, all releasable disk-cache entries are pruned.\n\n`None` omits GraphQL field `useDefaultPolicy` and preserves engine default `Boolean(false)`."]
     pub use_default_policy: Option<bool>,
+    #[doc = "Override the maximum disk space to keep before pruning (e.g. \"200GB\" or \"80%\").\n\n`None` omits GraphQL field `maxUsedSpace` and preserves engine default `String(\"\")`."]
+    pub max_used_space: Option<String>,
+    #[doc = "Override the minimum disk space to retain during pruning (e.g. \"500GB\" or \"10%\").\n\n`None` omits GraphQL field `reservedSpace` and preserves engine default `String(\"\")`."]
+    pub reserved_space: Option<String>,
+    #[doc = "Override the minimum free disk space target during pruning (e.g. \"20GB\" or \"20%\").\n\n`None` omits GraphQL field `minFreeSpace` and preserves engine default `String(\"\")`."]
+    pub min_free_space: Option<String>,
+    #[doc = "Override the target disk space to keep after pruning (e.g. \"200GB\" or \"50%\").\n\n`None` omits GraphQL field `targetSpace` and preserves engine default `String(\"\")`."]
+    pub target_space: Option<String>,
+    #[doc = "Override the maximum structural metadata estimate in absolute bytes. Explicit values must be positive; the configured/default value is used when omitted.\n\n`None` omits GraphQL field `maxEstimatedBytes`."]
+    pub max_estimated_bytes: Option<i64>,
+    #[doc = "Override the structural metadata estimate to target in absolute bytes. Explicit values must be positive and lower than the resolved maximum; the configured/default value is used when omitted.\n\n`None` omits GraphQL field `targetEstimatedBytes`."]
+    pub target_estimated_bytes: Option<i64>,
 }
 impl EngineCachePruneOpts {
-    #[doc = "Sets GraphQL argument `maxEstimatedBytes` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `useDefaultPolicy` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_max_estimated_bytes(mut self, value: i64) -> Self {
-        self.max_estimated_bytes = Some(value);
+    pub fn with_use_default_policy(mut self, value: bool) -> Self {
+        self.use_default_policy = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `maxUsedSpace` to a concrete value instead of omitting it."]
@@ -53,22 +53,16 @@ impl EngineCachePruneOpts {
         self.max_used_space = Some(value.into());
         self
     }
-    #[doc = "Sets GraphQL argument `minFreeSpace` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_min_free_space(mut self, value: impl Into<String>) -> Self {
-        self.min_free_space = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `reservedSpace` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_reserved_space(mut self, value: impl Into<String>) -> Self {
         self.reserved_space = Some(value.into());
         self
     }
-    #[doc = "Sets GraphQL argument `targetEstimatedBytes` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `minFreeSpace` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_target_estimated_bytes(mut self, value: i64) -> Self {
-        self.target_estimated_bytes = Some(value);
+    pub fn with_min_free_space(mut self, value: impl Into<String>) -> Self {
+        self.min_free_space = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `targetSpace` to a concrete value instead of omitting it."]
@@ -77,10 +71,16 @@ impl EngineCachePruneOpts {
         self.target_space = Some(value.into());
         self
     }
-    #[doc = "Sets GraphQL argument `useDefaultPolicy` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `maxEstimatedBytes` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_use_default_policy(mut self, value: bool) -> Self {
-        self.use_default_policy = Some(value);
+    pub fn with_max_estimated_bytes(mut self, value: i64) -> Self {
+        self.max_estimated_bytes = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `targetEstimatedBytes` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_target_estimated_bytes(mut self, value: i64) -> Self {
+        self.target_estimated_bytes = Some(value);
         self
     }
 }
@@ -161,8 +161,8 @@ impl EngineCache {
     #[doc = "Executes GraphQL operation `prune` with a borrowed, reusable `EngineCachePruneOpts` value."]
     pub async fn prune_opts(&self, opts: &EngineCachePruneOpts) -> Result<(), crate::QueryError> {
         let query = self.selection.select("prune");
-        let query = if let Some(value) = &opts.max_estimated_bytes {
-            query.arg("maxEstimatedBytes", value)
+        let query = if let Some(value) = &opts.use_default_policy {
+            query.arg("useDefaultPolicy", value)
         } else {
             query
         };
@@ -171,18 +171,13 @@ impl EngineCache {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.min_free_space {
-            query.arg("minFreeSpace", value)
-        } else {
-            query
-        };
         let query = if let Some(value) = &opts.reserved_space {
             query.arg("reservedSpace", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.target_estimated_bytes {
-            query.arg("targetEstimatedBytes", value)
+        let query = if let Some(value) = &opts.min_free_space {
+            query.arg("minFreeSpace", value)
         } else {
             query
         };
@@ -191,8 +186,13 @@ impl EngineCache {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.use_default_policy {
-            query.arg("useDefaultPolicy", value)
+        let query = if let Some(value) = &opts.max_estimated_bytes {
+            query.arg("maxEstimatedBytes", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.target_estimated_bytes {
+            query.arg("targetEstimatedBytes", value)
         } else {
             query
         };

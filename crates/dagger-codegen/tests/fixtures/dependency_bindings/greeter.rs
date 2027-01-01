@@ -1,5 +1,5 @@
 //! Bindings owned by visible GraphQL type `Greeter`.
-// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:194446b503c8b6f3be3b665a90b913bf7d77469baba867470df1b6f579509b8c","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
+// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:33e7f55d6ed2b9fae138e0af7b62ac8171b8c9f0339c607bbc43f10480e96653","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[cfg_attr(not(doctest), doc = "Client fixture object Greeter.")]
 #[derive(Clone)]
 pub struct Greeter {
@@ -62,6 +62,11 @@ impl GreeterPlatformOpts {
 pub struct GreeterShoutOpts {
     #[cfg_attr(
         not(doctest),
+        doc = "Client fixture argument times.\n\n`None` omits GraphQL field `times` and preserves engine default `Int(1)`."
+    )]
+    pub times: ::core::option::Option<i64>,
+    #[cfg_attr(
+        not(doctest),
         doc = "Client fixture argument mode.\n\n`None` omits GraphQL field `mode`."
     )]
     pub mode: ::core::option::Option<super::GreeterMode>,
@@ -70,13 +75,17 @@ pub struct GreeterShoutOpts {
         doc = "Client fixture argument suffixes.\n\n`None` omits GraphQL field `suffixes`."
     )]
     pub suffixes: ::core::option::Option<::std::vec::Vec<::std::string::String>>,
-    #[cfg_attr(
-        not(doctest),
-        doc = "Client fixture argument times.\n\n`None` omits GraphQL field `times` and preserves engine default `Int(1)`."
-    )]
-    pub times: ::core::option::Option<i64>,
 }
 impl GreeterShoutOpts {
+    #[cfg_attr(
+        not(doctest),
+        doc = "Sets GraphQL argument `times` to a concrete value instead of omitting it."
+    )]
+    #[must_use]
+    pub fn with_times(mut self, value: i64) -> Self {
+        self.times = ::core::option::Option::Some(value);
+        self
+    }
     #[cfg_attr(
         not(doctest),
         doc = "Sets GraphQL argument `mode` to a concrete value instead of omitting it."
@@ -101,15 +110,6 @@ impl GreeterShoutOpts {
                 ::core::convert::Into::into,
             ),
         ));
-        self
-    }
-    #[cfg_attr(
-        not(doctest),
-        doc = "Sets GraphQL argument `times` to a concrete value instead of omitting it."
-    )]
-    #[must_use]
-    pub fn with_times(mut self, value: i64) -> Self {
-        self.times = ::core::option::Option::Some(value);
         self
     }
 }
@@ -218,15 +218,15 @@ impl Greeter {
         opts: &GreeterContainerOpts,
     ) -> dagger_sdk::Container {
         let __query = self.query.select("container");
+        let __query = __query.generated_argument_id_shape(
+            "source",
+            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
+        );
         let __query = if let ::core::option::Option::Some(__value) = &opts.base {
             __query.generated_argument_id_shape("base", ::core::clone::Clone::clone(__value))
         } else {
             __query
         };
-        let __query = __query.generated_argument_id_shape(
-            "source",
-            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
-        );
         __query.generated_core_handle::<dagger_sdk::Container>()
     }
     #[cfg_attr(
@@ -452,22 +452,22 @@ impl Greeter {
         opts: &GreeterShoutOpts,
     ) -> ::core::result::Result<::std::string::String, dagger_sdk::QueryError> {
         let __query = self.query.select("shout");
+        let __query = __query.argument(
+            "name",
+            ::core::convert::Into::<::std::string::String>::into(name),
+        );
+        let __query = if let ::core::option::Option::Some(__value) = &opts.times {
+            __query.argument("times", __value)
+        } else {
+            __query
+        };
         let __query = if let ::core::option::Option::Some(__value) = &opts.mode {
             __query.argument("mode", __value)
         } else {
             __query
         };
-        let __query = __query.argument(
-            "name",
-            ::core::convert::Into::<::std::string::String>::into(name),
-        );
         let __query = if let ::core::option::Option::Some(__value) = &opts.suffixes {
             __query.argument("suffixes", __value)
-        } else {
-            __query
-        };
-        let __query = if let ::core::option::Option::Some(__value) = &opts.times {
-            __query.argument("times", __value)
         } else {
             __query
         };

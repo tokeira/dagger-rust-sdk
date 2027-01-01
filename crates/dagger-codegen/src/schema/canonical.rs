@@ -196,12 +196,24 @@ pub struct FieldDefinition {
     pub description: Option<String>,
     /// Arguments sorted by exact wire name.
     pub arguments: BTreeMap<SchemaName, ArgumentDefinition>,
+    /// The names of `arguments` in the order in which the schema states them.
+    pub argument_order: Vec<SchemaName>,
     /// Canonical recursive result type.
     pub type_use: TypeUse,
     /// Validated directive applications.
     pub directives: Vec<DirectiveApplication>,
     /// Validated legacy/directive deprecation metadata.
     pub deprecation: Option<Deprecation>,
+}
+
+impl FieldDefinition {
+    /// Returns the arguments in the order in which the schema states them, which is the
+    /// order of a generated function's parameters, as in Dagger's Go SDK.
+    pub fn ordered_arguments(&self) -> impl Iterator<Item = &ArgumentDefinition> {
+        self.argument_order
+            .iter()
+            .filter_map(|name| self.arguments.get(name))
+    }
 }
 
 /// A canonical input-object field.

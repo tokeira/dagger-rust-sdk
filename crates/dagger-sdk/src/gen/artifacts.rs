@@ -366,13 +366,13 @@ impl Artifacts {
         opts: &ArtifactsFilterParentTypesOpts,
     ) -> super::Artifacts {
         let query = self.selection.select("filterParentTypes");
+        let types = types.into_iter().map(Into::into).collect::<Vec<String>>();
+        let query = query.arg("types", types);
         let query = if let Some(value) = &opts.exclude {
             query.arg("exclude", value)
         } else {
             query
         };
-        let types = types.into_iter().map(Into::into).collect::<Vec<String>>();
-        let query = query.arg("types", types);
         super::Artifacts {
             session: self.session.clone(),
             selection: query,
@@ -418,13 +418,13 @@ impl Artifacts {
         opts: &ArtifactsFilterTypesOpts,
     ) -> super::Artifacts {
         let query = self.selection.select("filterTypes");
+        let types = types.into_iter().map(Into::into).collect::<Vec<String>>();
+        let query = query.arg("types", types);
         let query = if let Some(value) = &opts.exclude {
             query.arg("exclude", value)
         } else {
             query
         };
-        let types = types.into_iter().map(Into::into).collect::<Vec<String>>();
-        let query = query.arg("types", types);
         super::Artifacts {
             session: self.session.clone(),
             selection: query,

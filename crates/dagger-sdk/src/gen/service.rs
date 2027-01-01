@@ -55,20 +55,14 @@ impl ServiceTerminalOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct ServiceUpOpts {
-    #[doc = "Listen on all host interfaces (0.0.0.0). Other machines can then connect to the forwarded ports.\n\n`None` omits GraphQL field `allInterfaces` and preserves engine default `Boolean(false)`."]
-    pub all_interfaces: Option<bool>,
     #[doc = "List of frontend/backend port mappings to forward.\n\nFrontend is the port accepting traffic on the host, backend is the service port.\n\n`None` omits GraphQL field `ports` and preserves engine default `List(\\[\\])`."]
     pub ports: Option<Vec<super::PortForward>>,
     #[doc = "Bind each tunnel port to a random port on the host.\n\n`None` omits GraphQL field `random` and preserves engine default `Boolean(false)`."]
     pub random: Option<bool>,
+    #[doc = "Listen on all host interfaces (0.0.0.0). Other machines can then connect to the forwarded ports.\n\n`None` omits GraphQL field `allInterfaces` and preserves engine default `Boolean(false)`."]
+    pub all_interfaces: Option<bool>,
 }
 impl ServiceUpOpts {
-    #[doc = "Sets GraphQL argument `allInterfaces` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_all_interfaces(mut self, value: bool) -> Self {
-        self.all_interfaces = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `ports` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_ports(mut self, value: Vec<super::PortForward>) -> Self {
@@ -79,6 +73,12 @@ impl ServiceUpOpts {
     #[must_use]
     pub fn with_random(mut self, value: bool) -> Self {
         self.random = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `allInterfaces` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_all_interfaces(mut self, value: bool) -> Self {
+        self.all_interfaces = Some(value);
         self
     }
 }
@@ -266,11 +266,6 @@ impl Service {
     #[doc = "Executes GraphQL operation `up` with a borrowed, reusable `ServiceUpOpts` value."]
     pub async fn up_opts(&self, opts: &ServiceUpOpts) -> Result<(), crate::QueryError> {
         let query = self.selection.select("up");
-        let query = if let Some(value) = &opts.all_interfaces {
-            query.arg("allInterfaces", value)
-        } else {
-            query
-        };
         let query = if let Some(value) = &opts.ports {
             query.arg("ports", value)
         } else {
@@ -281,18 +276,23 @@ impl Service {
         } else {
             query
         };
+        let query = if let Some(value) = &opts.all_interfaces {
+            query.arg("allInterfaces", value)
+        } else {
+            query
+        };
         query.execute_void(&self.session).await
     }
     #[doc = "Add an endpoint, or replace the endpoint with this name.\n\nThe endpoint keeps its backend: services that share endpoints of one container start that container one time.\n\nSelects GraphQL field `withEndpoint` on `Service`."]
     #[must_use]
     pub fn with_endpoint(
         &self,
-        endpoint: impl Into<crate::IdInput<super::ServiceEndpoint>>,
         name: impl Into<String>,
+        endpoint: impl Into<crate::IdInput<super::ServiceEndpoint>>,
     ) -> super::Service {
         let query = self.selection.select("withEndpoint");
-        let query = query.arg_id_input("endpoint", endpoint.into());
         let query = query.arg("name", name.into());
+        let query = query.arg_id_input("endpoint", endpoint.into());
         super::Service {
             session: self.session.clone(),
             selection: query,
@@ -302,12 +302,12 @@ impl Service {
     #[must_use]
     pub fn with_endpoint_name(
         &self,
-        new_name: impl Into<String>,
         old_name: impl Into<String>,
+        new_name: impl Into<String>,
     ) -> super::Service {
         let query = self.selection.select("withEndpointName");
-        let query = query.arg("newName", new_name.into());
         let query = query.arg("oldName", old_name.into());
+        let query = query.arg("newName", new_name.into());
         super::Service {
             session: self.session.clone(),
             selection: query,

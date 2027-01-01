@@ -55,24 +55,24 @@ impl GitCommitReleaseTagOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct GitCommitTreeOpts {
-    #[doc = "The depth of the tree to fetch.\n\n`None` omits GraphQL field `depth` and preserves engine default `Int(1)`."]
-    pub depth: Option<i64>,
     #[doc = "Set to true to discard .git directory.\n\n`None` omits GraphQL field `discardGitDir` and preserves engine default `Boolean(false)`."]
     pub discard_git_dir: Option<bool>,
+    #[doc = "The depth of the tree to fetch.\n\n`None` omits GraphQL field `depth` and preserves engine default `Int(1)`."]
+    pub depth: Option<i64>,
     #[doc = "Set to true to populate tag refs in the local checkout .git.\n\n`None` omits GraphQL field `includeTags` and preserves engine default `Boolean(false)`."]
     pub include_tags: Option<bool>,
 }
 impl GitCommitTreeOpts {
-    #[doc = "Sets GraphQL argument `depth` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_depth(mut self, value: i64) -> Self {
-        self.depth = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `discardGitDir` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_discard_git_dir(mut self, value: bool) -> Self {
         self.discard_git_dir = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `depth` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_depth(mut self, value: i64) -> Self {
+        self.depth = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `includeTags` to a concrete value instead of omitting it."]
@@ -262,13 +262,13 @@ impl GitCommit {
     #[must_use]
     pub fn tree_opts(&self, opts: &GitCommitTreeOpts) -> super::Directory {
         let query = self.selection.select("tree");
-        let query = if let Some(value) = &opts.depth {
-            query.arg("depth", value)
+        let query = if let Some(value) = &opts.discard_git_dir {
+            query.arg("discardGitDir", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.discard_git_dir {
-            query.arg("discardGitDir", value)
+        let query = if let Some(value) = &opts.depth {
+            query.arg("depth", value)
         } else {
             query
         };

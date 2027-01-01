@@ -33,20 +33,20 @@ impl TypeDefWithEnumOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct TypeDefWithEnumMemberOpts {
-    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
-    pub deprecated: Option<String>,
+    #[doc = "The value of the member in the enum\n\n`None` omits GraphQL field `value` and preserves engine default `String(\"\")`."]
+    pub value: Option<String>,
     #[doc = "A doc string for the member, if any\n\n`None` omits GraphQL field `description` and preserves engine default `String(\"\")`."]
     pub description: Option<String>,
     #[doc = "The source map for the enum member definition.\n\n`None` omits GraphQL field `sourceMap`."]
     pub source_map: Option<crate::IdInput<super::SourceMap>>,
-    #[doc = "The value of the member in the enum\n\n`None` omits GraphQL field `value` and preserves engine default `String(\"\")`."]
-    pub value: Option<String>,
+    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
+    pub deprecated: Option<String>,
 }
 impl TypeDefWithEnumMemberOpts {
-    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `value` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
-        self.deprecated = Some(value.into());
+    pub fn with_value(mut self, value: impl Into<String>) -> Self {
+        self.value = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `description` to a concrete value instead of omitting it."]
@@ -61,10 +61,10 @@ impl TypeDefWithEnumMemberOpts {
         self.source_map = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `value` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_value(mut self, value: impl Into<String>) -> Self {
-        self.value = Some(value.into());
+    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
+        self.deprecated = Some(value.into());
         self
     }
 }
@@ -72,20 +72,14 @@ impl TypeDefWithEnumMemberOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct TypeDefWithEnumValueOpts {
-    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
-    pub deprecated: Option<String>,
     #[doc = "A doc string for the value, if any\n\n`None` omits GraphQL field `description` and preserves engine default `String(\"\")`."]
     pub description: Option<String>,
     #[doc = "The source map for the enum value definition.\n\n`None` omits GraphQL field `sourceMap`."]
     pub source_map: Option<crate::IdInput<super::SourceMap>>,
+    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
+    pub deprecated: Option<String>,
 }
 impl TypeDefWithEnumValueOpts {
-    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
-        self.deprecated = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `description` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_description(mut self, value: impl Into<String>) -> Self {
@@ -96,6 +90,12 @@ impl TypeDefWithEnumValueOpts {
     #[must_use]
     pub fn with_source_map(mut self, value: crate::IdInput<super::SourceMap>) -> Self {
         self.source_map = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
+        self.deprecated = Some(value.into());
         self
     }
 }
@@ -103,20 +103,14 @@ impl TypeDefWithEnumValueOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct TypeDefWithFieldOpts {
-    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
-    pub deprecated: Option<String>,
     #[doc = "A doc string for the field, if any\n\n`None` omits GraphQL field `description` and preserves engine default `String(\"\")`."]
     pub description: Option<String>,
     #[doc = "The source map for the field definition.\n\n`None` omits GraphQL field `sourceMap`."]
     pub source_map: Option<crate::IdInput<super::SourceMap>>,
+    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
+    pub deprecated: Option<String>,
 }
 impl TypeDefWithFieldOpts {
-    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
-        self.deprecated = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `description` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_description(mut self, value: impl Into<String>) -> Self {
@@ -127,6 +121,12 @@ impl TypeDefWithFieldOpts {
     #[must_use]
     pub fn with_source_map(mut self, value: crate::IdInput<super::SourceMap>) -> Self {
         self.source_map = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
+        self.deprecated = Some(value.into());
         self
     }
 }
@@ -157,20 +157,14 @@ impl TypeDefWithInterfaceOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct TypeDefWithObjectOpts {
-    #[doc = "`None` omits GraphQL field `deprecated`."]
-    pub deprecated: Option<String>,
     #[doc = "`None` omits GraphQL field `description` and preserves engine default `String(\"\")`."]
     pub description: Option<String>,
     #[doc = "`None` omits GraphQL field `sourceMap`."]
     pub source_map: Option<crate::IdInput<super::SourceMap>>,
+    #[doc = "`None` omits GraphQL field `deprecated`."]
+    pub deprecated: Option<String>,
 }
 impl TypeDefWithObjectOpts {
-    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
-        self.deprecated = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `description` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_description(mut self, value: impl Into<String>) -> Self {
@@ -181,6 +175,12 @@ impl TypeDefWithObjectOpts {
     #[must_use]
     pub fn with_source_map(mut self, value: crate::IdInput<super::SourceMap>) -> Self {
         self.source_map = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
+        self.deprecated = Some(value.into());
         self
     }
 }
@@ -393,12 +393,12 @@ impl TypeDef {
         opts: &TypeDefWithEnumOpts,
     ) -> super::TypeDef {
         let query = self.selection.select("withEnum");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.description {
             query.arg("description", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.source_map {
             query.arg_id_input("sourceMap", value.clone())
         } else {
@@ -427,8 +427,9 @@ impl TypeDef {
         opts: &TypeDefWithEnumMemberOpts,
     ) -> super::TypeDef {
         let query = self.selection.select("withEnumMember");
-        let query = if let Some(value) = &opts.deprecated {
-            query.arg("deprecated", value)
+        let query = query.arg("name", name.into());
+        let query = if let Some(value) = &opts.value {
+            query.arg("value", value)
         } else {
             query
         };
@@ -437,14 +438,13 @@ impl TypeDef {
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.source_map {
             query.arg_id_input("sourceMap", value.clone())
         } else {
             query
         };
-        let query = if let Some(value) = &opts.value {
-            query.arg("value", value)
+        let query = if let Some(value) = &opts.deprecated {
+            query.arg("deprecated", value)
         } else {
             query
         };
@@ -473,11 +473,7 @@ impl TypeDef {
         opts: &TypeDefWithEnumValueOpts,
     ) -> super::TypeDef {
         let query = self.selection.select("withEnumValue");
-        let query = if let Some(value) = &opts.deprecated {
-            query.arg("deprecated", value)
-        } else {
-            query
-        };
+        let query = query.arg("value", value.into());
         let query = if let Some(value) = &opts.description {
             query.arg("description", value)
         } else {
@@ -488,7 +484,11 @@ impl TypeDef {
         } else {
             query
         };
-        let query = query.arg("value", value.into());
+        let query = if let Some(value) = &opts.deprecated {
+            query.arg("deprecated", value)
+        } else {
+            query
+        };
         super::TypeDef {
             session: self.session.clone(),
             selection: query,
@@ -518,23 +518,23 @@ impl TypeDef {
         opts: &TypeDefWithFieldOpts,
     ) -> super::TypeDef {
         let query = self.selection.select("withField");
-        let query = if let Some(value) = &opts.deprecated {
-            query.arg("deprecated", value)
-        } else {
-            query
-        };
+        let query = query.arg("name", name.into());
+        let query = query.arg_id_input("typeDef", type_def.into());
         let query = if let Some(value) = &opts.description {
             query.arg("description", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.source_map {
             query.arg_id_input("sourceMap", value.clone())
         } else {
             query
         };
-        let query = query.arg_id_input("typeDef", type_def.into());
+        let query = if let Some(value) = &opts.deprecated {
+            query.arg("deprecated", value)
+        } else {
+            query
+        };
         super::TypeDef {
             session: self.session.clone(),
             selection: query,
@@ -571,12 +571,12 @@ impl TypeDef {
         opts: &TypeDefWithInterfaceOpts,
     ) -> super::TypeDef {
         let query = self.selection.select("withInterface");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.description {
             query.arg("description", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.source_map {
             query.arg_id_input("sourceMap", value.clone())
         } else {
@@ -628,19 +628,19 @@ impl TypeDef {
         opts: &TypeDefWithObjectOpts,
     ) -> super::TypeDef {
         let query = self.selection.select("withObject");
-        let query = if let Some(value) = &opts.deprecated {
-            query.arg("deprecated", value)
-        } else {
-            query
-        };
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.description {
             query.arg("description", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.source_map {
             query.arg_id_input("sourceMap", value.clone())
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.deprecated {
+            query.arg("deprecated", value)
         } else {
             query
         };
@@ -677,12 +677,12 @@ impl TypeDef {
         opts: &TypeDefWithScalarOpts,
     ) -> super::TypeDef {
         let query = self.selection.select("withScalar");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.description {
             query.arg("description", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         super::TypeDef {
             session: self.session.clone(),
             selection: query,

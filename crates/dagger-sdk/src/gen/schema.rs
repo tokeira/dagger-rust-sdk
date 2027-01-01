@@ -51,12 +51,12 @@ impl Schema {
     #[must_use]
     pub fn merge(
         &self,
-        module_name: impl Into<String>,
         module_types: crate::Json,
+        module_name: impl Into<String>,
     ) -> super::Schema {
         let query = self.selection.select("merge");
-        let query = query.arg("moduleName", module_name.into());
         let query = query.arg("moduleTypes", module_types);
+        let query = query.arg("moduleName", module_name.into());
         super::Schema {
             session: self.session.clone(),
             selection: query,

@@ -10,20 +10,14 @@ pub struct Module {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct ModuleServeOpts {
-    #[doc = "Compatibility alias for main.\n\n`None` omits GraphQL field `entrypoint`.\n\n**Deprecated:** Use main."]
-    pub entrypoint: Option<bool>,
     #[doc = "Expose the dependencies of this module to the client\n\n`None` omits GraphQL field `includeDependencies`."]
     pub include_dependencies: Option<bool>,
     #[doc = "Install the module as the workspace main, promoting its main-object methods onto the Query root\n\n`None` omits GraphQL field `main`."]
     pub main: Option<bool>,
+    #[doc = "Compatibility alias for main.\n\n`None` omits GraphQL field `entrypoint`.\n\n**Deprecated:** Use main."]
+    pub entrypoint: Option<bool>,
 }
 impl ModuleServeOpts {
-    #[doc = "Sets GraphQL argument `entrypoint` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_entrypoint(mut self, value: bool) -> Self {
-        self.entrypoint = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `includeDependencies` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include_dependencies(mut self, value: bool) -> Self {
@@ -34,6 +28,12 @@ impl ModuleServeOpts {
     #[must_use]
     pub fn with_main(mut self, value: bool) -> Self {
         self.main = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `entrypoint` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_entrypoint(mut self, value: bool) -> Self {
+        self.entrypoint = Some(value);
         self
     }
 }
@@ -173,11 +173,6 @@ impl Module {
     #[doc = "Executes GraphQL operation `serve` with a borrowed, reusable `ModuleServeOpts` value."]
     pub async fn serve_opts(&self, opts: &ModuleServeOpts) -> Result<(), crate::QueryError> {
         let query = self.selection.select("serve");
-        let query = if let Some(value) = &opts.entrypoint {
-            query.arg("entrypoint", value)
-        } else {
-            query
-        };
         let query = if let Some(value) = &opts.include_dependencies {
             query.arg("includeDependencies", value)
         } else {
@@ -185,6 +180,11 @@ impl Module {
         };
         let query = if let Some(value) = &opts.main {
             query.arg("main", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.entrypoint {
+            query.arg("entrypoint", value)
         } else {
             query
         };

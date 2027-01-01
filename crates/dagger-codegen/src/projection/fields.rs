@@ -366,8 +366,7 @@ fn project_target_private_field(
     directives: &DirectiveProjection,
 ) -> Result<FieldProjection, Diagnostic> {
     let arguments = field
-        .arguments
-        .values()
+        .ordered_arguments()
         .map(|argument| {
             let presence =
                 ArgumentPresence::for_input(&argument.type_use, argument.default.as_ref());
@@ -442,8 +441,7 @@ fn project_field(
     directives: &DirectiveProjection,
 ) -> Result<FieldProjection, Diagnostic> {
     let arguments = field
-        .arguments
-        .values()
+        .ordered_arguments()
         .map(|argument| {
             let presence =
                 ArgumentPresence::for_input(&argument.type_use, argument.default.as_ref());

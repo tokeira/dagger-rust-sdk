@@ -33,7 +33,7 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
 
     // A container reaches that socket as a port of the host `reports`.
     let port = listener.socket().as_service_endpoint().with_tcp_port(9000);
-    let host = query.service().with_endpoint(port, "reports");
+    let host = query.service().with_endpoint("reports", port);
     query
         .container()
         .from("alpine:3.22")

@@ -63,22 +63,22 @@ impl WorkspaceCompareCommitsFromOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceConfigReadOpts {
-    #[doc = "Include the selected environment, user overrides, and legacy workspace settings.\n\n`None` omits GraphQL field `effective` and preserves engine default `Boolean(false)`."]
-    pub effective: Option<bool>,
     #[doc = "Dotted key path (e.g. modules.greeter.source). Empty for full config.\n\n`None` omits GraphQL field `key` and preserves engine default `String(\"\")`."]
     pub key: Option<String>,
+    #[doc = "Include the selected environment, user overrides, and legacy workspace settings.\n\n`None` omits GraphQL field `effective` and preserves engine default `Boolean(false)`."]
+    pub effective: Option<bool>,
 }
 impl WorkspaceConfigReadOpts {
-    #[doc = "Sets GraphQL argument `effective` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_effective(mut self, value: bool) -> Self {
-        self.effective = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `key` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_key(mut self, value: impl Into<String>) -> Self {
         self.key = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `effective` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_effective(mut self, value: bool) -> Self {
+        self.effective = Some(value);
         self
     }
 }
@@ -88,10 +88,10 @@ impl WorkspaceConfigReadOpts {
 pub struct WorkspaceDirectoryOpts {
     #[doc = "Exclude artifacts that match the given pattern (e.g., \\[\"node_modules/\", \".git*\"\\]).\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
     pub exclude: Option<Vec<String>>,
-    #[doc = "Apply .gitignore filter rules inside the directory.\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
-    pub gitignore: Option<bool>,
     #[doc = "Include only artifacts that match the given pattern (e.g., \\[\"app/\", \"package.*\"\\]).\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
+    #[doc = "Apply .gitignore filter rules inside the directory.\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
+    pub gitignore: Option<bool>,
 }
 impl WorkspaceDirectoryOpts {
     #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
@@ -100,16 +100,16 @@ impl WorkspaceDirectoryOpts {
         self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_gitignore(mut self, value: bool) -> Self {
-        self.gitignore = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include(mut self, value: Vec<impl Into<String>>) -> Self {
         self.include = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_gitignore(mut self, value: bool) -> Self {
+        self.gitignore = Some(value);
         self
     }
 }
@@ -117,22 +117,22 @@ impl WorkspaceDirectoryOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceExportOpts {
-    #[doc = "Earlier workspace state to compare against. For Git integration, live inputs are snapshotted at export time; use a snapshot to retain the baseline of a previous export.\n\n`None` omits GraphQL field `from`."]
-    pub from: Option<crate::IdInput<super::Workspace>>,
     #[doc = "Destination checkout path on the calling client. Relative paths start at the client's working directory. Omit to use the calling client's current local workspace root.\n\n`None` omits GraphQL field `path` and preserves engine default `String(\"\")`."]
     pub path: Option<String>,
+    #[doc = "Earlier workspace state to compare against. For Git integration, live inputs are snapshotted at export time; use a snapshot to retain the baseline of a previous export.\n\n`None` omits GraphQL field `from`."]
+    pub from: Option<crate::IdInput<super::Workspace>>,
 }
 impl WorkspaceExportOpts {
-    #[doc = "Sets GraphQL argument `from` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_from(mut self, value: crate::IdInput<super::Workspace>) -> Self {
-        self.from = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `path` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_path(mut self, value: impl Into<String>) -> Self {
         self.path = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `from` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_from(mut self, value: crate::IdInput<super::Workspace>) -> Self {
+        self.from = Some(value);
         self
     }
 }
@@ -140,22 +140,22 @@ impl WorkspaceExportOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceFindRootsOpts {
-    #[doc = "Glob patterns pruning the walk below start (e.g. \\[\"**/node_modules/**\"\\]).\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
-    pub exclude: Option<Vec<String>>,
     #[doc = "Directory to start from. Relative paths resolve from the workspace cwd.\n\n`None` omits GraphQL field `start` and preserves engine default `String(\".\")`."]
     pub start: Option<String>,
+    #[doc = "Glob patterns pruning the walk below start (e.g. \\[\"**/node_modules/**\"\\]).\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
+    pub exclude: Option<Vec<String>>,
 }
 impl WorkspaceFindRootsOpts {
-    #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_exclude(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.exclude = Some(value.into_iter().map(Into::into).collect());
-        self
-    }
     #[doc = "Sets GraphQL argument `start` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_start(mut self, value: impl Into<String>) -> Self {
         self.start = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_exclude(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
 }
@@ -208,56 +208,38 @@ impl WorkspaceMigrateModuleOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceSearchOpts {
-    #[doc = "Allow the . pattern to match newlines in multiline mode.\n\n`None` omits GraphQL field `dotall` and preserves engine default `Boolean(false)`."]
-    pub dotall: Option<bool>,
-    #[doc = "Only return matching files, not lines and content\n\n`None` omits GraphQL field `filesOnly` and preserves engine default `Boolean(false)`."]
-    pub files_only: Option<bool>,
+    #[doc = "Directory or file paths to search\n\n`None` omits GraphQL field `paths` and preserves engine default `List(\\[\\])`."]
+    pub paths: Option<Vec<String>>,
     #[doc = "Glob patterns to match (e.g., \"*.md\")\n\n`None` omits GraphQL field `globs` and preserves engine default `List(\\[\\])`."]
     pub globs: Option<Vec<String>>,
-    #[doc = "Enable case-insensitive matching.\n\n`None` omits GraphQL field `insensitive` and preserves engine default `Boolean(false)`."]
-    pub insensitive: Option<bool>,
-    #[doc = "Limit the number of results to return.\n\nWithout a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.\n\n`None` omits GraphQL field `limit`."]
-    pub limit: Option<i64>,
     #[doc = "Interpret the pattern as a literal string instead of a regular expression.\n\n`None` omits GraphQL field `literal` and preserves engine default `Boolean(false)`."]
     pub literal: Option<bool>,
     #[doc = "Enable searching across multiple lines.\n\n`None` omits GraphQL field `multiline` and preserves engine default `Boolean(false)`."]
     pub multiline: Option<bool>,
-    #[doc = "Directory or file paths to search\n\n`None` omits GraphQL field `paths` and preserves engine default `List(\\[\\])`."]
-    pub paths: Option<Vec<String>>,
-    #[doc = "Skip hidden files (files starting with .).\n\n`None` omits GraphQL field `skipHidden` and preserves engine default `Boolean(false)`."]
-    pub skip_hidden: Option<bool>,
+    #[doc = "Allow the . pattern to match newlines in multiline mode.\n\n`None` omits GraphQL field `dotall` and preserves engine default `Boolean(false)`."]
+    pub dotall: Option<bool>,
+    #[doc = "Enable case-insensitive matching.\n\n`None` omits GraphQL field `insensitive` and preserves engine default `Boolean(false)`."]
+    pub insensitive: Option<bool>,
     #[doc = "Honor .gitignore, .ignore, and .rgignore files.\n\n`None` omits GraphQL field `skipIgnored` and preserves engine default `Boolean(false)`."]
     pub skip_ignored: Option<bool>,
+    #[doc = "Skip hidden files (files starting with .).\n\n`None` omits GraphQL field `skipHidden` and preserves engine default `Boolean(false)`."]
+    pub skip_hidden: Option<bool>,
+    #[doc = "Only return matching files, not lines and content\n\n`None` omits GraphQL field `filesOnly` and preserves engine default `Boolean(false)`."]
+    pub files_only: Option<bool>,
+    #[doc = "Limit the number of results to return.\n\nWithout a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.\n\n`None` omits GraphQL field `limit`."]
+    pub limit: Option<i64>,
 }
 impl WorkspaceSearchOpts {
-    #[doc = "Sets GraphQL argument `dotall` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `paths` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_dotall(mut self, value: bool) -> Self {
-        self.dotall = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `filesOnly` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_files_only(mut self, value: bool) -> Self {
-        self.files_only = Some(value);
+    pub fn with_paths(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.paths = Some(value.into_iter().map(Into::into).collect());
         self
     }
     #[doc = "Sets GraphQL argument `globs` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_globs(mut self, value: Vec<impl Into<String>>) -> Self {
         self.globs = Some(value.into_iter().map(Into::into).collect());
-        self
-    }
-    #[doc = "Sets GraphQL argument `insensitive` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_insensitive(mut self, value: bool) -> Self {
-        self.insensitive = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `limit` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_limit(mut self, value: i64) -> Self {
-        self.limit = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `literal` to a concrete value instead of omitting it."]
@@ -272,10 +254,22 @@ impl WorkspaceSearchOpts {
         self.multiline = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `paths` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `dotall` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_paths(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.paths = Some(value.into_iter().map(Into::into).collect());
+    pub fn with_dotall(mut self, value: bool) -> Self {
+        self.dotall = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `insensitive` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_insensitive(mut self, value: bool) -> Self {
+        self.insensitive = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `skipIgnored` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_skip_ignored(mut self, value: bool) -> Self {
+        self.skip_ignored = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `skipHidden` to a concrete value instead of omitting it."]
@@ -284,10 +278,16 @@ impl WorkspaceSearchOpts {
         self.skip_hidden = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `skipIgnored` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `filesOnly` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_skip_ignored(mut self, value: bool) -> Self {
-        self.skip_ignored = Some(value);
+    pub fn with_files_only(mut self, value: bool) -> Self {
+        self.files_only = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `limit` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_limit(mut self, value: i64) -> Self {
+        self.limit = Some(value);
         self
     }
 }
@@ -318,24 +318,24 @@ impl WorkspaceWithClientOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceWithCommitOpts {
-    #[doc = "Author and committer email. Defaults to git config user.email in the calling client's working directory, otherwise dagger@localhost. A module or agent gets that default only with the owner's approval, otherwise &lt;agent&gt;@&lt;trace ID&gt;.\n\n`None` omits GraphQL field `authorEmail`."]
-    pub author_email: Option<String>,
     #[doc = "Author and committer name. Defaults to git config user.name in the calling client's working directory, otherwise Dagger. A module or agent gets that default only with the owner's approval, otherwise the asking agent's name.\n\n`None` omits GraphQL field `authorName`."]
     pub author_name: Option<String>,
+    #[doc = "Author and committer email. Defaults to git config user.email in the calling client's working directory, otherwise dagger@localhost. A module or agent gets that default only with the owner's approval, otherwise &lt;agent&gt;@&lt;trace ID&gt;.\n\n`None` omits GraphQL field `authorEmail`."]
+    pub author_email: Option<String>,
     #[doc = "Add a Signed-off-by trailer using the commit author's name and email.\n\n`None` omits GraphQL field `signoff` and preserves engine default `Boolean(false)`."]
     pub signoff: Option<bool>,
 }
 impl WorkspaceWithCommitOpts {
-    #[doc = "Sets GraphQL argument `authorEmail` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_author_email(mut self, value: impl Into<String>) -> Self {
-        self.author_email = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `authorName` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_author_name(mut self, value: impl Into<String>) -> Self {
         self.author_name = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `authorEmail` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_author_email(mut self, value: impl Into<String>) -> Self {
+        self.author_email = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `signoff` to a concrete value instead of omitting it."]
@@ -387,22 +387,22 @@ impl WorkspaceWithConfigEnvOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceWithConfigValueOpts {
-    #[doc = "Write to the workspace config directory at the workspace cwd.\n\n`None` omits GraphQL field `here` and preserves engine default `Boolean(false)`."]
-    pub here: Option<bool>,
     #[doc = "List value to set. Elements are stored verbatim, with no auto-detection. Mutually exclusive with value.\n\n`None` omits GraphQL field `values`."]
     pub values: Option<Vec<String>>,
+    #[doc = "Write to the workspace config directory at the workspace cwd.\n\n`None` omits GraphQL field `here` and preserves engine default `Boolean(false)`."]
+    pub here: Option<bool>,
 }
 impl WorkspaceWithConfigValueOpts {
-    #[doc = "Sets GraphQL argument `here` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_here(mut self, value: bool) -> Self {
-        self.here = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `values` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_values(mut self, value: Vec<impl Into<String>>) -> Self {
         self.values = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `here` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_here(mut self, value: bool) -> Self {
+        self.here = Some(value);
         self
     }
 }
@@ -425,24 +425,30 @@ impl WorkspaceWithFileOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceWithInitModuleOpts {
-    #[doc = "Compatibility alias for main.\n\n`None` omits GraphQL field `entrypoint`.\n\n**Deprecated:** Use main."]
-    pub entrypoint: Option<bool>,
-    #[doc = "Install the module. When omitted, install only if path is omitted.\n\n`None` omits GraphQL field `install`."]
-    pub install: Option<bool>,
-    #[doc = "Select this module as the workspace main and install it. False prevents automatic selection. When omitted, select only if both path and name are omitted and the module is installed.\n\n`None` omits GraphQL field `main`."]
-    pub main: Option<bool>,
     #[doc = "Module name. The engine infers it from path, the active config file, or the workspace root when omitted.\n\n`None` omits GraphQL field `name` and preserves engine default `String(\"\")`."]
     pub name: Option<String>,
     #[doc = "Module path relative to the workspace cwd, or an absolute workspace path. Defaults to .dagger/modules/&lt;name&gt; beside the active workspace config.\n\n`None` omits GraphQL field `path` and preserves engine default `String(\"\")`."]
     pub path: Option<String>,
+    #[doc = "Install the module. When omitted, install only if path is omitted.\n\n`None` omits GraphQL field `install`."]
+    pub install: Option<bool>,
+    #[doc = "Select this module as the workspace main and install it. False prevents automatic selection. When omitted, select only if both path and name are omitted and the module is installed.\n\n`None` omits GraphQL field `main`."]
+    pub main: Option<bool>,
+    #[doc = "Compatibility alias for main.\n\n`None` omits GraphQL field `entrypoint`.\n\n**Deprecated:** Use main."]
+    pub entrypoint: Option<bool>,
     #[doc = "Explicit SDK-module constructor setting overrides for this scope.\n\n`None` omits GraphQL field `settings`."]
     pub settings: Option<crate::Json>,
 }
 impl WorkspaceWithInitModuleOpts {
-    #[doc = "Sets GraphQL argument `entrypoint` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_entrypoint(mut self, value: bool) -> Self {
-        self.entrypoint = Some(value);
+    pub fn with_name(mut self, value: impl Into<String>) -> Self {
+        self.name = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `path` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_path(mut self, value: impl Into<String>) -> Self {
+        self.path = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `install` to a concrete value instead of omitting it."]
@@ -457,16 +463,10 @@ impl WorkspaceWithInitModuleOpts {
         self.main = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `entrypoint` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
-        self
-    }
-    #[doc = "Sets GraphQL argument `path` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_path(mut self, value: impl Into<String>) -> Self {
-        self.path = Some(value.into());
+    pub fn with_entrypoint(mut self, value: bool) -> Self {
+        self.entrypoint = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `settings` to a concrete value instead of omitting it."]
@@ -480,22 +480,22 @@ impl WorkspaceWithInitModuleOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceWithModuleOpts {
-    #[doc = "Write to the workspace config directory at the workspace cwd.\n\n`None` omits GraphQL field `here` and preserves engine default `Boolean(false)`."]
-    pub here: Option<bool>,
     #[doc = "Override name for the installed module entry.\n\n`None` omits GraphQL field `name` and preserves engine default `String(\"\")`."]
     pub name: Option<String>,
+    #[doc = "Write to the workspace config directory at the workspace cwd.\n\n`None` omits GraphQL field `here` and preserves engine default `Boolean(false)`."]
+    pub here: Option<bool>,
 }
 impl WorkspaceWithModuleOpts {
-    #[doc = "Sets GraphQL argument `here` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_here(mut self, value: bool) -> Self {
-        self.here = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_name(mut self, value: impl Into<String>) -> Self {
         self.name = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `here` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_here(mut self, value: bool) -> Self {
+        self.here = Some(value);
         self
     }
 }
@@ -548,18 +548,18 @@ impl WorkspaceWithResetOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceWithSdkOpts {
-    #[doc = "Optional override for the SDK name conventionally derived from the installed module name.\n\n`None` omits GraphQL field `asSdkName` and preserves engine default `String(\"\")`."]
-    pub as_sdk_name: Option<String>,
-    #[doc = "Write to the workspace config directory at the workspace cwd.\n\n`None` omits GraphQL field `here` and preserves engine default `Boolean(false)`."]
-    pub here: Option<bool>,
     #[doc = "Override name for the installed SDK entry.\n\n`None` omits GraphQL field `name` and preserves engine default `String(\"\")`."]
     pub name: Option<String>,
+    #[doc = "Write to the workspace config directory at the workspace cwd.\n\n`None` omits GraphQL field `here` and preserves engine default `Boolean(false)`."]
+    pub here: Option<bool>,
+    #[doc = "Optional override for the SDK name conventionally derived from the installed module name.\n\n`None` omits GraphQL field `asSdkName` and preserves engine default `String(\"\")`."]
+    pub as_sdk_name: Option<String>,
 }
 impl WorkspaceWithSdkOpts {
-    #[doc = "Sets GraphQL argument `asSdkName` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_as_sdk_name(mut self, value: impl Into<String>) -> Self {
-        self.as_sdk_name = Some(value.into());
+    pub fn with_name(mut self, value: impl Into<String>) -> Self {
+        self.name = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `here` to a concrete value instead of omitting it."]
@@ -568,10 +568,10 @@ impl WorkspaceWithSdkOpts {
         self.here = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `asSdkName` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_name(mut self, value: impl Into<String>) -> Self {
-        self.name = Some(value.into());
+    pub fn with_as_sdk_name(mut self, value: impl Into<String>) -> Self {
+        self.as_sdk_name = Some(value.into());
         self
     }
 }
@@ -579,24 +579,24 @@ impl WorkspaceWithSdkOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct WorkspaceWithUpdatedClientsOpts {
-    #[doc = "Select clients in every scope instead of only the scopes containing the workspace cwd.\n\n`None` omits GraphQL field `all` and preserves engine default `Boolean(false)`."]
-    pub all: Option<bool>,
     #[doc = "Recorded client targets to update. All targets in the selected scopes are updated when omitted.\n\n`None` omits GraphQL field `modules` and preserves engine default `List(\\[\\])`."]
     pub modules: Option<Vec<String>>,
+    #[doc = "Select clients in every scope instead of only the scopes containing the workspace cwd.\n\n`None` omits GraphQL field `all` and preserves engine default `Boolean(false)`."]
+    pub all: Option<bool>,
     #[doc = "Optional SDK name. All installed SDK modules are selected when omitted.\n\n`None` omits GraphQL field `sdk` and preserves engine default `String(\"\")`."]
     pub sdk: Option<String>,
 }
 impl WorkspaceWithUpdatedClientsOpts {
-    #[doc = "Sets GraphQL argument `all` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_all(mut self, value: bool) -> Self {
-        self.all = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `modules` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_modules(mut self, value: Vec<impl Into<String>>) -> Self {
         self.modules = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `all` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_all(mut self, value: bool) -> Self {
+        self.all = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `sdk` to a concrete value instead of omitting it."]
@@ -627,10 +627,10 @@ impl WorkspaceWithUpdatedLockOpts {
 pub struct WorkspaceWithUpdatedModulesOpts {
     #[doc = "Installed module names or sources. A version suffix sets a new request. An empty list refreshes all installed modules.\n\n`None` omits GraphQL field `names` and preserves engine default `List(\\[\\])`."]
     pub names: Option<Vec<String>>,
-    #[doc = "New source for exactly one selected module. Resolved like an install source. Cannot be combined with a version or a version suffix.\n\n`None` omits GraphQL field `source` and preserves engine default `String(\"\")`."]
-    pub source: Option<String>,
     #[doc = "New version request for exactly one selected module. Cannot be combined with a version suffix.\n\n`None` omits GraphQL field `version` and preserves engine default `String(\"\")`."]
     pub version: Option<String>,
+    #[doc = "New source for exactly one selected module. Resolved like an install source. Cannot be combined with a version or a version suffix.\n\n`None` omits GraphQL field `source` and preserves engine default `String(\"\")`."]
+    pub source: Option<String>,
 }
 impl WorkspaceWithUpdatedModulesOpts {
     #[doc = "Sets GraphQL argument `names` to a concrete value instead of omitting it."]
@@ -639,16 +639,16 @@ impl WorkspaceWithUpdatedModulesOpts {
         self.names = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `source` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_source(mut self, value: impl Into<String>) -> Self {
-        self.source = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `version` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_version(mut self, value: impl Into<String>) -> Self {
         self.version = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `source` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_source(mut self, value: impl Into<String>) -> Self {
+        self.source = Some(value.into());
         self
     }
 }
@@ -831,6 +831,7 @@ impl Workspace {
         opts: &WorkspaceCompareCommitsFromOpts,
     ) -> Result<Vec<super::WorkspaceCommitPick>, crate::QueryError> {
         let query = self.selection.select("compareCommitsFrom");
+        let query = query.arg_id_input("source", source.into());
         let query = if let Some(value) = &opts.commits {
             query.arg("commits", value)
         } else {
@@ -841,7 +842,6 @@ impl Workspace {
         } else {
             query
         };
-        let query = query.arg_id_input("source", source.into());
         let query = query.select("id");
         query
             .execute_reentry::<super::WorkspaceCommitPick, Vec<crate::Id>>(
@@ -866,13 +866,13 @@ impl Workspace {
         opts: &WorkspaceConfigReadOpts,
     ) -> Result<String, crate::QueryError> {
         let query = self.selection.select("configRead");
-        let query = if let Some(value) = &opts.effective {
-            query.arg("effective", value)
+        let query = if let Some(value) = &opts.key {
+            query.arg("key", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.key {
-            query.arg("key", value)
+        let query = if let Some(value) = &opts.effective {
+            query.arg("effective", value)
         } else {
             query
         };
@@ -907,13 +907,9 @@ impl Workspace {
         opts: &WorkspaceDirectoryOpts,
     ) -> super::Directory {
         let query = self.selection.select("directory");
+        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.exclude {
             query.arg("exclude", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.gitignore {
-            query.arg("gitignore", value)
         } else {
             query
         };
@@ -922,7 +918,11 @@ impl Workspace {
         } else {
             query
         };
-        let query = query.arg("path", path.into());
+        let query = if let Some(value) = &opts.gitignore {
+            query.arg("gitignore", value)
+        } else {
+            query
+        };
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -947,13 +947,13 @@ impl Workspace {
     #[doc = "Executes GraphQL operation `export` with a borrowed, reusable `WorkspaceExportOpts` value."]
     pub async fn export_opts(&self, opts: &WorkspaceExportOpts) -> Result<(), crate::QueryError> {
         let query = self.selection.select("export");
-        let query = if let Some(value) = &opts.from {
-            query.arg_id_input("from", value.clone())
+        let query = if let Some(value) = &opts.path {
+            query.arg("path", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.path {
-            query.arg("path", value)
+        let query = if let Some(value) = &opts.from {
+            query.arg_id_input("from", value.clone())
         } else {
             query
         };
@@ -986,15 +986,15 @@ impl Workspace {
         opts: &WorkspaceFindRootsOpts,
     ) -> Result<Vec<String>, crate::QueryError> {
         let query = self.selection.select("findRoots");
-        let query = if let Some(value) = &opts.exclude {
-            query.arg("exclude", value)
+        let query = if let Some(value) = &opts.start {
+            query.arg("start", value)
         } else {
             query
         };
         let markers = markers.into_iter().map(Into::into).collect::<Vec<String>>();
         let query = query.arg("markers", markers);
-        let query = if let Some(value) = &opts.start {
-            query.arg("start", value)
+        let query = if let Some(value) = &opts.exclude {
+            query.arg("exclude", value)
         } else {
             query
         };
@@ -1016,12 +1016,12 @@ impl Workspace {
         opts: &WorkspaceFindUpOpts,
     ) -> Result<Option<String>, crate::QueryError> {
         let query = self.selection.select("findUp");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.from {
             query.arg("from", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         query.execute(&self.session).await
     }
     #[doc = "Git state for this workspace. Errors if the workspace is not in a git repository.\n\nSelects GraphQL field `git` on `Workspace`."]
@@ -1176,13 +1176,8 @@ impl Workspace {
         opts: &WorkspaceSearchOpts,
     ) -> Result<Vec<super::SearchResult>, crate::QueryError> {
         let query = self.selection.select("search");
-        let query = if let Some(value) = &opts.dotall {
-            query.arg("dotall", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.files_only {
-            query.arg("filesOnly", value)
+        let query = if let Some(value) = &opts.paths {
+            query.arg("paths", value)
         } else {
             query
         };
@@ -1191,16 +1186,7 @@ impl Workspace {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.insensitive {
-            query.arg("insensitive", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.limit {
-            query.arg("limit", value)
-        } else {
-            query
-        };
+        let query = query.arg("pattern", pattern.into());
         let query = if let Some(value) = &opts.literal {
             query.arg("literal", value)
         } else {
@@ -1211,19 +1197,33 @@ impl Workspace {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.paths {
-            query.arg("paths", value)
+        let query = if let Some(value) = &opts.dotall {
+            query.arg("dotall", value)
         } else {
             query
         };
-        let query = query.arg("pattern", pattern.into());
-        let query = if let Some(value) = &opts.skip_hidden {
-            query.arg("skipHidden", value)
+        let query = if let Some(value) = &opts.insensitive {
+            query.arg("insensitive", value)
         } else {
             query
         };
         let query = if let Some(value) = &opts.skip_ignored {
             query.arg("skipIgnored", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.skip_hidden {
+            query.arg("skipHidden", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.files_only {
+            query.arg("filesOnly", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.limit {
+            query.arg("limit", value)
         } else {
             query
         };
@@ -1293,13 +1293,13 @@ impl Workspace {
     pub fn with_commit(
         &self,
         changes: impl Into<crate::IdInput<super::Changeset>>,
-        date: impl Into<String>,
         message: impl Into<String>,
+        date: impl Into<String>,
     ) -> super::Workspace {
         let query = self.selection.select("withCommit");
         let query = query.arg_id_input("changes", changes.into());
-        let query = query.arg("date", date.into());
         let query = query.arg("message", message.into());
+        let query = query.arg("date", date.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1310,24 +1310,24 @@ impl Workspace {
     pub fn with_commit_opts(
         &self,
         changes: impl Into<crate::IdInput<super::Changeset>>,
-        date: impl Into<String>,
         message: impl Into<String>,
+        date: impl Into<String>,
         opts: &WorkspaceWithCommitOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withCommit");
-        let query = if let Some(value) = &opts.author_email {
-            query.arg("authorEmail", value)
-        } else {
-            query
-        };
+        let query = query.arg_id_input("changes", changes.into());
+        let query = query.arg("message", message.into());
+        let query = query.arg("date", date.into());
         let query = if let Some(value) = &opts.author_name {
             query.arg("authorName", value)
         } else {
             query
         };
-        let query = query.arg_id_input("changes", changes.into());
-        let query = query.arg("date", date.into());
-        let query = query.arg("message", message.into());
+        let query = if let Some(value) = &opts.author_email {
+            query.arg("authorEmail", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.signoff {
             query.arg("signoff", value)
         } else {
@@ -1359,6 +1359,7 @@ impl Workspace {
         opts: &WorkspaceWithCommitsFromOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withCommitsFrom");
+        let query = query.arg_id_input("source", source.into());
         let query = if let Some(value) = &opts.commits {
             query.arg("commits", value)
         } else {
@@ -1369,7 +1370,6 @@ impl Workspace {
         } else {
             query
         };
-        let query = query.arg_id_input("source", source.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1393,12 +1393,12 @@ impl Workspace {
         opts: &WorkspaceWithConfigEnvOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withConfigEnv");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.here {
             query.arg("here", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1453,15 +1453,15 @@ impl Workspace {
         opts: &WorkspaceWithConfigValueOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withConfigValue");
-        let query = if let Some(value) = &opts.here {
-            query.arg("here", value)
-        } else {
-            query
-        };
         let query = query.arg("key", key.into());
         let query = query.arg("value", value.into());
         let query = if let Some(value) = &opts.values {
             query.arg("values", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.here {
+            query.arg("here", value)
         } else {
             query
         };
@@ -1521,12 +1521,12 @@ impl Workspace {
     ) -> super::Workspace {
         let query = self.selection.select("withFile");
         let query = query.arg("path", path.into());
+        let query = query.arg_id_input("source", source.into());
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
             query
         };
-        let query = query.arg_id_input("source", source.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1550,8 +1550,14 @@ impl Workspace {
         opts: &WorkspaceWithInitModuleOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withInitModule");
-        let query = if let Some(value) = &opts.entrypoint {
-            query.arg("entrypoint", value)
+        let query = query.arg("sdk", sdk.into());
+        let query = if let Some(value) = &opts.name {
+            query.arg("name", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.path {
+            query.arg("path", value)
         } else {
             query
         };
@@ -1565,17 +1571,11 @@ impl Workspace {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.name {
-            query.arg("name", value)
+        let query = if let Some(value) = &opts.entrypoint {
+            query.arg("entrypoint", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.path {
-            query.arg("path", value)
-        } else {
-            query
-        };
-        let query = query.arg("sdk", sdk.into());
         let query = if let Some(value) = &opts.settings {
             query.arg("settings", value)
         } else {
@@ -1623,17 +1623,17 @@ impl Workspace {
         opts: &WorkspaceWithModuleOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withModule");
-        let query = if let Some(value) = &opts.here {
-            query.arg("here", value)
-        } else {
-            query
-        };
+        let query = query.arg("ref", r#ref.into());
         let query = if let Some(value) = &opts.name {
             query.arg("name", value)
         } else {
             query
         };
-        let query = query.arg("ref", r#ref.into());
+        let query = if let Some(value) = &opts.here {
+            query.arg("here", value)
+        } else {
+            query
+        };
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1688,12 +1688,12 @@ impl Workspace {
     #[must_use]
     pub fn with_new_file(
         &self,
-        contents: impl Into<String>,
         path: impl Into<String>,
+        contents: impl Into<String>,
     ) -> super::Workspace {
         let query = self.selection.select("withNewFile");
-        let query = query.arg("contents", contents.into());
         let query = query.arg("path", path.into());
+        let query = query.arg("contents", contents.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1703,13 +1703,13 @@ impl Workspace {
     #[must_use]
     pub fn with_new_file_opts(
         &self,
-        contents: impl Into<String>,
         path: impl Into<String>,
+        contents: impl Into<String>,
         opts: &WorkspaceWithNewFileOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withNewFile");
-        let query = query.arg("contents", contents.into());
         let query = query.arg("path", path.into());
+        let query = query.arg("contents", contents.into());
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
@@ -1741,12 +1741,12 @@ impl Workspace {
         opts: &WorkspaceWithPatchFileOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withPatchFile");
+        let query = query.arg_id_input("patch", patch.into());
         let query = if let Some(value) = &opts.on_conflict {
             query.arg("onConflict", value)
         } else {
             query
         };
-        let query = query.arg_id_input("patch", patch.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1799,8 +1799,9 @@ impl Workspace {
         opts: &WorkspaceWithSdkOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withSdk");
-        let query = if let Some(value) = &opts.as_sdk_name {
-            query.arg("asSdkName", value)
+        let query = query.arg("ref", r#ref.into());
+        let query = if let Some(value) = &opts.name {
+            query.arg("name", value)
         } else {
             query
         };
@@ -1809,12 +1810,11 @@ impl Workspace {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.name {
-            query.arg("name", value)
+        let query = if let Some(value) = &opts.as_sdk_name {
+            query.arg("asSdkName", value)
         } else {
             query
         };
-        let query = query.arg("ref", r#ref.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -1836,13 +1836,13 @@ impl Workspace {
         opts: &WorkspaceWithUpdatedClientsOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withUpdatedClients");
-        let query = if let Some(value) = &opts.all {
-            query.arg("all", value)
+        let query = if let Some(value) = &opts.modules {
+            query.arg("modules", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.modules {
-            query.arg("modules", value)
+        let query = if let Some(value) = &opts.all {
+            query.arg("all", value)
         } else {
             query
         };
@@ -1900,13 +1900,13 @@ impl Workspace {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.source {
-            query.arg("source", value)
+        let query = if let Some(value) = &opts.version {
+            query.arg("version", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.version {
-            query.arg("version", value)
+        let query = if let Some(value) = &opts.source {
+            query.arg("source", value)
         } else {
             query
         };
@@ -1981,12 +1981,12 @@ impl Workspace {
         opts: &WorkspaceWithoutConfigEnvOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withoutConfigEnv");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.here {
             query.arg("here", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -2010,12 +2010,12 @@ impl Workspace {
         opts: &WorkspaceWithoutConfigValueOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withoutConfigValue");
+        let query = query.arg("key", key.into());
         let query = if let Some(value) = &opts.here {
             query.arg("here", value)
         } else {
             query
         };
-        let query = query.arg("key", key.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -2089,12 +2089,12 @@ impl Workspace {
         opts: &WorkspaceWithoutModuleOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withoutModule");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.here {
             query.arg("here", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,
@@ -2128,12 +2128,12 @@ impl Workspace {
         opts: &WorkspaceWithoutSdkOpts,
     ) -> super::Workspace {
         let query = self.selection.select("withoutSdk");
+        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.here {
             query.arg("here", value)
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         super::Workspace {
             session: self.session.clone(),
             selection: query,

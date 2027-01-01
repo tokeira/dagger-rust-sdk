@@ -10,22 +10,22 @@ pub struct Changeset {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct ChangesetFilterOpts {
-    #[doc = "Exclude changes at paths matching these patterns.\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
-    pub exclude: Option<Vec<String>>,
     #[doc = "Only include changes at paths matching these patterns. Empty includes all paths.\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
+    #[doc = "Exclude changes at paths matching these patterns.\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
+    pub exclude: Option<Vec<String>>,
 }
 impl ChangesetFilterOpts {
-    #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_exclude(mut self, value: Vec<impl Into<String>>) -> Self {
-        self.exclude = Some(value.into_iter().map(Into::into).collect());
-        self
-    }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include(mut self, value: Vec<impl Into<String>>) -> Self {
         self.include = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_exclude(mut self, value: Vec<impl Into<String>>) -> Self {
+        self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
 }
@@ -159,13 +159,13 @@ impl Changeset {
     #[must_use]
     pub fn filter_opts(&self, opts: &ChangesetFilterOpts) -> super::Changeset {
         let query = self.selection.select("filter");
-        let query = if let Some(value) = &opts.exclude {
-            query.arg("exclude", value)
+        let query = if let Some(value) = &opts.include {
+            query.arg("include", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.include {
-            query.arg("include", value)
+        let query = if let Some(value) = &opts.exclude {
+            query.arg("exclude", value)
         } else {
             query
         };

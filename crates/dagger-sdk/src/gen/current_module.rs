@@ -12,10 +12,10 @@ pub struct CurrentModule {
 pub struct CurrentModuleWorkdirOpts {
     #[doc = "Exclude artifacts that match the given pattern (e.g., \\[\"node_modules/\", \".git*\"\\]).\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
     pub exclude: Option<Vec<String>>,
-    #[doc = "Apply .gitignore filter rules inside the directory\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
-    pub gitignore: Option<bool>,
     #[doc = "Include only artifacts that match the given pattern (e.g., \\[\"app/\", \"package.*\"\\]).\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
+    #[doc = "Apply .gitignore filter rules inside the directory\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
+    pub gitignore: Option<bool>,
 }
 impl CurrentModuleWorkdirOpts {
     #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
@@ -24,16 +24,16 @@ impl CurrentModuleWorkdirOpts {
         self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_gitignore(mut self, value: bool) -> Self {
-        self.gitignore = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include(mut self, value: Vec<impl Into<String>>) -> Self {
         self.include = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_gitignore(mut self, value: bool) -> Self {
+        self.gitignore = Some(value);
         self
     }
 }
@@ -153,13 +153,9 @@ impl CurrentModule {
         opts: &CurrentModuleWorkdirOpts,
     ) -> super::Directory {
         let query = self.selection.select("workdir");
+        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.exclude {
             query.arg("exclude", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.gitignore {
-            query.arg("gitignore", value)
         } else {
             query
         };
@@ -168,7 +164,11 @@ impl CurrentModule {
         } else {
             query
         };
-        let query = query.arg("path", path.into());
+        let query = if let Some(value) = &opts.gitignore {
+            query.arg("gitignore", value)
+        } else {
+            query
+        };
         super::Directory {
             session: self.session.clone(),
             selection: query,

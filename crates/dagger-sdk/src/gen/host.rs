@@ -12,24 +12,18 @@ pub struct Host {
 pub struct HostDirectoryOpts {
     #[doc = "Exclude artifacts that match the given pattern (e.g., \\[\"node_modules/\", \".git*\"\\]).\n\n`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
     pub exclude: Option<Vec<String>>,
-    #[doc = "Apply .gitignore filter rules inside the directory\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
-    pub gitignore: Option<bool>,
     #[doc = "Include only artifacts that match the given pattern (e.g., \\[\"app/\", \"package.*\"\\]).\n\n`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
     #[doc = "If true, the directory will always be reloaded from the host.\n\n`None` omits GraphQL field `noCache` and preserves engine default `Boolean(false)`."]
     pub no_cache: Option<bool>,
+    #[doc = "Apply .gitignore filter rules inside the directory\n\n`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
+    pub gitignore: Option<bool>,
 }
 impl HostDirectoryOpts {
     #[doc = "Sets GraphQL argument `exclude` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_exclude(mut self, value: Vec<impl Into<String>>) -> Self {
         self.exclude = Some(value.into_iter().map(Into::into).collect());
-        self
-    }
-    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_gitignore(mut self, value: bool) -> Self {
-        self.gitignore = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
@@ -42,6 +36,12 @@ impl HostDirectoryOpts {
     #[must_use]
     pub fn with_no_cache(mut self, value: bool) -> Self {
         self.no_cache = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_gitignore(mut self, value: bool) -> Self {
+        self.gitignore = Some(value);
         self
     }
 }
@@ -164,13 +164,9 @@ impl Host {
         opts: &HostDirectoryOpts,
     ) -> super::Directory {
         let query = self.selection.select("directory");
+        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.exclude {
             query.arg("exclude", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.gitignore {
-            query.arg("gitignore", value)
         } else {
             query
         };
@@ -184,7 +180,11 @@ impl Host {
         } else {
             query
         };
-        let query = query.arg("path", path.into());
+        let query = if let Some(value) = &opts.gitignore {
+            query.arg("gitignore", value)
+        } else {
+            query
+        };
         super::Directory {
             session: self.session.clone(),
             selection: query,
@@ -204,12 +204,12 @@ impl Host {
     #[must_use]
     pub fn file_opts(&self, path: impl Into<String>, opts: &HostFileOpts) -> super::File {
         let query = self.selection.select("file");
+        let query = query.arg("path", path.into());
         let query = if let Some(value) = &opts.no_cache {
             query.arg("noCache", value)
         } else {
             query
         };
-        let query = query.arg("path", path.into());
         super::File {
             session: self.session.clone(),
             selection: query,
@@ -262,12 +262,12 @@ impl Host {
         opts: &HostServiceOpts,
     ) -> super::Service {
         let query = self.selection.select("service");
+        let query = query.arg("ports", ports);
         let query = if let Some(value) = &opts.host {
             query.arg("host", value)
         } else {
             query
         };
-        let query = query.arg("ports", ports);
         super::Service {
             session: self.session.clone(),
             selection: query,
@@ -291,12 +291,12 @@ impl Host {
         opts: &HostTunnelOpts,
     ) -> super::HostTunnel {
         let query = self.selection.select("tunnel");
+        let query = query.arg_id_input("service", service.into());
         let query = if let Some(value) = &opts.all_interfaces {
             query.arg("allInterfaces", value)
         } else {
             query
         };
-        let query = query.arg_id_input("service", service.into());
         super::HostTunnel {
             session: self.session.clone(),
             selection: query,

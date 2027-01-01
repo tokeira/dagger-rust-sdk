@@ -81,8 +81,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 - The module's types are exported from the client's Rust module: `greeter::Greeter`,
   `greeter::GreeterMessage`, `greeter::GreeterHelloOpts`. The engine names them after
   the module. Calls follow the convention of the Core bindings and of a module's
-  dependencies: required arguments are positional in the alphabetical order of their
-  GraphQL names, optional arguments go in an options struct passed to an `_opts` method,
+  dependencies: required arguments are positional in the order in which the function
+  declares them, optional arguments go in an options struct passed to an `_opts` method,
   a function that returns an object returns a lazy handle, and one that returns a value
   is `async`. The [module authoring guide](module-authoring.md#dependencies) gives the
   convention in full.

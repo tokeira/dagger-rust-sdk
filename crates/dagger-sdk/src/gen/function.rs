@@ -10,32 +10,26 @@ pub struct Function {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct FunctionWithArgOpts {
-    #[doc = "`None` omits GraphQL field `defaultAddress` and preserves engine default `String(\"\")`."]
-    pub default_address: Option<String>,
-    #[doc = "If the argument is a Directory or File type, default to load path from context directory, relative to root directory.\n\n`None` omits GraphQL field `defaultPath` and preserves engine default `String(\"\")`."]
-    pub default_path: Option<String>,
-    #[doc = "A default value to use for this argument if not explicitly set by the caller, if any\n\n`None` omits GraphQL field `defaultValue`."]
-    pub default_value: Option<crate::Json>,
-    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
-    pub deprecated: Option<String>,
     #[doc = "A doc string for the argument, if any\n\n`None` omits GraphQL field `description` and preserves engine default `String(\"\")`."]
     pub description: Option<String>,
+    #[doc = "A default value to use for this argument if not explicitly set by the caller, if any\n\n`None` omits GraphQL field `defaultValue`."]
+    pub default_value: Option<crate::Json>,
+    #[doc = "If the argument is a Directory or File type, default to load path from context directory, relative to root directory.\n\n`None` omits GraphQL field `defaultPath` and preserves engine default `String(\"\")`."]
+    pub default_path: Option<String>,
     #[doc = "Patterns to ignore when loading the contextual argument value.\n\n`None` omits GraphQL field `ignore` and preserves engine default `List(\\[\\])`."]
     pub ignore: Option<Vec<String>>,
     #[doc = "The source map for the argument definition.\n\n`None` omits GraphQL field `sourceMap`."]
     pub source_map: Option<crate::IdInput<super::SourceMap>>,
+    #[doc = "If deprecated, the reason or migration path.\n\n`None` omits GraphQL field `deprecated`."]
+    pub deprecated: Option<String>,
+    #[doc = "`None` omits GraphQL field `defaultAddress` and preserves engine default `String(\"\")`."]
+    pub default_address: Option<String>,
 }
 impl FunctionWithArgOpts {
-    #[doc = "Sets GraphQL argument `defaultAddress` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `description` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_default_address(mut self, value: impl Into<String>) -> Self {
-        self.default_address = Some(value.into());
-        self
-    }
-    #[doc = "Sets GraphQL argument `defaultPath` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_default_path(mut self, value: impl Into<String>) -> Self {
-        self.default_path = Some(value.into());
+    pub fn with_description(mut self, value: impl Into<String>) -> Self {
+        self.description = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `defaultValue` to a concrete value instead of omitting it."]
@@ -44,16 +38,10 @@ impl FunctionWithArgOpts {
         self.default_value = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `defaultPath` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
-        self.deprecated = Some(value.into());
-        self
-    }
-    #[doc = "Sets GraphQL argument `description` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+    pub fn with_default_path(mut self, value: impl Into<String>) -> Self {
+        self.default_path = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `ignore` to a concrete value instead of omitting it."]
@@ -66,6 +54,18 @@ impl FunctionWithArgOpts {
     #[must_use]
     pub fn with_source_map(mut self, value: crate::IdInput<super::SourceMap>) -> Self {
         self.source_map = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `deprecated` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_deprecated(mut self, value: impl Into<String>) -> Self {
+        self.deprecated = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `defaultAddress` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_default_address(mut self, value: impl Into<String>) -> Self {
+        self.default_address = Some(value.into());
         self
     }
 }
@@ -213,13 +213,10 @@ impl Function {
         opts: &FunctionWithArgOpts,
     ) -> super::Function {
         let query = self.selection.select("withArg");
-        let query = if let Some(value) = &opts.default_address {
-            query.arg("defaultAddress", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.default_path {
-            query.arg("defaultPath", value)
+        let query = query.arg("name", name.into());
+        let query = query.arg_id_input("typeDef", type_def.into());
+        let query = if let Some(value) = &opts.description {
+            query.arg("description", value)
         } else {
             query
         };
@@ -228,13 +225,8 @@ impl Function {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.deprecated {
-            query.arg("deprecated", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.description {
-            query.arg("description", value)
+        let query = if let Some(value) = &opts.default_path {
+            query.arg("defaultPath", value)
         } else {
             query
         };
@@ -243,13 +235,21 @@ impl Function {
         } else {
             query
         };
-        let query = query.arg("name", name.into());
         let query = if let Some(value) = &opts.source_map {
             query.arg_id_input("sourceMap", value.clone())
         } else {
             query
         };
-        let query = query.arg_id_input("typeDef", type_def.into());
+        let query = if let Some(value) = &opts.deprecated {
+            query.arg("deprecated", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.default_address {
+            query.arg("defaultAddress", value)
+        } else {
+            query
+        };
         super::Function {
             session: self.session.clone(),
             selection: query,

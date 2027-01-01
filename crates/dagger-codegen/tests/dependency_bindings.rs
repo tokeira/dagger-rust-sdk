@@ -382,10 +382,10 @@ fn each_field_strategy_renders_in_the_core_calling_convention() {
         // Optional arguments are borrowed, and an absent one is left out of the request.
         "pub async fn shout_opts(&self, name: impl Into<String>, opts: &GreeterShoutOpts) -> Result<String, dagger_sdk::QueryError> {
             let __query = self.query.select(\"shout\");
-            let __query = if let Option::Some(__value) = &opts.mode { __query.argument(\"mode\", __value) } else { __query };
             let __query = __query.argument(\"name\", Into::<String>::into(name));
-            let __query = if let Option::Some(__value) = &opts.suffixes { __query.argument(\"suffixes\", __value) } else { __query };
             let __query = if let Option::Some(__value) = &opts.times { __query.argument(\"times\", __value) } else { __query };
+            let __query = if let Option::Some(__value) = &opts.mode { __query.argument(\"mode\", __value) } else { __query };
+            let __query = if let Option::Some(__value) = &opts.suffixes { __query.argument(\"suffixes\", __value) } else { __query };
             __query.execute().await
         }",
         "pub struct GreeterShoutOpts {",
@@ -461,10 +461,10 @@ fn each_field_strategy_renders_in_the_core_calling_convention() {
         // Core objects: the SDK builds its own handles, lazily and from returned IDs.
         "#[must_use] pub fn container_opts(&self, source: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, opts: &GreeterContainerOpts) -> dagger_sdk::Container {
             let __query = self.query.select(\"container\");
+            let __query = __query.generated_argument_id_shape(\"source\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source));
             let __query = if let Option::Some(__value) = &opts.base {
                 __query.generated_argument_id_shape(\"base\", Clone::clone(__value))
             } else { __query };
-            let __query = __query.generated_argument_id_shape(\"source\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source));
             __query.generated_core_handle::<dagger_sdk::Container>()
         }",
         "pub base: Option<dagger_sdk::IdInput<dagger_sdk::Container>>,",
@@ -534,15 +534,15 @@ fn an_interface_is_a_trait_and_a_client_handle() {
         "fn describe_opts(&self, opts: &super::GreeterNamedDescribeOpts) -> impl Future<Output = Result<String, dagger_sdk::QueryError>> + Send {",
         // A trait method's future is `Send`, so what it takes by conversion is too, and
         // the request is built before the future exists.
-        "fn relabel(&self, label: impl Into<String> + Send, source: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>> + Send, tags: Vec<impl Into<String> + Send>)
+        "fn relabel(&self, label: impl Into<String> + Send, tags: Vec<impl Into<String> + Send>, source: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>> + Send)
             -> impl Future<Output = Result<String, dagger_sdk::QueryError>> + Send;",
-        "fn relabel(&self, label: impl Into<String> + Send, source: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>> + Send, tags: Vec<impl Into<String> + Send>)
+        "fn relabel(&self, label: impl Into<String> + Send, tags: Vec<impl Into<String> + Send>, source: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>> + Send)
             -> impl Future<Output = Result<String, dagger_sdk::QueryError>> + Send {
             let __query = self.query.select(\"relabel\");
             let __query = __query.argument(\"label\", Into::<String>::into(label));
-            let __query = __query.generated_argument_id_shape(\"source\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source));
             let tags = Iterator::collect::<Vec<String>>(Iterator::map(IntoIterator::into_iter(tags), Into::into));
             let __query = __query.argument(\"tags\", tags);
+            let __query = __query.generated_argument_id_shape(\"source\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source));
             async move { __query.execute().await }
         }",
         // An interface result is the interface's client, lazily or re-entered from IDs.
@@ -563,6 +563,40 @@ fn an_interface_is_a_trait_and_a_client_handle() {
         }",
     ] {
         assert_binds("greeter_named.rs", named, expected);
+    }
+}
+
+// An object can declare an interface's arguments in an order of its own. Its method
+// follows that order, and its implementation of the trait follows the interface's.
+#[test]
+fn an_implementation_takes_its_arguments_in_the_interfaces_order() {
+    let schema = changed_dependency_module_schema(|document| {
+        let fields = document["__schema"]["types"]
+            .as_array_mut()
+            .expect("the schema has types")
+            .iter_mut()
+            .find(|definition| definition["name"] == "GreeterMessage")
+            .expect("the interface's implementor")["fields"]
+            .as_array_mut()
+            .expect("an object has fields");
+        fields
+            .iter_mut()
+            .find(|field| field["name"] == "relabel")
+            .expect("the interface's function")["args"]
+            .as_array_mut()
+            .expect("the function has arguments")
+            .reverse();
+    });
+    let generated = generate(&schema, "dagger_sdk").expect("another order must generate");
+    for expected in [
+        "pub async fn relabel(&self, source: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, tags: Vec<impl Into<String>>, label: impl Into<String>)",
+        "fn relabel(&self, label: impl Into<String> + Send, tags: Vec<impl Into<String> + Send>, source: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>> + Send)",
+    ] {
+        assert_binds(
+            "greeter_message.rs",
+            &generated["greeter_message.rs"],
+            expected,
+        );
     }
 }
 
@@ -743,24 +777,24 @@ fn snake(name: &str) -> String {
 fn an_argument_named_like_a_local_of_the_method_is_bound_beside_it() {
     let generated = adversarial();
     for expected in [
-        "pub async fn search(&self, id: impl Into<String>, ids: impl Into<String>, opts: impl Into<String>, query: impl Into<String>, value: impl Into<String>) -> Result<String, dagger_sdk::QueryError> {
+        "pub async fn search(&self, query: impl Into<String>, opts: impl Into<String>, value: impl Into<String>, ids: impl Into<String>, id: impl Into<String>) -> Result<String, dagger_sdk::QueryError> {
             let __query = self.query.select(\"search\");
-            let __query = __query.argument(\"id\", Into::<String>::into(id));
-            let __query = __query.argument(\"ids\", Into::<String>::into(ids));
-            let __query = __query.argument(\"opts\", Into::<String>::into(opts));
             let __query = __query.argument(\"query\", Into::<String>::into(query));
+            let __query = __query.argument(\"opts\", Into::<String>::into(opts));
             let __query = __query.argument(\"value\", Into::<String>::into(value));
+            let __query = __query.argument(\"ids\", Into::<String>::into(ids));
+            let __query = __query.argument(\"id\", Into::<String>::into(id));
             __query.execute().await
         }",
-        "pub async fn search_opts(&self, id: impl Into<String>, ids: impl Into<String>, opts: impl Into<String>, query: impl Into<String>, value: impl Into<String>, opts_: &GreeterSearchOpts) -> Result<String, dagger_sdk::QueryError> {
+        "pub async fn search_opts(&self, query: impl Into<String>, opts: impl Into<String>, value: impl Into<String>, ids: impl Into<String>, id: impl Into<String>, opts_: &GreeterSearchOpts) -> Result<String, dagger_sdk::QueryError> {
             let __query = self.query.select(\"search\");
-            let __query = if let Option::Some(__value) = &opts_.builder { __query.argument(\"builder\", __value) } else { __query };
-            let __query = __query.argument(\"id\", Into::<String>::into(id));
-            let __query = __query.argument(\"ids\", Into::<String>::into(ids));
-            let __query = if let Option::Some(__value) = &opts_.limit { __query.argument(\"limit\", __value) } else { __query };
-            let __query = __query.argument(\"opts\", Into::<String>::into(opts));
             let __query = __query.argument(\"query\", Into::<String>::into(query));
+            let __query = __query.argument(\"opts\", Into::<String>::into(opts));
             let __query = __query.argument(\"value\", Into::<String>::into(value));
+            let __query = __query.argument(\"ids\", Into::<String>::into(ids));
+            let __query = __query.argument(\"id\", Into::<String>::into(id));
+            let __query = if let Option::Some(__value) = &opts_.limit { __query.argument(\"limit\", __value) } else { __query };
+            let __query = if let Option::Some(__value) = &opts_.builder { __query.argument(\"builder\", __value) } else { __query };
             __query.execute().await
         }",
         // A handle is re-entered from the IDs the method's own locals hold.
@@ -772,7 +806,7 @@ fn an_argument_named_like_a_local_of_the_method_is_bound_beside_it() {
     // The interface's trait and each implementation name the parameter alike.
     for file in ["greeter_named.rs", "greeter_message.rs"] {
         for expected in [
-            "value: impl Into<String> + Send, opts_: &super::GreeterNamedSearchOpts",
+            "id: impl Into<String> + Send, opts_: &super::GreeterNamedSearchOpts",
             "let __query = if let Option::Some(__value) = &opts_.builder { __query.argument(\"builder\", __value) } else { __query };",
             "async move { __query.execute().await }",
         ] {
@@ -782,7 +816,7 @@ fn an_argument_named_like_a_local_of_the_method_is_bound_beside_it() {
     assert_binds(
         "greeter_named.rs",
         &generated["greeter_named.rs"],
-        "value: impl Into<String> + Send, opts_: &GreeterNamedSearchOpts",
+        "id: impl Into<String> + Send, opts_: &GreeterNamedSearchOpts",
     );
     // Without such an argument the parameter keeps its plain name.
     assert_binds(
@@ -958,13 +992,13 @@ fn each_dependency_is_constructed_from_the_module_query_root() {
     assert!(!generated["clock.rs"].contains("clock_opts"));
     // Required arguments, and an optional one.
     for expected in [
-        "#[must_use] pub fn vault(&self, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, name: impl Into<String>) -> super::Vault {
+        "#[must_use] pub fn vault(&self, name: impl Into<String>, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>) -> super::Vault {
             let __query = self.__query_builder().select(\"vault\");
-            let __query = __query.generated_argument_id_shape(\"mount\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount));
             let __query = __query.argument(\"name\", Into::<String>::into(name));
+            let __query = __query.generated_argument_id_shape(\"mount\", Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(mount));
             super::Vault::__from_query(__query)
         }",
-        "#[must_use] pub fn vault_opts(&self, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, name: impl Into<String>, opts: &QueryVaultOpts) -> super::Vault {",
+        "#[must_use] pub fn vault_opts(&self, name: impl Into<String>, mount: impl Into<dagger_sdk::IdInput<dagger_sdk::Directory>>, opts: &QueryVaultOpts) -> super::Vault {",
         "let __query = if let Option::Some(__value) = &opts.ttl { __query.argument(\"ttl\", __value) } else { __query };",
         "pub struct QueryVaultOpts {",
         "pub fn with_ttl(mut self, value: i64) -> Self { self.ttl = Option::Some(value); self }",
@@ -1005,13 +1039,13 @@ fn each_dependency_is_constructed_from_the_module_query_root() {
 fn a_constructor_keeps_clear_of_its_arguments_and_of_prelude_methods() {
     let generated = adversarial();
     for expected in [
-        "#[must_use] pub fn clone_(&self, opts: impl Into<String>, query: impl Into<String>) -> super::Clone {
+        "#[must_use] pub fn clone_(&self, query: impl Into<String>, opts: impl Into<String>) -> super::Clone {
             let __query = self.__query_builder().select(\"clone\");
-            let __query = __query.argument(\"opts\", Into::<String>::into(opts));
             let __query = __query.argument(\"query\", Into::<String>::into(query));
+            let __query = __query.argument(\"opts\", Into::<String>::into(opts));
             super::Clone::__from_query(__query)
         }",
-        "#[must_use] pub fn clone_opts(&self, opts: impl Into<String>, query: impl Into<String>, opts_: &QueryCloneOpts) -> super::Clone {",
+        "#[must_use] pub fn clone_opts(&self, query: impl Into<String>, opts: impl Into<String>, opts_: &QueryCloneOpts) -> super::Clone {",
         "let __query = if let Option::Some(__value) = &opts_.loud { __query.argument(\"loud\", __value) } else { __query };",
     ] {
         assert_binds("clone.rs", &generated["clone.rs"], expected);
@@ -1019,7 +1053,7 @@ fn a_constructor_keeps_clear_of_its_arguments_and_of_prelude_methods() {
     assert_binds(
         "into.rs",
         &generated["into.rs"],
-        "pub fn into_(&self, opts: impl Into<String>, query: impl Into<String>) -> super::Into",
+        "pub fn into_(&self, query: impl Into<String>, opts: impl Into<String>) -> super::Into",
     );
     // A dependency called `clone_` projects to the Rust name `clone` as well, so the
     // projection's name map refuses the pair before the escape could make them meet.

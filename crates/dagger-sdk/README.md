@@ -87,8 +87,8 @@ fn rust_workspace(client: &Query, project: &str) -> Container {
         .container()
         .from(RUST_IMAGE)
         .with_exec(vec!["rustup", "component", "add", "clippy", "rustfmt"])
-        .with_mounted_cache(registry, "/usr/local/cargo/registry")
-        .with_mounted_cache(targets, "/cargo-target")
+        .with_mounted_cache("/usr/local/cargo/registry", registry)
+        .with_mounted_cache("/cargo-target", targets)
         .with_mounted_directory("/src", source)
         .with_workdir("/src")
 }

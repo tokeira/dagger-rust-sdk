@@ -85,22 +85,22 @@ impl GitRepositoryHeadOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct GitRepositoryLatestOpts {
-    #[doc = "Ignore the workspace lockfile for this lookup.\n\n`None` omits GraphQL field `noLock` and preserves engine default `Boolean(false)`."]
-    pub no_lock: Option<bool>,
     #[doc = "Version query used to select the greatest matching release ref.\n\n`None` omits GraphQL field `version` and preserves engine default `String(\"\")`."]
     pub version: Option<String>,
+    #[doc = "Ignore the workspace lockfile for this lookup.\n\n`None` omits GraphQL field `noLock` and preserves engine default `Boolean(false)`."]
+    pub no_lock: Option<bool>,
 }
 impl GitRepositoryLatestOpts {
-    #[doc = "Sets GraphQL argument `noLock` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_no_lock(mut self, value: bool) -> Self {
-        self.no_lock = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `version` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_version(mut self, value: impl Into<String>) -> Self {
         self.version = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `noLock` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_no_lock(mut self, value: bool) -> Self {
+        self.no_lock = Some(value);
         self
     }
 }
@@ -299,13 +299,13 @@ impl GitRepository {
         opts: &GitRepositoryBundleOpts,
     ) -> super::GitBundle {
         let query = self.selection.select("bundle");
+        let refs = refs.into_iter().map(Into::into).collect::<Vec<String>>();
+        let query = query.arg("refs", refs);
         let query = if let Some(value) = &opts.base {
             query.arg_id_input("base", value.clone())
         } else {
             query
         };
-        let refs = refs.into_iter().map(Into::into).collect::<Vec<String>>();
-        let query = query.arg("refs", refs);
         super::GitBundle {
             session: self.session.clone(),
             selection: query,
@@ -370,13 +370,13 @@ impl GitRepository {
     #[must_use]
     pub fn latest_opts(&self, opts: &GitRepositoryLatestOpts) -> super::GitRef {
         let query = self.selection.select("latest");
-        let query = if let Some(value) = &opts.no_lock {
-            query.arg("noLock", value)
+        let query = if let Some(value) = &opts.version {
+            query.arg("version", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.version {
-            query.arg("version", value)
+        let query = if let Some(value) = &opts.no_lock {
+            query.arg("noLock", value)
         } else {
             query
         };
@@ -555,12 +555,12 @@ impl GitRepository {
     ) -> super::GitRepository {
         let query = self.selection.select("withRemote");
         let query = query.arg("name", name.into());
+        let query = query.arg("url", url.into());
         let query = if let Some(value) = &opts.push_url {
             query.arg("pushUrl", value)
         } else {
             query
         };
-        let query = query.arg("url", url.into());
         super::GitRepository {
             session: self.session.clone(),
             selection: query,

@@ -25,26 +25,20 @@ impl QueryBlobOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct QueryCacheVolumeOpts {
-    #[doc = "Whether a file of one copy of this volume may be added to a copy that lacks it.\n\nWhen Dagger Cloud starts a check on a new engine, it fills the volume from the copies that earlier runs saved. If this is true and several copies are available, as when a check was split over several engines, the volume gets the files of all of them. A file that several copies have stays as the first copy has it.\n\nSet it for volumes whose files stand alone: downloads, and caches that store each entry under a hash.\n\nDo not set it for volumes whose files have to match each other, such as the incremental build state of tsc.\n\nIt is part of the volume's identity, as sharing and owner are: the volume with this set and the volume with the same key without it are two volumes. Adding it to a volume that has been used starts a new, empty volume.\n\n`None` omits GraphQL field `mergeable` and preserves engine default `Boolean(false)`."]
-    pub mergeable: Option<bool>,
-    #[doc = "A user:group to set for the cache volume root.\n\nThe user and group can either be an ID (1000:1000) or a name (foo:bar).\n\nIf the group is omitted, it defaults to the same as the user.\n\n`None` omits GraphQL field `owner` and preserves engine default `String(\"\")`."]
-    pub owner: Option<String>,
-    #[doc = "Sharing mode of the cache volume.\n\n`None` omits GraphQL field `sharing` and preserves engine default `Enum(SchemaName(\"SHARED\"))`."]
-    pub sharing: Option<super::CacheSharingMode>,
     #[doc = "Identifier of the directory to use as the cache volume's root.\n\n`None` omits GraphQL field `source`."]
     pub source: Option<crate::IdInput<super::Directory>>,
+    #[doc = "Sharing mode of the cache volume.\n\n`None` omits GraphQL field `sharing` and preserves engine default `Enum(SchemaName(\"SHARED\"))`."]
+    pub sharing: Option<super::CacheSharingMode>,
+    #[doc = "A user:group to set for the cache volume root.\n\nThe user and group can either be an ID (1000:1000) or a name (foo:bar).\n\nIf the group is omitted, it defaults to the same as the user.\n\n`None` omits GraphQL field `owner` and preserves engine default `String(\"\")`."]
+    pub owner: Option<String>,
+    #[doc = "Whether a file of one copy of this volume may be added to a copy that lacks it.\n\nWhen Dagger Cloud starts a check on a new engine, it fills the volume from the copies that earlier runs saved. If this is true and several copies are available, as when a check was split over several engines, the volume gets the files of all of them. A file that several copies have stays as the first copy has it.\n\nSet it for volumes whose files stand alone: downloads, and caches that store each entry under a hash.\n\nDo not set it for volumes whose files have to match each other, such as the incremental build state of tsc.\n\nIt is part of the volume's identity, as sharing and owner are: the volume with this set and the volume with the same key without it are two volumes. Adding it to a volume that has been used starts a new, empty volume.\n\n`None` omits GraphQL field `mergeable` and preserves engine default `Boolean(false)`."]
+    pub mergeable: Option<bool>,
 }
 impl QueryCacheVolumeOpts {
-    #[doc = "Sets GraphQL argument `mergeable` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `source` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_mergeable(mut self, value: bool) -> Self {
-        self.mergeable = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `owner` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_owner(mut self, value: impl Into<String>) -> Self {
-        self.owner = Some(value.into());
+    pub fn with_source(mut self, value: crate::IdInput<super::Directory>) -> Self {
+        self.source = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `sharing` to a concrete value instead of omitting it."]
@@ -53,10 +47,16 @@ impl QueryCacheVolumeOpts {
         self.sharing = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `source` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `owner` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_source(mut self, value: crate::IdInput<super::Directory>) -> Self {
-        self.source = Some(value);
+    pub fn with_owner(mut self, value: impl Into<String>) -> Self {
+        self.owner = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `mergeable` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_mergeable(mut self, value: bool) -> Self {
+        self.mergeable = Some(value);
         self
     }
 }
@@ -79,22 +79,22 @@ impl QueryContainerOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct QueryCurrentTypeDefsOpts {
-    #[doc = "Strip core API functions from the Query type, leaving only module-sourced functions (constructors, workspace main proxies, etc.).\n\nCore types (Container, Directory, etc.) are kept so return types and method chaining still work.\n\n`None` omits GraphQL field `hideCore`."]
-    pub hide_core: Option<bool>,
     #[doc = "Return the full referenced typedef closure instead of only top-level served typedefs.\n\n`None` omits GraphQL field `returnAllTypes` and preserves engine default `Boolean(false)`."]
     pub return_all_types: Option<bool>,
+    #[doc = "Strip core API functions from the Query type, leaving only module-sourced functions (constructors, workspace main proxies, etc.).\n\nCore types (Container, Directory, etc.) are kept so return types and method chaining still work.\n\n`None` omits GraphQL field `hideCore`."]
+    pub hide_core: Option<bool>,
 }
 impl QueryCurrentTypeDefsOpts {
-    #[doc = "Sets GraphQL argument `hideCore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_hide_core(mut self, value: bool) -> Self {
-        self.hide_core = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `returnAllTypes` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_return_all_types(mut self, value: bool) -> Self {
         self.return_all_types = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `hideCore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_hide_core(mut self, value: bool) -> Self {
+        self.hide_core = Some(value);
         self
     }
 }
@@ -147,34 +147,64 @@ impl QueryFileOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct QueryGitOpts {
-    #[doc = "A service which must be started before the repo is fetched.\n\n`None` omits GraphQL field `experimentalServiceHost`."]
-    pub experimental_service_host: Option<crate::IdInput<super::Service>>,
-    #[doc = "Secret used to populate the Authorization HTTP header\n\n`None` omits GraphQL field `httpAuthHeader`."]
-    pub http_auth_header: Option<crate::IdInput<super::Secret>>,
-    #[doc = "Ask this provider for HTTP credentials for this remote. Cannot be combined with other authentication options.\n\n`None` omits GraphQL field `httpAuthProvider`."]
-    pub http_auth_provider: Option<crate::IdInput<super::GitHttpAuthProvider>>,
-    #[doc = "Secret used to populate the password during basic HTTP Authorization\n\n`None` omits GraphQL field `httpAuthToken`."]
-    pub http_auth_token: Option<crate::IdInput<super::Secret>>,
-    #[doc = "Username used to populate the password during basic HTTP Authorization\n\n`None` omits GraphQL field `httpAuthUsername` and preserves engine default `String(\"\")`."]
-    pub http_auth_username: Option<String>,
     #[doc = "DEPRECATED: Set to true to keep .git directory.\n\n`None` omits GraphQL field `keepGitDir` and preserves engine default `Boolean(true)`.\n\n**Deprecated:** Set to true to keep .git directory."]
     pub keep_git_dir: Option<bool>,
-    #[doc = "Set SSH auth socket\n\n`None` omits GraphQL field `sshAuthSocket`."]
-    pub ssh_auth_socket: Option<crate::IdInput<super::Socket>>,
     #[doc = "Set SSH known hosts\n\n`None` omits GraphQL field `sshKnownHosts` and preserves engine default `String(\"\")`."]
     pub ssh_known_hosts: Option<String>,
+    #[doc = "Set SSH auth socket\n\n`None` omits GraphQL field `sshAuthSocket`."]
+    pub ssh_auth_socket: Option<crate::IdInput<super::Socket>>,
+    #[doc = "Username used to populate the password during basic HTTP Authorization\n\n`None` omits GraphQL field `httpAuthUsername` and preserves engine default `String(\"\")`."]
+    pub http_auth_username: Option<String>,
+    #[doc = "Secret used to populate the password during basic HTTP Authorization\n\n`None` omits GraphQL field `httpAuthToken`."]
+    pub http_auth_token: Option<crate::IdInput<super::Secret>>,
+    #[doc = "Secret used to populate the Authorization HTTP header\n\n`None` omits GraphQL field `httpAuthHeader`."]
+    pub http_auth_header: Option<crate::IdInput<super::Secret>>,
+    #[doc = "A service which must be started before the repo is fetched.\n\n`None` omits GraphQL field `experimentalServiceHost`."]
+    pub experimental_service_host: Option<crate::IdInput<super::Service>>,
+    #[doc = "Ask this provider for HTTP credentials for this remote. Cannot be combined with other authentication options.\n\n`None` omits GraphQL field `httpAuthProvider`."]
+    pub http_auth_provider: Option<crate::IdInput<super::GitHttpAuthProvider>>,
 }
 impl QueryGitOpts {
-    #[doc = "Sets GraphQL argument `experimentalServiceHost` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `keepGitDir` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_experimental_service_host(mut self, value: crate::IdInput<super::Service>) -> Self {
-        self.experimental_service_host = Some(value);
+    pub fn with_keep_git_dir(mut self, value: bool) -> Self {
+        self.keep_git_dir = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `sshKnownHosts` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_ssh_known_hosts(mut self, value: impl Into<String>) -> Self {
+        self.ssh_known_hosts = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `sshAuthSocket` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_ssh_auth_socket(mut self, value: crate::IdInput<super::Socket>) -> Self {
+        self.ssh_auth_socket = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `httpAuthUsername` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_http_auth_username(mut self, value: impl Into<String>) -> Self {
+        self.http_auth_username = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `httpAuthToken` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_http_auth_token(mut self, value: crate::IdInput<super::Secret>) -> Self {
+        self.http_auth_token = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `httpAuthHeader` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_http_auth_header(mut self, value: crate::IdInput<super::Secret>) -> Self {
         self.http_auth_header = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `experimentalServiceHost` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_experimental_service_host(mut self, value: crate::IdInput<super::Service>) -> Self {
+        self.experimental_service_host = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `httpAuthProvider` to a concrete value instead of omitting it."]
@@ -186,71 +216,23 @@ impl QueryGitOpts {
         self.http_auth_provider = Some(value);
         self
     }
-    #[doc = "Sets GraphQL argument `httpAuthToken` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_http_auth_token(mut self, value: crate::IdInput<super::Secret>) -> Self {
-        self.http_auth_token = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `httpAuthUsername` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_http_auth_username(mut self, value: impl Into<String>) -> Self {
-        self.http_auth_username = Some(value.into());
-        self
-    }
-    #[doc = "Sets GraphQL argument `keepGitDir` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_keep_git_dir(mut self, value: bool) -> Self {
-        self.keep_git_dir = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `sshAuthSocket` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_ssh_auth_socket(mut self, value: crate::IdInput<super::Socket>) -> Self {
-        self.ssh_auth_socket = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `sshKnownHosts` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_ssh_known_hosts(mut self, value: impl Into<String>) -> Self {
-        self.ssh_known_hosts = Some(value.into());
-        self
-    }
 }
 #[doc = "Owned optional arguments for GraphQL operation `Query.http`; reuse does not mutate caller state."]
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct QueryHttpOpts {
-    #[doc = "Secret used to populate the Authorization HTTP header\n\n`None` omits GraphQL field `authHeader`."]
-    pub auth_header: Option<crate::IdInput<super::Secret>>,
-    #[doc = "Expected digest of the downloaded content (e.g., \"sha256:...\").\n\n`None` omits GraphQL field `checksum`."]
-    pub checksum: Option<String>,
-    #[doc = "A service which must be started before the URL is fetched.\n\n`None` omits GraphQL field `experimentalServiceHost`."]
-    pub experimental_service_host: Option<crate::IdInput<super::Service>>,
     #[doc = "File name to use for the file. Defaults to the last part of the URL.\n\n`None` omits GraphQL field `name`."]
     pub name: Option<String>,
     #[doc = "Permissions to set on the file.\n\n`None` omits GraphQL field `permissions`."]
     pub permissions: Option<i64>,
+    #[doc = "Expected digest of the downloaded content (e.g., \"sha256:...\").\n\n`None` omits GraphQL field `checksum`."]
+    pub checksum: Option<String>,
+    #[doc = "Secret used to populate the Authorization HTTP header\n\n`None` omits GraphQL field `authHeader`."]
+    pub auth_header: Option<crate::IdInput<super::Secret>>,
+    #[doc = "A service which must be started before the URL is fetched.\n\n`None` omits GraphQL field `experimentalServiceHost`."]
+    pub experimental_service_host: Option<crate::IdInput<super::Service>>,
 }
 impl QueryHttpOpts {
-    #[doc = "Sets GraphQL argument `authHeader` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_auth_header(mut self, value: crate::IdInput<super::Secret>) -> Self {
-        self.auth_header = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `checksum` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_checksum(mut self, value: impl Into<String>) -> Self {
-        self.checksum = Some(value.into());
-        self
-    }
-    #[doc = "Sets GraphQL argument `experimentalServiceHost` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_experimental_service_host(mut self, value: crate::IdInput<super::Service>) -> Self {
-        self.experimental_service_host = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_name(mut self, value: impl Into<String>) -> Self {
@@ -261,6 +243,24 @@ impl QueryHttpOpts {
     #[must_use]
     pub fn with_permissions(mut self, value: i64) -> Self {
         self.permissions = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `checksum` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_checksum(mut self, value: impl Into<String>) -> Self {
+        self.checksum = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `authHeader` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_auth_header(mut self, value: crate::IdInput<super::Secret>) -> Self {
+        self.auth_header = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `experimentalServiceHost` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_experimental_service_host(mut self, value: crate::IdInput<super::Service>) -> Self {
+        self.experimental_service_host = Some(value);
         self
     }
 }
@@ -291,28 +291,22 @@ impl QueryLlmOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct QueryModuleSourceOpts {
-    #[doc = "If true, do not error out if the provided ref string is a local path and does not exist yet. Useful when initializing new modules in directories that don't exist yet.\n\n`None` omits GraphQL field `allowNotExists` and preserves engine default `Boolean(false)`."]
-    pub allow_not_exists: Option<bool>,
-    #[doc = "If true, do not attempt to find a module config file in a parent directory of the provided path. Only relevant for local module sources.\n\n`None` omits GraphQL field `disableFindUp` and preserves engine default `Boolean(false)`."]
-    pub disable_find_up: Option<bool>,
-    #[doc = "The pinned version of the module source\n\n`None` omits GraphQL field `refPin` and preserves engine default `String(\"\")`."]
-    pub ref_pin: Option<String>,
-    #[doc = "If set, error out if the ref string is not of the provided requireKind.\n\n`None` omits GraphQL field `requireKind`."]
-    pub require_kind: Option<super::ModuleSourceKind>,
     #[doc = "Version query for a Git module source.\n\n`None` omits GraphQL field `version` and preserves engine default `String(\"\")`."]
     pub version: Option<String>,
+    #[doc = "The pinned version of the module source\n\n`None` omits GraphQL field `refPin` and preserves engine default `String(\"\")`."]
+    pub ref_pin: Option<String>,
+    #[doc = "If true, do not attempt to find a module config file in a parent directory of the provided path. Only relevant for local module sources.\n\n`None` omits GraphQL field `disableFindUp` and preserves engine default `Boolean(false)`."]
+    pub disable_find_up: Option<bool>,
+    #[doc = "If true, do not error out if the provided ref string is a local path and does not exist yet. Useful when initializing new modules in directories that don't exist yet.\n\n`None` omits GraphQL field `allowNotExists` and preserves engine default `Boolean(false)`."]
+    pub allow_not_exists: Option<bool>,
+    #[doc = "If set, error out if the ref string is not of the provided requireKind.\n\n`None` omits GraphQL field `requireKind`."]
+    pub require_kind: Option<super::ModuleSourceKind>,
 }
 impl QueryModuleSourceOpts {
-    #[doc = "Sets GraphQL argument `allowNotExists` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `version` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_allow_not_exists(mut self, value: bool) -> Self {
-        self.allow_not_exists = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `disableFindUp` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_disable_find_up(mut self, value: bool) -> Self {
-        self.disable_find_up = Some(value);
+    pub fn with_version(mut self, value: impl Into<String>) -> Self {
+        self.version = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `refPin` to a concrete value instead of omitting it."]
@@ -321,16 +315,22 @@ impl QueryModuleSourceOpts {
         self.ref_pin = Some(value.into());
         self
     }
+    #[doc = "Sets GraphQL argument `disableFindUp` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_disable_find_up(mut self, value: bool) -> Self {
+        self.disable_find_up = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `allowNotExists` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_allow_not_exists(mut self, value: bool) -> Self {
+        self.allow_not_exists = Some(value);
+        self
+    }
     #[doc = "Sets GraphQL argument `requireKind` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_require_kind(mut self, value: super::ModuleSourceKind) -> Self {
         self.require_kind = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `version` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_version(mut self, value: impl Into<String>) -> Self {
-        self.version = Some(value.into());
         self
     }
 }
@@ -398,22 +398,34 @@ impl QueryServeModuleOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct QuerySshfsVolumeOpts {
+    #[doc = "known_hosts material used to verify the remote host key. Required unless insecureSkipHostKeyCheck is true.\n\n`None` omits GraphQL field `knownHosts`."]
+    pub known_hosts: Option<crate::IdInput<super::Secret>>,
     #[doc = "Optional cache equivalence key. If set, volumes with the same cacheKey may be considered equivalent for cache lookups, still subject to their resource dependencies.\n\n`None` omits GraphQL field `cacheKey`."]
     pub cache_key: Option<String>,
+    #[doc = "Disable SSH host key verification. This is insecure and must be explicitly opted into.\n\n`None` omits GraphQL field `insecureSkipHostKeyCheck` and preserves engine default `Boolean(false)`."]
+    pub insecure_skip_host_key_check: Option<bool>,
     #[doc = "Service to use as the SSHFS network endpoint while verifying the original host key.\n\n`None` omits GraphQL field `experimentalServiceHost`."]
     pub experimental_service_host: Option<crate::IdInput<super::Service>>,
     #[doc = "Resolve symlinks on the remote host, so they appear as the files and directories they point to. Without it, absolute symlinks and symlinks containing \"..\" can't be read. With it, creating a symlink in the volume fails.\n\n`None` omits GraphQL field `followSymlinks` and preserves engine default `Boolean(false)`."]
     pub follow_symlinks: Option<bool>,
-    #[doc = "Disable SSH host key verification. This is insecure and must be explicitly opted into.\n\n`None` omits GraphQL field `insecureSkipHostKeyCheck` and preserves engine default `Boolean(false)`."]
-    pub insecure_skip_host_key_check: Option<bool>,
-    #[doc = "known_hosts material used to verify the remote host key. Required unless insecureSkipHostKeyCheck is true.\n\n`None` omits GraphQL field `knownHosts`."]
-    pub known_hosts: Option<crate::IdInput<super::Secret>>,
 }
 impl QuerySshfsVolumeOpts {
+    #[doc = "Sets GraphQL argument `knownHosts` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_known_hosts(mut self, value: crate::IdInput<super::Secret>) -> Self {
+        self.known_hosts = Some(value);
+        self
+    }
     #[doc = "Sets GraphQL argument `cacheKey` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_cache_key(mut self, value: impl Into<String>) -> Self {
         self.cache_key = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `insecureSkipHostKeyCheck` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_insecure_skip_host_key_check(mut self, value: bool) -> Self {
+        self.insecure_skip_host_key_check = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `experimentalServiceHost` to a concrete value instead of omitting it."]
@@ -426,18 +438,6 @@ impl QuerySshfsVolumeOpts {
     #[must_use]
     pub fn with_follow_symlinks(mut self, value: bool) -> Self {
         self.follow_symlinks = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `insecureSkipHostKeyCheck` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_insecure_skip_host_key_check(mut self, value: bool) -> Self {
-        self.insecure_skip_host_key_check = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `knownHosts` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_known_hosts(mut self, value: crate::IdInput<super::Secret>) -> Self {
-        self.known_hosts = Some(value);
         self
     }
 }
@@ -494,10 +494,10 @@ impl Query {
     }
     #[doc = "Creates a file from arbitrary binary contents.\n\nSelects GraphQL field `blob` on `Query`."]
     #[must_use]
-    pub fn blob(&self, contents: super::Bytes, name: impl Into<String>) -> super::File {
+    pub fn blob(&self, name: impl Into<String>, contents: super::Bytes) -> super::File {
         let query = self.selection.select("blob");
-        let query = query.arg("contents", contents);
         let query = query.arg("name", name.into());
+        let query = query.arg("contents", contents);
         super::File {
             session: self.session.clone(),
             selection: query,
@@ -507,13 +507,13 @@ impl Query {
     #[must_use]
     pub fn blob_opts(
         &self,
-        contents: super::Bytes,
         name: impl Into<String>,
+        contents: super::Bytes,
         opts: &QueryBlobOpts,
     ) -> super::File {
         let query = self.selection.select("blob");
-        let query = query.arg("contents", contents);
         let query = query.arg("name", name.into());
+        let query = query.arg("contents", contents);
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
@@ -543,13 +543,8 @@ impl Query {
     ) -> super::CacheVolume {
         let query = self.selection.select("cacheVolume");
         let query = query.arg("key", key.into());
-        let query = if let Some(value) = &opts.mergeable {
-            query.arg("mergeable", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.owner {
-            query.arg("owner", value)
+        let query = if let Some(value) = &opts.source {
+            query.arg_id_input("source", value.clone())
         } else {
             query
         };
@@ -558,8 +553,13 @@ impl Query {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.source {
-            query.arg_id_input("source", value.clone())
+        let query = if let Some(value) = &opts.owner {
+            query.arg("owner", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.mergeable {
+            query.arg("mergeable", value)
         } else {
             query
         };
@@ -668,13 +668,13 @@ impl Query {
         opts: &QueryCurrentTypeDefsOpts,
     ) -> Result<Vec<super::TypeDef>, crate::QueryError> {
         let query = self.selection.select("currentTypeDefs");
-        let query = if let Some(value) = &opts.hide_core {
-            query.arg("hideCore", value)
+        let query = if let Some(value) = &opts.return_all_types {
+            query.arg("returnAllTypes", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.return_all_types {
-            query.arg("returnAllTypes", value)
+        let query = if let Some(value) = &opts.hide_core {
+            query.arg("hideCore", value)
         } else {
             query
         };
@@ -779,10 +779,10 @@ impl Query {
     }
     #[doc = "Creates a file with the specified contents.\n\nSelects GraphQL field `file` on `Query`."]
     #[must_use]
-    pub fn file(&self, contents: impl Into<String>, name: impl Into<String>) -> super::File {
+    pub fn file(&self, name: impl Into<String>, contents: impl Into<String>) -> super::File {
         let query = self.selection.select("file");
-        let query = query.arg("contents", contents.into());
         let query = query.arg("name", name.into());
+        let query = query.arg("contents", contents.into());
         super::File {
             session: self.session.clone(),
             selection: query,
@@ -792,13 +792,13 @@ impl Query {
     #[must_use]
     pub fn file_opts(
         &self,
-        contents: impl Into<String>,
         name: impl Into<String>,
+        contents: impl Into<String>,
         opts: &QueryFileOpts,
     ) -> super::File {
         let query = self.selection.select("file");
-        let query = query.arg("contents", contents.into());
         let query = query.arg("name", name.into());
+        let query = query.arg("contents", contents.into());
         let query = if let Some(value) = &opts.permissions {
             query.arg("permissions", value)
         } else {
@@ -851,38 +851,9 @@ impl Query {
     #[must_use]
     pub fn git_opts(&self, url: impl Into<String>, opts: &QueryGitOpts) -> super::GitRepository {
         let query = self.selection.select("git");
-        let query = if let Some(value) = &opts.experimental_service_host {
-            query.arg_id_input("experimentalServiceHost", value.clone())
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.http_auth_header {
-            query.arg_id_input("httpAuthHeader", value.clone())
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.http_auth_provider {
-            query.arg_id_input("httpAuthProvider", value.clone())
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.http_auth_token {
-            query.arg_id_input("httpAuthToken", value.clone())
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.http_auth_username {
-            query.arg("httpAuthUsername", value)
-        } else {
-            query
-        };
+        let query = query.arg("url", url.into());
         let query = if let Some(value) = &opts.keep_git_dir {
             query.arg("keepGitDir", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.ssh_auth_socket {
-            query.arg_id_input("sshAuthSocket", value.clone())
         } else {
             query
         };
@@ -891,7 +862,36 @@ impl Query {
         } else {
             query
         };
-        let query = query.arg("url", url.into());
+        let query = if let Some(value) = &opts.ssh_auth_socket {
+            query.arg_id_input("sshAuthSocket", value.clone())
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.http_auth_username {
+            query.arg("httpAuthUsername", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.http_auth_token {
+            query.arg_id_input("httpAuthToken", value.clone())
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.http_auth_header {
+            query.arg_id_input("httpAuthHeader", value.clone())
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.experimental_service_host {
+            query.arg_id_input("experimentalServiceHost", value.clone())
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.http_auth_provider {
+            query.arg_id_input("httpAuthProvider", value.clone())
+        } else {
+            query
+        };
         super::GitRepository {
             session: self.session.clone(),
             selection: query,
@@ -933,21 +933,7 @@ impl Query {
     #[must_use]
     pub fn http_opts(&self, url: impl Into<String>, opts: &QueryHttpOpts) -> super::File {
         let query = self.selection.select("http");
-        let query = if let Some(value) = &opts.auth_header {
-            query.arg_id_input("authHeader", value.clone())
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.checksum {
-            query.arg("checksum", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.experimental_service_host {
-            query.arg_id_input("experimentalServiceHost", value.clone())
-        } else {
-            query
-        };
+        let query = query.arg("url", url.into());
         let query = if let Some(value) = &opts.name {
             query.arg("name", value)
         } else {
@@ -958,7 +944,21 @@ impl Query {
         } else {
             query
         };
-        let query = query.arg("url", url.into());
+        let query = if let Some(value) = &opts.checksum {
+            query.arg("checksum", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.auth_header {
+            query.arg_id_input("authHeader", value.clone())
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.experimental_service_host {
+            query.arg_id_input("experimentalServiceHost", value.clone())
+        } else {
+            query
+        };
         super::File {
             session: self.session.clone(),
             selection: query,
@@ -1042,13 +1042,9 @@ impl Query {
         opts: &QueryModuleSourceOpts,
     ) -> super::ModuleSource {
         let query = self.selection.select("moduleSource");
-        let query = if let Some(value) = &opts.allow_not_exists {
-            query.arg("allowNotExists", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.disable_find_up {
-            query.arg("disableFindUp", value)
+        let query = query.arg("refString", ref_string.into());
+        let query = if let Some(value) = &opts.version {
+            query.arg("version", value)
         } else {
             query
         };
@@ -1057,14 +1053,18 @@ impl Query {
         } else {
             query
         };
-        let query = query.arg("refString", ref_string.into());
-        let query = if let Some(value) = &opts.require_kind {
-            query.arg("requireKind", value)
+        let query = if let Some(value) = &opts.disable_find_up {
+            query.arg("disableFindUp", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.version {
-            query.arg("version", value)
+        let query = if let Some(value) = &opts.allow_not_exists {
+            query.arg("allowNotExists", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.require_kind {
+            query.arg("requireKind", value)
         } else {
             query
         };
@@ -1122,12 +1122,12 @@ impl Query {
     #[must_use]
     pub fn prompt_opts(&self, message: impl Into<String>, opts: &QueryPromptOpts) -> super::Prompt {
         let query = self.selection.select("prompt");
+        let query = query.arg("message", message.into());
         let query = if let Some(value) = &opts.key {
             query.arg("key", value)
         } else {
             query
         };
-        let query = query.arg("message", message.into());
         super::Prompt {
             session: self.session.clone(),
             selection: query,
@@ -1157,12 +1157,12 @@ impl Query {
     #[must_use]
     pub fn secret_opts(&self, uri: impl Into<String>, opts: &QuerySecretOpts) -> super::Secret {
         let query = self.selection.select("secret");
+        let query = query.arg("uri", uri.into());
         let query = if let Some(value) = &opts.cache_key {
             query.arg("cacheKey", value)
         } else {
             query
         };
-        let query = query.arg("uri", uri.into());
         super::Secret {
             session: self.session.clone(),
             selection: query,
@@ -1236,14 +1236,14 @@ impl Query {
     #[must_use]
     pub fn source_map(
         &self,
-        column: i64,
         filename: impl Into<String>,
         line: i64,
+        column: i64,
     ) -> super::SourceMap {
         let query = self.selection.select("sourceMap");
-        let query = query.arg("column", column);
         let query = query.arg("filename", filename.into());
         let query = query.arg("line", line);
+        let query = query.arg("column", column);
         super::SourceMap {
             session: self.session.clone(),
             selection: query,
@@ -1273,12 +1273,23 @@ impl Query {
         opts: &QuerySshfsVolumeOpts,
     ) -> super::Volume {
         let query = self.selection.select("sshfsVolume");
+        let query = query.arg("endpoint", endpoint.into());
+        let query = query.arg_id_input("privateKey", private_key.into());
+        let query = if let Some(value) = &opts.known_hosts {
+            query.arg_id_input("knownHosts", value.clone())
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.cache_key {
             query.arg("cacheKey", value)
         } else {
             query
         };
-        let query = query.arg("endpoint", endpoint.into());
+        let query = if let Some(value) = &opts.insecure_skip_host_key_check {
+            query.arg("insecureSkipHostKeyCheck", value)
+        } else {
+            query
+        };
         let query = if let Some(value) = &opts.experimental_service_host {
             query.arg_id_input("experimentalServiceHost", value.clone())
         } else {
@@ -1289,17 +1300,6 @@ impl Query {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.insecure_skip_host_key_check {
-            query.arg("insecureSkipHostKeyCheck", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.known_hosts {
-            query.arg_id_input("knownHosts", value.clone())
-        } else {
-            query
-        };
-        let query = query.arg_id_input("privateKey", private_key.into());
         super::Volume {
             session: self.session.clone(),
             selection: query,

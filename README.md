@@ -81,8 +81,8 @@ fn rust_workspace(client: &Query, project: &str) -> Container {
         .container()
         .from(RUST_IMAGE)
         .with_exec(vec!["rustup", "component", "add", "clippy", "rustfmt"])
-        .with_mounted_cache(registry, "/usr/local/cargo/registry")
-        .with_mounted_cache(targets, "/cargo-target")
+        .with_mounted_cache("/usr/local/cargo/registry", registry)
+        .with_mounted_cache("/cargo-target", targets)
         .with_mounted_directory("/src", source)
         .with_workdir("/src")
 }
@@ -224,7 +224,7 @@ impl Ci {
     ) -> Result<String, ModuleError> {
         let reference = self
             .build(context, source)
-            .with_registry_auth(&address, password, username)
+            .with_registry_auth(&address, username, password)
             .publish(&address)
             .await?;
         Ok(reference)
@@ -294,7 +294,7 @@ fn toolchain(dag: &Query, source: Directory) -> Container {
     let registry = dag.cache_volume("cargo-registry");
     dag.container()
         .from(RUST_IMAGE)
-        .with_mounted_cache(registry, "/usr/local/cargo/registry")
+        .with_mounted_cache("/usr/local/cargo/registry", registry)
         .with_directory("/src", source)
         .with_workdir("/src")
 }
@@ -343,7 +343,7 @@ let reports = tokio::spawn(async move {
 
 // A container reaches that socket as a port of the host `reports`.
 let port = listener.socket().as_service_endpoint().with_tcp_port(9000);
-let host = query.service().with_endpoint(port, "reports");
+let host = query.service().with_endpoint("reports", port);
 query
     .container()
     .from("alpine:3.22")

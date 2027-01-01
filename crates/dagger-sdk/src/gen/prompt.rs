@@ -25,22 +25,22 @@ impl PromptBooleanOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct PromptChoiceOpts {
-    #[doc = "Let the user attach notes to their answer.\n\n`None` omits GraphQL field `allowNotes` and preserves engine default `Boolean(false)`."]
-    pub allow_notes: Option<bool>,
     #[doc = "Let the user answer in their own words instead of making a choice.\n\n`None` omits GraphQL field `allowOther` and preserves engine default `Boolean(false)`."]
     pub allow_other: Option<bool>,
+    #[doc = "Let the user attach notes to their answer.\n\n`None` omits GraphQL field `allowNotes` and preserves engine default `Boolean(false)`."]
+    pub allow_notes: Option<bool>,
 }
 impl PromptChoiceOpts {
-    #[doc = "Sets GraphQL argument `allowNotes` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_allow_notes(mut self, value: bool) -> Self {
-        self.allow_notes = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `allowOther` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_allow_other(mut self, value: bool) -> Self {
         self.allow_other = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `allowNotes` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_allow_notes(mut self, value: bool) -> Self {
+        self.allow_notes = Some(value);
         self
     }
 }
@@ -164,13 +164,13 @@ impl Prompt {
     #[must_use]
     pub fn choice_opts(&self, opts: &PromptChoiceOpts) -> super::PromptAnswer {
         let query = self.selection.select("choice");
-        let query = if let Some(value) = &opts.allow_notes {
-            query.arg("allowNotes", value)
+        let query = if let Some(value) = &opts.allow_other {
+            query.arg("allowOther", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.allow_other {
-            query.arg("allowOther", value)
+        let query = if let Some(value) = &opts.allow_notes {
+            query.arg("allowNotes", value)
         } else {
             query
         };
@@ -247,13 +247,13 @@ impl Prompt {
         opts: &PromptWithChoiceOpts,
     ) -> super::Prompt {
         let query = self.selection.select("withChoice");
+        let query = query.arg("id", id.into());
+        let query = query.arg("label", label.into());
         let query = if let Some(value) = &opts.description {
             query.arg("description", value)
         } else {
             query
         };
-        let query = query.arg("id", id.into());
-        let query = query.arg("label", label.into());
         let query = if let Some(value) = &opts.recommended {
             query.arg("recommended", value)
         } else {

@@ -1984,10 +1984,15 @@ fn render_projection_inventory(plan: &ProjectionPlan) -> TokenStream {
         };
         quote! { (#coordinate, #owner, #wire_name, #boundary, #concrete_type) }
     });
+    // The inventory is a sorted list of coordinates, whatever order a function takes its
+    // arguments in.
     let arguments = plan
         .fields()
         .values()
         .flat_map(|field| field.arguments.iter())
+        .map(|argument| (&argument.coordinate, argument))
+        .collect::<BTreeMap<_, _>>()
+        .into_values()
         .map(|argument| {
             let coordinate = argument.coordinate.as_str();
             let wire_name = argument.wire_name.as_str();

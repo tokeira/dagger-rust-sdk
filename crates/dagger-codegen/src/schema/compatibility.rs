@@ -315,6 +315,12 @@ impl CoreCoordinateManifest {
                         name.clone(),
                         FieldDefinition {
                             arguments: present(&reviewed.arguments, &field.arguments),
+                            argument_order: reviewed
+                                .argument_order
+                                .iter()
+                                .filter(|name| field.arguments.contains_key(*name))
+                                .cloned()
+                                .collect(),
                             ..reviewed.clone()
                         },
                     )),

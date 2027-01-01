@@ -63,36 +63,24 @@ impl LlmMessagesOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct LlmSpawnOpts {
-    #[doc = "The loop error to create the agent with, for state FAILED. Refused with any other state.\n\n`None` omits GraphQL field `error` and preserves engine default `String(\"\")`."]
-    pub error: Option<String>,
     #[doc = "Expertise to compose into the new agent's conversation. Agent arguments receive the new agent, which cannot be used until composition completes; if composition fails, the agent is left STOPPED.\n\n`None` omits GraphQL field `expertise` and preserves engine default `List(\\[\\])`."]
     pub expertise: Option<Vec<crate::IdInput<super::Expertise>>>,
-    #[doc = "The runtime handle to restore the instance under, as published on its loop span as dagger.io/agent.id. Omit to mint a fresh instance.\n\n`None` omits GraphQL field `handle`."]
-    pub handle: Option<String>,
     #[doc = "Display label for the agent — telemetry and error messages; carries no identity. Defaults to a short name derived from the conversation.\n\n`None` omits GraphQL field `name`."]
     pub name: Option<String>,
-    #[doc = "Recorded parent handle when restoring an agent. Lineage does not install a notification subscription. Requires a supplied handle. The parent must already be restored in this session and cannot be the agent itself or its descendant.\n\n`None` omits GraphQL field `parentHandle`."]
-    pub parent_handle: Option<String>,
+    #[doc = "The runtime handle to restore the instance under, as published on its loop span as dagger.io/agent.id. Omit to mint a fresh instance.\n\n`None` omits GraphQL field `handle`."]
+    pub handle: Option<String>,
     #[doc = "The lifecycle state to create the agent in, as facts on the entry: IDLE is ready to be prompted, PAUSED parks it, FAILED holds an error a resume retries past, STOPPED preserves a dormant snapshot that send or resume can relaunch.\n\nRUNNING and WAITING_INPUT are refused: they describe a loop, and a restored loop died with the session that published it — restore such an agent as IDLE, its interrupted turn's input still pending on the conversation.\n\n`None` omits GraphQL field `state` and preserves engine default `Enum(SchemaName(\"IDLE\"))`."]
     pub state: Option<super::AgentState>,
+    #[doc = "Recorded parent handle when restoring an agent. Lineage does not install a notification subscription. Requires a supplied handle. The parent must already be restored in this session and cannot be the agent itself or its descendant.\n\n`None` omits GraphQL field `parentHandle`."]
+    pub parent_handle: Option<String>,
+    #[doc = "The loop error to create the agent with, for state FAILED. Refused with any other state.\n\n`None` omits GraphQL field `error` and preserves engine default `String(\"\")`."]
+    pub error: Option<String>,
 }
 impl LlmSpawnOpts {
-    #[doc = "Sets GraphQL argument `error` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_error(mut self, value: impl Into<String>) -> Self {
-        self.error = Some(value.into());
-        self
-    }
     #[doc = "Sets GraphQL argument `expertise` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_expertise(mut self, value: Vec<crate::IdInput<super::Expertise>>) -> Self {
         self.expertise = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `handle` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_handle(mut self, value: impl Into<String>) -> Self {
-        self.handle = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `name` to a concrete value instead of omitting it."]
@@ -101,16 +89,28 @@ impl LlmSpawnOpts {
         self.name = Some(value.into());
         self
     }
-    #[doc = "Sets GraphQL argument `parentHandle` to a concrete value instead of omitting it."]
+    #[doc = "Sets GraphQL argument `handle` to a concrete value instead of omitting it."]
     #[must_use]
-    pub fn with_parent_handle(mut self, value: impl Into<String>) -> Self {
-        self.parent_handle = Some(value.into());
+    pub fn with_handle(mut self, value: impl Into<String>) -> Self {
+        self.handle = Some(value.into());
         self
     }
     #[doc = "Sets GraphQL argument `state` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_state(mut self, value: super::AgentState) -> Self {
         self.state = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `parentHandle` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_parent_handle(mut self, value: impl Into<String>) -> Self {
+        self.parent_handle = Some(value.into());
+        self
+    }
+    #[doc = "Sets GraphQL argument `error` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_error(mut self, value: impl Into<String>) -> Self {
+        self.error = Some(value.into());
         self
     }
 }
@@ -208,30 +208,18 @@ impl LlmWithPromptOpts {
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct LlmWithResponseOpts {
-    #[doc = "Cached input tokens read\n\n`None` omits GraphQL field `cachedTokenReads` and preserves engine default `Int(0)`."]
-    pub cached_token_reads: Option<i64>,
-    #[doc = "Cached input tokens written\n\n`None` omits GraphQL field `cachedTokenWrites` and preserves engine default `Int(0)`."]
-    pub cached_token_writes: Option<i64>,
     #[doc = "Uncached input tokens sent\n\n`None` omits GraphQL field `inputTokens` and preserves engine default `Int(0)`."]
     pub input_tokens: Option<i64>,
     #[doc = "Tokens received from the model, including text and tool calls\n\n`None` omits GraphQL field `outputTokens` and preserves engine default `Int(0)`."]
     pub output_tokens: Option<i64>,
+    #[doc = "Cached input tokens read\n\n`None` omits GraphQL field `cachedTokenReads` and preserves engine default `Int(0)`."]
+    pub cached_token_reads: Option<i64>,
+    #[doc = "Cached input tokens written\n\n`None` omits GraphQL field `cachedTokenWrites` and preserves engine default `Int(0)`."]
+    pub cached_token_writes: Option<i64>,
     #[doc = "Total tokens consumed by this response\n\n`None` omits GraphQL field `totalTokens` and preserves engine default `Int(0)`."]
     pub total_tokens: Option<i64>,
 }
 impl LlmWithResponseOpts {
-    #[doc = "Sets GraphQL argument `cachedTokenReads` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_cached_token_reads(mut self, value: i64) -> Self {
-        self.cached_token_reads = Some(value);
-        self
-    }
-    #[doc = "Sets GraphQL argument `cachedTokenWrites` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_cached_token_writes(mut self, value: i64) -> Self {
-        self.cached_token_writes = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `inputTokens` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_input_tokens(mut self, value: i64) -> Self {
@@ -242,6 +230,18 @@ impl LlmWithResponseOpts {
     #[must_use]
     pub fn with_output_tokens(mut self, value: i64) -> Self {
         self.output_tokens = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `cachedTokenReads` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_cached_token_reads(mut self, value: i64) -> Self {
+        self.cached_token_reads = Some(value);
+        self
+    }
+    #[doc = "Sets GraphQL argument `cachedTokenWrites` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_cached_token_writes(mut self, value: i64) -> Self {
+        self.cached_token_writes = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `totalTokens` to a concrete value instead of omitting it."]
@@ -519,18 +519,8 @@ impl Llm {
     #[doc = "Executes GraphQL operation `spawn` with a borrowed, reusable `LlmSpawnOpts` value.\n\n**Experimental:** Agent APIs are likely to change."]
     pub async fn spawn_opts(&self, opts: &LlmSpawnOpts) -> Result<super::Agent, crate::QueryError> {
         let query = self.selection.select("spawn");
-        let query = if let Some(value) = &opts.error {
-            query.arg("error", value)
-        } else {
-            query
-        };
         let query = if let Some(value) = &opts.expertise {
             query.arg_id_input("expertise", value.clone())
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.handle {
-            query.arg("handle", value)
         } else {
             query
         };
@@ -539,13 +529,23 @@ impl Llm {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.parent_handle {
-            query.arg("parentHandle", value)
+        let query = if let Some(value) = &opts.handle {
+            query.arg("handle", value)
         } else {
             query
         };
         let query = if let Some(value) = &opts.state {
             query.arg("state", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.parent_handle {
+            query.arg("parentHandle", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.error {
+            query.arg("error", value)
         } else {
             query
         };
@@ -776,12 +776,12 @@ impl Llm {
         opts: &LlmWithPromptOpts,
     ) -> super::Llm {
         let query = self.selection.select("withPrompt");
+        let query = query.arg("prompt", prompt.into());
         let query = if let Some(value) = &opts.origin {
             query.arg("origin", value)
         } else {
             query
         };
-        let query = query.arg("prompt", prompt.into());
         super::Llm {
             session: self.session.clone(),
             selection: query,
@@ -825,16 +825,6 @@ impl Llm {
         opts: &LlmWithResponseOpts,
     ) -> super::Llm {
         let query = self.selection.select("withResponse");
-        let query = if let Some(value) = &opts.cached_token_reads {
-            query.arg("cachedTokenReads", value)
-        } else {
-            query
-        };
-        let query = if let Some(value) = &opts.cached_token_writes {
-            query.arg("cachedTokenWrites", value)
-        } else {
-            query
-        };
         let query = query.arg("content", content);
         let query = if let Some(value) = &opts.input_tokens {
             query.arg("inputTokens", value)
@@ -843,6 +833,16 @@ impl Llm {
         };
         let query = if let Some(value) = &opts.output_tokens {
             query.arg("outputTokens", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.cached_token_reads {
+            query.arg("cachedTokenReads", value)
+        } else {
+            query
+        };
+        let query = if let Some(value) = &opts.cached_token_writes {
+            query.arg("cachedTokenWrites", value)
         } else {
             query
         };
@@ -915,14 +915,14 @@ impl Llm {
         opts: &LlmWithToolResultOpts,
     ) -> super::Llm {
         let query = self.selection.select("withToolResult");
+        let query = query.arg("callId", call_id.into());
+        let query = query.arg("content", content.into());
+        let query = query.arg("errored", errored);
         let query = if let Some(value) = &opts.blocks {
             query.arg("blocks", value)
         } else {
             query
         };
-        let query = query.arg("callId", call_id.into());
-        let query = query.arg("content", content.into());
-        let query = query.arg("errored", errored);
         super::Llm {
             session: self.session.clone(),
             selection: query,
@@ -946,12 +946,12 @@ impl Llm {
         opts: &LlmWithToolsOpts,
     ) -> super::Llm {
         let query = self.selection.select("withTools");
+        let query = query.arg_id_input("object", object.into());
         let query = if let Some(value) = &opts.except {
             query.arg("except", value)
         } else {
             query
         };
-        let query = query.arg_id_input("object", object.into());
         let query = if let Some(value) = &opts.version {
             query.arg("version", value)
         } else {

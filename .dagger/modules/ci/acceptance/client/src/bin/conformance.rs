@@ -71,7 +71,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     // An input-object argument.
     let dockerfile = "FROM alpine:3.22\nARG MESSAGE\nRUN test \"$MESSAGE\" = input-object\n";
-    let source = query.directory().with_new_file(dockerfile, "Dockerfile");
+    let source = query.directory().with_new_file("Dockerfile", dockerfile);
     let build_opts = DirectoryDockerBuildOpts::default().with_build_args(vec![BuildArg::new(
         "MESSAGE".to_owned(),
         "input-object".to_owned(),
@@ -116,7 +116,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let handle_opts = QueryCacheVolumeOpts::default().with_source(
         query
             .directory()
-            .with_new_file("retained", "handle-source")
+            .with_new_file("handle-source", "retained")
             .into(),
     );
     let _handle_id = query

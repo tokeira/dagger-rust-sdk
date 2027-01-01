@@ -86,12 +86,12 @@ impl WorkspaceSdk {
     #[doc = "The value a setting records in this SDK's scope settings, as a native JSON value.\n\nReads \\[sdks.&lt;name&gt;.scopes.\"&lt;scope&gt;\".settings\\] from the workspace config, in the scope whose key resolves to path. The setting key is matched without regard to case.\n\nNull when no scope resolves to path, or the scope records no such setting. Fails when the config is invalid, path escapes the workspace root, key matches several recorded settings, or the value cannot be represented as JSON.\n\nFails when this SDK is no longer installed in the workspace config, even if Workspace.sdk returned it earlier.\n\nSelects GraphQL field `scopeSetting` on `WorkspaceSDK`."]
     pub async fn scope_setting(
         &self,
-        key: impl Into<String>,
         path: impl Into<String>,
+        key: impl Into<String>,
     ) -> Result<Option<super::JsonValue>, crate::QueryError> {
         let query = self.selection.select("scopeSetting");
-        let query = query.arg("key", key.into());
         let query = query.arg("path", path.into());
+        let query = query.arg("key", key.into());
         let query = query.select("id");
         query
             .execute_reentry::<super::JsonValue, Option<crate::Id>>(&self.session, "JSONValue")

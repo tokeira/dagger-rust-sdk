@@ -27,10 +27,10 @@ impl AddressContainerOpts {
 pub struct AddressDirectoryOpts {
     #[doc = "`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
     pub exclude: Option<Vec<String>>,
-    #[doc = "`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
-    pub gitignore: Option<bool>,
     #[doc = "`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
+    #[doc = "`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
+    pub gitignore: Option<bool>,
     #[doc = "`None` omits GraphQL field `noCache` and preserves engine default `Boolean(false)`."]
     pub no_cache: Option<bool>,
     #[doc = "Resolve the address's git ref live, ignoring the workspace lockfile: neither read a pinned value nor record one.\n\nA DAG address is unaffected: its module evaluates as usual.\n\n`None` omits GraphQL field `noLock` and preserves engine default `Boolean(false)`."]
@@ -43,16 +43,16 @@ impl AddressDirectoryOpts {
         self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_gitignore(mut self, value: bool) -> Self {
-        self.gitignore = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include(mut self, value: Vec<impl Into<String>>) -> Self {
         self.include = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_gitignore(mut self, value: bool) -> Self {
+        self.gitignore = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `noCache` to a concrete value instead of omitting it."]
@@ -74,10 +74,10 @@ impl AddressDirectoryOpts {
 pub struct AddressFileOpts {
     #[doc = "`None` omits GraphQL field `exclude` and preserves engine default `List(\\[\\])`."]
     pub exclude: Option<Vec<String>>,
-    #[doc = "`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
-    pub gitignore: Option<bool>,
     #[doc = "`None` omits GraphQL field `include` and preserves engine default `List(\\[\\])`."]
     pub include: Option<Vec<String>>,
+    #[doc = "`None` omits GraphQL field `gitignore` and preserves engine default `Boolean(false)`."]
+    pub gitignore: Option<bool>,
     #[doc = "`None` omits GraphQL field `noCache` and preserves engine default `Boolean(false)`."]
     pub no_cache: Option<bool>,
     #[doc = "Resolve the address's git ref live, ignoring the workspace lockfile: neither read a pinned value nor record one.\n\nA DAG address is unaffected: its module evaluates as usual.\n\n`None` omits GraphQL field `noLock` and preserves engine default `Boolean(false)`."]
@@ -90,16 +90,16 @@ impl AddressFileOpts {
         self.exclude = Some(value.into_iter().map(Into::into).collect());
         self
     }
-    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
-    #[must_use]
-    pub fn with_gitignore(mut self, value: bool) -> Self {
-        self.gitignore = Some(value);
-        self
-    }
     #[doc = "Sets GraphQL argument `include` to a concrete value instead of omitting it."]
     #[must_use]
     pub fn with_include(mut self, value: Vec<impl Into<String>>) -> Self {
         self.include = Some(value.into_iter().map(Into::into).collect());
+        self
+    }
+    #[doc = "Sets GraphQL argument `gitignore` to a concrete value instead of omitting it."]
+    #[must_use]
+    pub fn with_gitignore(mut self, value: bool) -> Self {
+        self.gitignore = Some(value);
         self
     }
     #[doc = "Sets GraphQL argument `noCache` to a concrete value instead of omitting it."]
@@ -202,13 +202,13 @@ impl Address {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.gitignore {
-            query.arg("gitignore", value)
+        let query = if let Some(value) = &opts.include {
+            query.arg("include", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.include {
-            query.arg("include", value)
+        let query = if let Some(value) = &opts.gitignore {
+            query.arg("gitignore", value)
         } else {
             query
         };
@@ -245,13 +245,13 @@ impl Address {
         } else {
             query
         };
-        let query = if let Some(value) = &opts.gitignore {
-            query.arg("gitignore", value)
+        let query = if let Some(value) = &opts.include {
+            query.arg("include", value)
         } else {
             query
         };
-        let query = if let Some(value) = &opts.include {
-            query.arg("include", value)
+        let query = if let Some(value) = &opts.gitignore {
+            query.arg("gitignore", value)
         } else {
             query
         };

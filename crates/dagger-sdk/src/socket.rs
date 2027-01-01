@@ -58,8 +58,8 @@
 //! });
 //!
 //! let host = query.service().with_endpoint(
-//!     listener.socket().as_service_endpoint().with_tcp_port(9000),
 //!     "host",
+//!     listener.socket().as_service_endpoint().with_tcp_port(9000),
 //! );
 //! let greeting = query
 //!     .container()

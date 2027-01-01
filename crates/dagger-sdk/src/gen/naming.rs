@@ -78,31 +78,31 @@ impl Naming {
     #[doc = "Format many names at once, for codegen. Returns them in input order.\n\nSelects GraphQL field `formatIdentifiers` on `Naming`."]
     pub async fn format_identifiers(
         &self,
-        casing: super::Casing,
         names: Vec<impl Into<String>>,
+        casing: super::Casing,
     ) -> Result<Vec<String>, crate::QueryError> {
         let query = self.selection.select("formatIdentifiers");
-        let query = query.arg("casing", casing);
         let names = names.into_iter().map(Into::into).collect::<Vec<String>>();
         let query = query.arg("names", names);
+        let query = query.arg("casing", casing);
         query.execute(&self.session).await
     }
     #[doc = "Executes GraphQL operation `formatIdentifiers` with a borrowed, reusable `NamingFormatIdentifiersOpts` value."]
     pub async fn format_identifiers_opts(
         &self,
-        casing: super::Casing,
         names: Vec<impl Into<String>>,
+        casing: super::Casing,
         opts: &NamingFormatIdentifiersOpts,
     ) -> Result<Vec<String>, crate::QueryError> {
         let query = self.selection.select("formatIdentifiers");
+        let names = names.into_iter().map(Into::into).collect::<Vec<String>>();
+        let query = query.arg("names", names);
+        let query = query.arg("casing", casing);
         let query = if let Some(value) = &opts.acronyms {
             query.arg("acronyms", value)
         } else {
             query
         };
-        let query = query.arg("casing", casing);
-        let names = names.into_iter().map(Into::into).collect::<Vec<String>>();
-        let query = query.arg("names", names);
         query.execute(&self.session).await
     }
     #[doc = "A unique identifier for this Naming.\n\nSelects GraphQL field `id` on `Naming`."]

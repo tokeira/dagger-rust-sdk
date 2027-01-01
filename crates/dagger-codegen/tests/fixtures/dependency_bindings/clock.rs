@@ -1,5 +1,5 @@
 //! Bindings owned by visible GraphQL type `Clock`.
-// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:194446b503c8b6f3be3b665a90b913bf7d77469baba867470df1b6f579509b8c","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
+// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:33e7f55d6ed2b9fae138e0af7b62ac8171b8c9f0339c607bbc43f10480e96653","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[cfg_attr(not(doctest), doc = "Client fixture object Clock.")]
 #[derive(Clone)]
 pub struct Clock {

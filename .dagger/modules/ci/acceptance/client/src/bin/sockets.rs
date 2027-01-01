@@ -128,8 +128,8 @@ async fn listeners(query: &Query, alpine: &Container) -> Outcome {
     }
     let host = query
         .service()
-        .with_endpoint(sockets[0].as_service_endpoint().with_tcp_port(8000), "one")
-        .with_endpoint(sockets[1].as_service_endpoint().with_tcp_port(8001), "two");
+        .with_endpoint("one", sockets[0].as_service_endpoint().with_tcp_port(8000))
+        .with_endpoint("two", sockets[1].as_service_endpoint().with_tcp_port(8001));
     let script = "for target in 'host 8000' 'host 8001' 'local:/run/two.sock' 'host 8000'; do \
                   printf a | nc -w 10 $target; echo; done";
     let output = alpine

@@ -1,5 +1,5 @@
 //! Bindings owned by visible GraphQL type `GreeterNamed`.
-// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:194446b503c8b6f3be3b665a90b913bf7d77469baba867470df1b6f579509b8c","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
+// @generated {"format":"dagger-rust-visible-v1","ownership":"dagger-codegen","schema_digest":"sha256:33e7f55d6ed2b9fae138e0af7b62ac8171b8c9f0339c607bbc43f10480e96653","target_revision":"ac669653c462624f8d14a656e209b40791fba451"}
 #[cfg_attr(not(doctest), doc = "Client fixture interface GreeterNamed.")]
 pub trait GreeterNamed: ::core::clone::Clone + ::core::marker::Send + ::core::marker::Sync {
     #[cfg_attr(
@@ -58,11 +58,11 @@ pub trait GreeterNamed: ::core::clone::Clone + ::core::marker::Send + ::core::ma
     fn relabel(
         &self,
         label: impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
-        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
-        + ::core::marker::Send,
         tags: ::std::vec::Vec<
             impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
         >,
+        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
+        + ::core::marker::Send,
     ) -> impl ::core::future::Future<
         Output = ::core::result::Result<::std::string::String, dagger_sdk::QueryError>,
     > + ::core::marker::Send;
@@ -73,11 +73,11 @@ pub trait GreeterNamed: ::core::clone::Clone + ::core::marker::Send + ::core::ma
     fn relabel_opts(
         &self,
         label: impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
-        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
-        + ::core::marker::Send,
         tags: ::std::vec::Vec<
             impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
         >,
+        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
+        + ::core::marker::Send,
         opts: &GreeterNamedRelabelOpts,
     ) -> impl ::core::future::Future<
         Output = ::core::result::Result<::std::string::String, dagger_sdk::QueryError>,
@@ -293,17 +293,13 @@ impl GreeterNamedClient {
     pub async fn relabel(
         &self,
         label: impl ::core::convert::Into<::std::string::String>,
-        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
         tags: ::std::vec::Vec<impl ::core::convert::Into<::std::string::String>>,
+        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
     ) -> ::core::result::Result<::std::string::String, dagger_sdk::QueryError> {
         let __query = self.query.select("relabel");
         let __query = __query.argument(
             "label",
             ::core::convert::Into::<::std::string::String>::into(label),
-        );
-        let __query = __query.generated_argument_id_shape(
-            "source",
-            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
         );
         let tags = ::core::iter::Iterator::collect::<::std::vec::Vec<::std::string::String>>(
             ::core::iter::Iterator::map(
@@ -312,6 +308,10 @@ impl GreeterNamedClient {
             ),
         );
         let __query = __query.argument("tags", tags);
+        let __query = __query.generated_argument_id_shape(
+            "source",
+            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
+        );
         __query.execute().await
     }
     #[cfg_attr(
@@ -321,23 +321,14 @@ impl GreeterNamedClient {
     pub async fn relabel_opts(
         &self,
         label: impl ::core::convert::Into<::std::string::String>,
-        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
         tags: ::std::vec::Vec<impl ::core::convert::Into<::std::string::String>>,
+        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>,
         opts: &GreeterNamedRelabelOpts,
     ) -> ::core::result::Result<::std::string::String, dagger_sdk::QueryError> {
         let __query = self.query.select("relabel");
         let __query = __query.argument(
             "label",
             ::core::convert::Into::<::std::string::String>::into(label),
-        );
-        let __query = if let ::core::option::Option::Some(__value) = &opts.loud {
-            __query.argument("loud", __value)
-        } else {
-            __query
-        };
-        let __query = __query.generated_argument_id_shape(
-            "source",
-            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
         );
         let tags = ::core::iter::Iterator::collect::<::std::vec::Vec<::std::string::String>>(
             ::core::iter::Iterator::map(
@@ -346,6 +337,15 @@ impl GreeterNamedClient {
             ),
         );
         let __query = __query.argument("tags", tags);
+        let __query = __query.generated_argument_id_shape(
+            "source",
+            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
+        );
+        let __query = if let ::core::option::Option::Some(__value) = &opts.loud {
+            __query.argument("loud", __value)
+        } else {
+            __query
+        };
         __query.execute().await
     }
     #[cfg_attr(
@@ -430,11 +430,11 @@ impl super::GreeterNamed for GreeterNamedClient {
     fn relabel(
         &self,
         label: impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
-        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
-        + ::core::marker::Send,
         tags: ::std::vec::Vec<
             impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
         >,
+        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
+        + ::core::marker::Send,
     ) -> impl ::core::future::Future<
         Output = ::core::result::Result<::std::string::String, dagger_sdk::QueryError>,
     > + ::core::marker::Send {
@@ -443,10 +443,6 @@ impl super::GreeterNamed for GreeterNamedClient {
             "label",
             ::core::convert::Into::<::std::string::String>::into(label),
         );
-        let __query = __query.generated_argument_id_shape(
-            "source",
-            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
-        );
         let tags = ::core::iter::Iterator::collect::<::std::vec::Vec<::std::string::String>>(
             ::core::iter::Iterator::map(
                 ::core::iter::IntoIterator::into_iter(tags),
@@ -454,16 +450,20 @@ impl super::GreeterNamed for GreeterNamedClient {
             ),
         );
         let __query = __query.argument("tags", tags);
+        let __query = __query.generated_argument_id_shape(
+            "source",
+            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
+        );
         async move { __query.execute().await }
     }
     fn relabel_opts(
         &self,
         label: impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
-        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
-        + ::core::marker::Send,
         tags: ::std::vec::Vec<
             impl ::core::convert::Into<::std::string::String> + ::core::marker::Send,
         >,
+        source: impl ::core::convert::Into<dagger_sdk::IdInput<dagger_sdk::Directory>>
+        + ::core::marker::Send,
         opts: &super::GreeterNamedRelabelOpts,
     ) -> impl ::core::future::Future<
         Output = ::core::result::Result<::std::string::String, dagger_sdk::QueryError>,
@@ -473,15 +473,6 @@ impl super::GreeterNamed for GreeterNamedClient {
             "label",
             ::core::convert::Into::<::std::string::String>::into(label),
         );
-        let __query = if let ::core::option::Option::Some(__value) = &opts.loud {
-            __query.argument("loud", __value)
-        } else {
-            __query
-        };
-        let __query = __query.generated_argument_id_shape(
-            "source",
-            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
-        );
         let tags = ::core::iter::Iterator::collect::<::std::vec::Vec<::std::string::String>>(
             ::core::iter::Iterator::map(
                 ::core::iter::IntoIterator::into_iter(tags),
@@ -489,6 +480,15 @@ impl super::GreeterNamed for GreeterNamedClient {
             ),
         );
         let __query = __query.argument("tags", tags);
+        let __query = __query.generated_argument_id_shape(
+            "source",
+            ::core::convert::Into::<dagger_sdk::IdInput<dagger_sdk::Directory>>::into(source),
+        );
+        let __query = if let ::core::option::Option::Some(__value) = &opts.loud {
+            __query.argument("loud", __value)
+        } else {
+            __query
+        };
         async move { __query.execute().await }
     }
     fn renamed(
