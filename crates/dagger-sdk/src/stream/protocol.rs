@@ -1,8 +1,11 @@
-//! The wire contract of Dagger's `dagger.stream.v1` services.
+//! The wire contract of Dagger's stream and credential services.
 //!
-//! The definitions mirror `sdk/go/engineconn/streams/stream.proto` and the constants beside
-//! it at the target release. They are written by hand, so that building the SDK needs no
-//! protobuf compiler; field numbers and names must stay those of the engine.
+//! The definitions mirror the `.proto` files in `sdk/go/engineconn/streams`, and the
+//! constants beside them, at the target release. They are written by hand, so that building
+//! the SDK needs no protobuf compiler; field numbers and names must stay those of the
+//! engine.
+
+use std::fmt;
 
 use prost::bytes::Bytes;
 use tonic::codegen::http::uri::PathAndQuery;
@@ -24,6 +27,10 @@ pub(crate) const SERVER_ID_HEADER: &str = "dagger-socket-server";
 /// listeners.
 pub(crate) const CONNECT: &str = "/dagger.stream.v1.Socket/Connect";
 const LISTEN: &str = "/dagger.stream.v1.SocketListener/Listen";
+/// This process serves these two for the listeners that answer with credentials.
+pub(crate) const GET_REGISTRY_CREDENTIAL: &str =
+    "/dagger.registry.v1.ContainerRegistryAuth/GetRegistryCredential";
+pub(crate) const GET_GIT_CREDENTIAL: &str = "/dagger.git.v1.GitHTTPAuth/GetGitCredential";
 
 pub(crate) fn connect_path() -> PathAndQuery {
     PathAndQuery::from_static(CONNECT)
@@ -56,3 +63,37 @@ pub(crate) struct ListenRequest {
 /// The engine's answer once it routes connections to the listener.
 #[derive(Clone, PartialEq, prost::Message)]
 pub(crate) struct Listening {}
+
+/// Asks for the credential of one operation on a container registry.
+#[derive(Clone, PartialEq, prost::Message)]
+pub(crate) struct RegistryCredentialRequest {
+    #[prost(string, tag = "1")]
+    pub(crate) host: String,
+    #[prost(string, tag = "2")]
+    pub(crate) repository: String,
+    #[prost(bool, tag = "3")]
+    pub(crate) push: bool,
+}
+
+/// Asks for the credential of a Git remote.
+#[derive(Clone, PartialEq, prost::Message)]
+pub(crate) struct GitCredentialRequest {
+    #[prost(string, tag = "1")]
+    pub(crate) url: String,
+}
+
+/// The answer to both: `RegistryCredential` and `GitCredential` have the same fields.
+#[derive(Clone, PartialEq, prost::Message)]
+#[prost(skip_debug)]
+pub(crate) struct CredentialReply {
+    #[prost(string, tag = "1")]
+    pub(crate) username: String,
+    #[prost(string, tag = "2")]
+    pub(crate) password: String,
+}
+
+impl fmt::Debug for CredentialReply {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("CredentialReply([REDACTED])")
+    }
+}

@@ -618,6 +618,12 @@ async fn module_flows(
             &["-m", ".dagger/modules/caller", "call", "visit"],
             "hi, container\nhi, container\nhi, module"
         ),
+        // The engine asks the gate module's server for a repository's credential.
+        prints(
+            &workspace,
+            &["-m", ".dagger/modules/caller", "call", "fetch"],
+            "private"
+        ),
     )?;
     dependency_calls(&workspace).await?;
     collections(&workspace).await
@@ -1214,7 +1220,8 @@ fn recorded_clients(config: &str, scope: &str) -> Vec<String> {
 /// Steps 6 and 12: plain clients, built from the commit, run under `dagger run`. One makes
 /// Void calls and exports an image; another makes each kind of generated Core call and meets
 /// each kind of failure the client reports; the third connects to sockets and serves them;
-/// the last keeps a query through a lost reply to a keepalive probe.
+/// the fourth gives out credentials for a private registry and a private Git repository; the
+/// last keeps a query through a lost reply to a keepalive probe.
 async fn plain_clients(
     dag: &Query,
     cli: &Container,
@@ -1248,6 +1255,7 @@ async fn plain_clients(
     };
     let conformance = format!("ACCEPTANCE-CONFORMANCE-OK {engine}");
     let sockets = format!("ACCEPTANCE-SOCKETS-OK {engine}");
+    let credentials = format!("ACCEPTANCE-CREDENTIALS-OK {engine}");
     let keepalive = format!("ACCEPTANCE-KEEPALIVE-OK {engine}");
     tokio::try_join!(
         canary,
@@ -1262,6 +1270,12 @@ async fn plain_clients(
             "sockets",
             ContainerWithExecOpts::default(),
             &sockets
+        ),
+        client_run(
+            &client,
+            "credentials",
+            ContainerWithExecOpts::default(),
+            &credentials
         ),
         // iptables needs the network administration capability.
         client_run(

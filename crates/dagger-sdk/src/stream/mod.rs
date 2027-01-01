@@ -11,6 +11,7 @@
 //! and the process it reaches, running. Severing the call's own connection always ends it.
 
 mod protocol;
+mod registration;
 mod reverse;
 
 use std::future;
@@ -46,10 +47,14 @@ use crate::socket::SocketError;
 use crate::transport::{KEEPALIVE_IDLE, KEEPALIVE_INTERVAL, KEEPALIVE_PROBES};
 
 pub(crate) use protocol::{
-    CONNECTED_HEADER, ConnectionData, ListenRequest, Listening, connect_path, listen_path,
+    CONNECTED_HEADER, ConnectionData, CredentialReply, GitCredentialRequest,
+    RegistryCredentialRequest, connect_path,
 };
+#[cfg(test)]
+pub(crate) use protocol::{ListenRequest, Listening};
+pub(crate) use registration::Registration;
 use reverse::ReverseServer;
-pub(crate) use reverse::{Accepted, Finish, Pending};
+pub(crate) use reverse::{Accepted, Finish, Handler, Lookup, Pending};
 
 /// How much one stream may send before its reader takes some: what a stalled reader costs.
 const STREAM_WINDOW: u32 = 256 * 1024;
@@ -180,6 +185,12 @@ impl SessionStreams {
             .map_err(transport_error)?;
         Ok((channel, link))
     }
+}
+
+pub(crate) fn protocol_violation() -> SocketError {
+    SocketError::Transport(EngineConnectionError::new(
+        EngineConnectionErrorKind::Protocol,
+    ))
 }
 
 fn protocol_error(error: impl std::error::Error + Send + Sync + 'static) -> SocketError {

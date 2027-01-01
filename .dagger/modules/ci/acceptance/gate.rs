@@ -10,6 +10,7 @@ use dagger_generated::{
     QueryGreeterOpts,
 };
 
+use dagger_sdk::git_http_auth::{self, Credential};
 use dagger_sdk::socket;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -109,6 +110,12 @@ impl Gate {
     #[dagger(function)]
     pub fn answering(&self, greeting: String) -> Answering {
         Answering { greeting }
+    }
+
+    /// Returns a server that gives out the credential of one Git repository.
+    #[dagger(function)]
+    pub fn credentials(&self, url: String) -> Credentials {
+        Credentials { url }
     }
 
     /// Returns what a socket answers this module.
@@ -278,6 +285,37 @@ impl Answering {
                 connection.shutdown().await
             });
         }
+    }
+}
+
+/// A server of credentials, which the engine starts when it needs one.
+#[dagger_sdk::object]
+pub struct Credentials {
+    #[dagger(state)]
+    url: String,
+}
+
+#[dagger_sdk::methods]
+impl Credentials {
+    /// Answers requests for credentials until the engine stops the server.
+    #[dagger(function)]
+    pub async fn serve(
+        &self,
+        listener: dagger_sdk::SocketListener,
+    ) -> Result<(), dagger_sdk::ModuleError> {
+        let url = self.url.clone();
+        let _server = git_http_auth::serve(&listener, move |request| {
+            let allowed = request.url == url;
+            async move {
+                if allowed {
+                    Ok(Credential::new("app", "git-token"))
+                } else {
+                    Err("no credential for this repository".into())
+                }
+            }
+        })
+        .await?;
+        std::future::pending().await
     }
 }
 

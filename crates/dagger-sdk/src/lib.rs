@@ -54,6 +54,9 @@
 //! serve, and makes this process a server that they connect to, with no port of the host in
 //! either direction.
 //!
+//! The `registry_auth` and `git_http_auth` modules use the same connection to give the engine
+//! credentials for private registries and repositories when it needs them.
+//!
 //! # Typed execution failures
 //!
 //! Generated execution preserves the complete GraphQL response while projecting a
@@ -168,6 +171,7 @@ mod compatibility;
 mod config;
 mod connection;
 mod connector;
+mod credentials;
 mod diagnostic;
 mod discovery;
 mod errors;
@@ -242,8 +246,18 @@ pub mod __private {
 mod r#gen;
 
 #[cfg(feature = "gen")]
+pub mod git_http_auth;
+#[cfg(feature = "gen")]
+pub mod registry_auth;
+#[cfg(feature = "gen")]
 pub mod socket;
 // The functions take generated handles. The session still names the error.
+#[cfg(not(feature = "gen"))]
+#[allow(dead_code)]
+mod git_http_auth;
+#[cfg(not(feature = "gen"))]
+#[allow(dead_code)]
+mod registry_auth;
 #[cfg(not(feature = "gen"))]
 #[allow(dead_code)]
 mod socket;
@@ -369,6 +383,9 @@ mod test_support;
 
 #[cfg(test)]
 mod socket_tests;
+
+#[cfg(test)]
+mod credential_tests;
 
 #[cfg(test)]
 mod transport_foundation_tests;

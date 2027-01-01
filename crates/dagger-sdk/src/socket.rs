@@ -119,31 +119,31 @@
 
 use std::error::Error;
 use std::fmt;
-use std::future::{self, Future};
+use std::future::Future;
 use std::io;
 use std::pin::Pin;
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 use std::task::{Context, Poll, ready};
 use std::time::Duration;
 
 use futures::channel::mpsc;
-use futures::{FutureExt, StreamExt, stream};
+use futures::{FutureExt, StreamExt};
 use prost::bytes::{Buf, Bytes};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpListener;
 #[cfg(unix)]
 use tokio::net::UnixListener;
+use tokio::sync::Mutex;
 use tokio::sync::mpsc::UnboundedReceiver;
-use tokio::sync::{Mutex, oneshot};
-use tokio::task::{JoinHandle, JoinSet};
+use tokio::task::JoinSet;
 use tonic::Streaming;
 
-use crate::connection::{EngineConnectionError, EngineConnectionErrorKind};
+use crate::connection::EngineConnectionError;
 use crate::errors::QueryError;
 use crate::lifecycle::SessionHandle;
 use crate::stream::{
-    Accepted, CONNECTED_HEADER, Call, ConnectionData, Finish, Link, ListenRequest, Listening,
-    Pending, connect_path, listen_path,
+    Accepted, CONNECTED_HEADER, Call, ConnectionData, Finish, Handler, Link, Pending, Registration,
+    connect_path, protocol_violation,
 };
 #[cfg(feature = "gen")]
 use crate::{Socket, SocketListener};
@@ -251,12 +251,6 @@ impl From<QueryError> for SocketError {
 
 fn aborted(error: SocketError) -> io::Error {
     io::Error::new(io::ErrorKind::ConnectionAborted, error)
-}
-
-fn protocol_violation() -> SocketError {
-    SocketError::Transport(EngineConnectionError::new(
-        EngineConnectionErrorKind::Protocol,
-    ))
 }
 
 /// Opens a new connection to `socket`.
@@ -525,60 +519,11 @@ pub async fn listen(listener: &SocketListener) -> Result<Server, SocketError> {
 }
 
 pub(crate) async fn listen_id(session: &SessionHandle, id: &str) -> Result<Server, SocketError> {
-    register(session, id)
-        .await
-        .map_err(|error| session.stream_error(error))
-}
-
-async fn register(session: &SessionHandle, id: &str) -> Result<Server, SocketError> {
-    let streams = session.streams()?;
-    let reverse = streams.reverse().await?;
     let (pending, incoming) = tokio::sync::mpsc::unbounded_channel();
-    let route = reverse.route(id, pending)?;
-    let (release, released) = oneshot::channel::<()>();
-    let request = ListenRequest {
-        listener_id: id.to_owned(),
-        server_id: reverse.id().to_owned(),
-    };
-    // The engine keeps the registration for as long as this stream is open.
-    let requests = stream::once(future::ready(request))
-        .chain(stream::once(released).filter_map(|_| future::ready(None)));
-    let Call {
-        incoming: mut answers,
-        link,
-        ..
-    } = streams
-        .call::<_, Listening>(listen_path(), None, requests)
-        .await?;
-    match answers.message().await {
-        Ok(Some(_)) => {}
-        Ok(None) => return Err(protocol_violation()),
-        Err(status) => return Err(SocketError::from_status(status)),
-    }
-
-    let failure = Arc::new(OnceLock::new());
-    let registration = tokio::spawn({
-        let failure = Arc::clone(&failure);
-        async move {
-            let _link = link;
-            let outcome = match answers.message().await {
-                Ok(_) => Ok(()),
-                Err(status) => Err(SocketError::from_status(status)),
-            };
-            if let Err(error) = &outcome {
-                let _ = failure.set(error.clone());
-            }
-            // Ends `accept`, which then finds the failure already recorded.
-            drop(route);
-            outcome
-        }
-    });
+    let registration = Registration::open(session, id, Handler::Connections(pending)).await?;
     Ok(Server {
         incoming: Mutex::new(incoming),
-        release,
         registration,
-        failure,
-        session: session.clone(),
     })
 }
 
@@ -588,10 +533,7 @@ async fn register(session: &SessionHandle, id: &str) -> Result<Server, SocketErr
 /// waiting are refused.
 pub struct Server {
     incoming: Mutex<UnboundedReceiver<Pending>>,
-    release: oneshot::Sender<()>,
-    registration: JoinHandle<Result<(), SocketError>>,
-    failure: Arc<OnceLock<SocketError>>,
-    session: SessionHandle,
+    registration: Registration,
 }
 
 impl Server {
@@ -608,13 +550,11 @@ impl Server {
         let mut incoming = self.incoming.lock().await;
         while let Some(pending) = incoming.recv().await {
             if let Some(accepted) = pending.accept() {
-                return Ok(Connection::accepted(accepted, self.session.clone()));
+                let session = self.registration.session().clone();
+                return Ok(Connection::accepted(accepted, session));
             }
         }
-        let error = self.failure.get().cloned();
-        Err(self
-            .session
-            .stream_error(error.unwrap_or(SocketError::ListenerClosed)))
+        Err(self.registration.end())
     }
 
     /// Stops serving, and waits until the engine has released the listener.
@@ -627,12 +567,7 @@ impl Server {
     pub async fn close(self) -> Result<(), SocketError> {
         // Refuse the connections that wait, and those still arriving, before the release.
         drop(self.incoming);
-        drop(self.release);
-        match self.registration.await {
-            Ok(outcome) => outcome.map_err(|error| self.session.stream_error(error)),
-            // The runtime is shutting down.
-            Err(_) => Err(SocketError::ListenerClosed),
-        }
+        self.registration.close().await
     }
 }
 
@@ -640,7 +575,7 @@ impl fmt::Debug for Server {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("Server")
-            .field("serving", &!self.registration.is_finished())
+            .field("serving", &self.registration.is_serving())
             .finish_non_exhaustive()
     }
 }

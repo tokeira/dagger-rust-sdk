@@ -23,15 +23,16 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::oneshot;
 use tonic::body::Body;
 use tonic::codegen::{Service, http};
-use tonic::metadata::MetadataValue;
-use tonic::server::{Grpc, StreamingService};
+use tonic::metadata::{MetadataMap, MetadataValue};
+use tonic::server::{Grpc, StreamingService, UnaryService};
 use tonic::transport::Server;
 use tonic::{Code, Request, Response, Status, Streaming};
 use tonic_prost::ProstCodec;
 
 use super::protocol::{
-    CONNECT, CONNECTED_HEADER, ConnectionData, OBJECT_ID_HEADER, REVERSE_PATH, REVERSE_PROTOCOL,
-    SERVER_ID_HEADER,
+    CONNECT, CONNECTED_HEADER, ConnectionData, CredentialReply, GET_GIT_CREDENTIAL,
+    GET_REGISTRY_CREDENTIAL, GitCredentialRequest, OBJECT_ID_HEADER, REVERSE_PATH,
+    REVERSE_PROTOCOL, RegistryCredentialRequest, SERVER_ID_HEADER,
 };
 use super::{Link, STREAM_WINDOW, SessionStreams, Severable, transport_error};
 use crate::connection::{EngineConnectionError, EngineConnectionErrorKind};
@@ -120,11 +121,7 @@ impl ReverseServer {
     }
 
     /// Routes the calls for `listener_id` to `handler` until the returned route is dropped.
-    pub(crate) fn route(
-        &self,
-        listener_id: &str,
-        handler: UnboundedSender<Pending>,
-    ) -> Result<Route, SocketError> {
+    pub(crate) fn route(&self, listener_id: &str, handler: Handler) -> Result<Route, SocketError> {
         let mut handlers = self.handlers.lock();
         let Some(handlers) = handlers.as_mut() else {
             return Err(SocketError::Transport(EngineConnectionError::new(
@@ -145,13 +142,35 @@ impl ReverseServer {
     }
 }
 
+/// What serves one listener. A listener speaks one protocol, and a call in another one is
+/// refused.
+#[derive(Clone)]
+pub(crate) enum Handler {
+    Connections(UnboundedSender<Pending>),
+    RegistryCredentials(Lookup<RegistryCredentialRequest>),
+    GitCredentials(Lookup<GitCredentialRequest>),
+}
+
+/// Finds the credential for a request, or none to refuse it.
+pub(crate) type Lookup<M> =
+    Arc<dyn Fn(M) -> BoxFuture<'static, Option<CredentialReply>> + Send + Sync>;
+
 /// The served listeners, by ID; none once the connection has ended.
-struct Handlers(Mutex<Option<HashMap<String, UnboundedSender<Pending>>>>);
+struct Handlers(Mutex<Option<HashMap<String, Handler>>>);
 
 impl Handlers {
-    fn lock(&self) -> MutexGuard<'_, Option<HashMap<String, UnboundedSender<Pending>>>> {
+    fn lock(&self) -> MutexGuard<'_, Option<HashMap<String, Handler>>> {
         // Each critical section is one map operation, so a poisoned map is still whole.
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The handler of the one listener that a call names.
+    fn of(&self, metadata: &MetadataMap) -> Option<Handler> {
+        let mut ids = metadata.get_all(OBJECT_ID_HEADER).iter();
+        let (Some(id), None) = (ids.next(), ids.next()) else {
+            return None;
+        };
+        self.lock().as_ref()?.get(id.to_str().ok()?).cloned()
     }
 }
 
@@ -259,7 +278,7 @@ impl Stream for Replies {
     }
 }
 
-/// Serves `Socket.Connect` for the routed listeners.
+/// Serves the engine's calls for the routed listeners.
 #[derive(Clone)]
 struct ReverseService(Arc<Handlers>);
 
@@ -275,11 +294,21 @@ impl Service<http::Request<Body>> for ReverseService {
     fn call(&mut self, request: http::Request<Body>) -> Self::Future {
         let service = self.clone();
         async move {
-            if request.uri().path() != CONNECT {
-                return Ok(Status::unimplemented("unknown service").into_http());
-            }
-            let codec = ProstCodec::<ConnectionData, ConnectionData>::default();
-            Ok(Grpc::new(codec).streaming(service, request).await)
+            Ok(match request.uri().path() {
+                CONNECT => {
+                    let codec = ProstCodec::<ConnectionData, ConnectionData>::default();
+                    Grpc::new(codec).streaming(service, request).await
+                }
+                GET_REGISTRY_CREDENTIAL => {
+                    let codec = ProstCodec::<CredentialReply, RegistryCredentialRequest>::default();
+                    Grpc::new(codec).unary(service, request).await
+                }
+                GET_GIT_CREDENTIAL => {
+                    let codec = ProstCodec::<CredentialReply, GitCredentialRequest>::default();
+                    Grpc::new(codec).unary(service, request).await
+                }
+                _ => Status::unimplemented("unknown service").into_http(),
+            })
         }
         .boxed()
     }
@@ -295,21 +324,58 @@ impl StreamingService<ConnectionData> for ReverseService {
     }
 }
 
+impl UnaryService<RegistryCredentialRequest> for ReverseService {
+    type Response = CredentialReply;
+    type Future = BoxFuture<'static, Result<Response<CredentialReply>, Status>>;
+
+    fn call(&mut self, request: Request<RegistryCredentialRequest>) -> Self::Future {
+        match self.0.of(request.metadata()) {
+            Some(Handler::RegistryCredentials(lookup)) => answer(&lookup, request),
+            _ => unserved("ContainerRegistryAuth"),
+        }
+    }
+}
+
+impl UnaryService<GitCredentialRequest> for ReverseService {
+    type Response = CredentialReply;
+    type Future = BoxFuture<'static, Result<Response<CredentialReply>, Status>>;
+
+    fn call(&mut self, request: Request<GitCredentialRequest>) -> Self::Future {
+        match self.0.of(request.metadata()) {
+            Some(Handler::GitCredentials(lookup)) => answer(&lookup, request),
+            _ => unserved("GitHTTPAuth"),
+        }
+    }
+}
+
+/// Runs the lookup until it answers, or until the engine gives up, which drops it.
+fn answer<M>(
+    lookup: &Lookup<M>,
+    request: Request<M>,
+) -> BoxFuture<'static, Result<Response<CredentialReply>, Status>> {
+    let credential = lookup(request.into_inner());
+    async move {
+        let credential = credential.await;
+        // The reason stays here, because it can name what the application keeps secret.
+        let refused = || Status::permission_denied("credential lookup failed");
+        credential.map(Response::new).ok_or_else(refused)
+    }
+    .boxed()
+}
+
+fn unserved<T: Send + 'static>(service: &str) -> BoxFuture<'static, Result<T, Status>> {
+    let status = Status::unimplemented(format!("listener does not serve {service}"));
+    std::future::ready(Err(status)).boxed()
+}
+
 impl ReverseService {
     fn connect(
         &self,
         request: Request<Streaming<ConnectionData>>,
     ) -> Result<Response<Replies>, Status> {
-        let mut ids = request.metadata().get_all(OBJECT_ID_HEADER).iter();
-        let handler = match (ids.next().map(|id| id.to_str()), ids.next()) {
-            (Some(Ok(id)), None) => self
-                .0
-                .lock()
-                .as_ref()
-                .and_then(|handlers| handlers.get(id).cloned()),
-            _ => None,
+        let Some(Handler::Connections(handler)) = self.0.of(request.metadata()) else {
+            return Err(Status::unavailable("native socket: no server"));
         };
-        let handler = handler.ok_or_else(|| Status::unavailable("native socket: no server"))?;
 
         // Without a buffer, a writer waits for the engine to take what it wrote before.
         let (outgoing, replies) = mpsc::channel(0);

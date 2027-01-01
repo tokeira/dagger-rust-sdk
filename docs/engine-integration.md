@@ -170,7 +170,8 @@ Git workspace:
    `dagger-module.toml`, and seals the SDK content. The module's `Cargo.toml` depends on
    `<commit>`.
 3. Author exports that take and return Core types: objects, enums, and scalars, with
-   defaults, an agent function, a collection, and an object that serves a socket. Author
+   defaults, an agent function, a collection, an object that serves a socket, and one
+   that gives out credentials. Author
    exports that call a Dang module in the workspace as well, and an object that keeps that
    module's object and enum in private state. The Dang module has a constructor with an optional argument, a
    function with a required and an optional argument, an object of its own with fields,
@@ -203,11 +204,14 @@ Git workspace:
    item flag selects which items `dagger check` runs a check for. A second module, whose
    main object is a collection keyed by an enum, answers the same operations. The engine
    starts the module's socket server for a container, which reaches it by port and by Unix
-   socket, and for the module itself.
+   socket, and for the module itself. It reads a private Git repository with a credential
+   from the module's other server.
 6. Plain clients built against the commit's crates run under `dagger run`. One makes
    Void calls and exports an image; another makes each kind of generated Core call and
    meets each kind of failure the client reports; the third connects to the sockets of a
-   service and of processes, serves sockets to containers, and forwards a local port.
+   service and of processes, serves sockets to containers, and forwards a local port;
+   the fourth publishes to a private registry, pulls from it, and reads a private Git
+   repository with credentials that it gives out.
 7. A Cargo package that is not a module gets two clients with
    `dagger module client add`, run in its directory: one of a Dang module in the
    workspace, which has a type with an acronym in its name, and one of the Dang module

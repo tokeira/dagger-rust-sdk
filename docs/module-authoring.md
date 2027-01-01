@@ -248,6 +248,44 @@ argument, so what the server needs to know is kept in the object's state.
 A function can also take a `Socket` and connect to it with `socket::dial`. The
 documentation of `dagger_sdk::socket` describes connections and how they end.
 
+`serve` can give out registry or Git credentials instead, so that a module exchanges a
+secret for a short-lived token only when the engine needs one:
+
+```rust
+use dagger_sdk::git_http_auth::{self, Credential};
+use dagger_sdk::{ModuleError, SocketListener};
+
+#[dagger_sdk::object]
+pub(crate) struct Credentials {
+    #[dagger(state)]
+    url: String,
+}
+
+#[dagger_sdk::methods]
+impl Credentials {
+    #[dagger(function)]
+    async fn serve(&self, listener: SocketListener) -> Result<(), ModuleError> {
+        let url = self.url.clone();
+        let _server = git_http_auth::serve(&listener, move |request| {
+            let allowed = request.url == url;
+            async move {
+                if !allowed {
+                    return Err("no credential for this repository".into());
+                }
+                Ok(Credential::new("x-access-token", short_lived_token().await?))
+            }
+        })
+        .await?;
+        // The engine stops this function when nothing uses the socket.
+        std::future::pending().await
+    }
+}
+```
+
+A caller passes the object's socket on, as in
+`query.git_http_auth_provider(credentials.as_socket())`. The documentation of
+`dagger_sdk::registry_auth` and `dagger_sdk::git_http_auth` says when the engine asks.
+
 ### Dependencies
 
 A module calls another module through typed bindings that `dagger generate` writes into

@@ -66,8 +66,10 @@ connect
 connect_with
 enum_type
 generated::*
+git_http_auth
 interface
 methods
 object
+registry_auth
 scalar
 socket

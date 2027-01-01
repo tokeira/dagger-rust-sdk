@@ -65,7 +65,7 @@ async fn next(replies: &mut Streaming<ConnectionData>) -> Option<ConnectionData>
     within(replies.message()).await.expect("no abort")
 }
 
-async fn within<T>(future: impl Future<Output = T>) -> T {
+pub(crate) async fn within<T>(future: impl Future<Output = T>) -> T {
     tokio::time::timeout(PATIENCE, future)
         .await
         .expect("the operation should have finished")
@@ -73,13 +73,13 @@ async fn within<T>(future: impl Future<Output = T>) -> T {
 
 /// A session that answers `Socket.Connect` with `handler` and routes listeners.
 #[derive(Clone)]
-struct Engine {
+pub(crate) struct Engine {
     handler: Arc<Handler>,
     port: u16,
     /// The reversed connections, by the server ID the fixture gave each.
     reversed: Arc<Mutex<HashMap<String, Channel>>>,
     /// The channel that serves each registered listener.
-    listeners: Arc<Mutex<HashMap<String, Channel>>>,
+    pub(crate) listeners: Arc<Mutex<HashMap<String, Channel>>>,
     /// Severs the reversed connections opened so far.
     cut: Arc<Mutex<Vec<oneshot::Sender<()>>>>,
     /// How long the fixture leaves the byte unread that ends the upgrade.
@@ -116,7 +116,7 @@ impl Engine {
         engine
     }
 
-    async fn idle() -> Self {
+    pub(crate) async fn idle() -> Self {
         Self::start(|_, _| async { Err(Status::unavailable("nothing to connect to")) }).await
     }
 
@@ -197,7 +197,7 @@ impl Engine {
     }
 
     /// Opens a connection to `listener` as the engine does for a client.
-    async fn connect(
+    pub(crate) async fn connect(
         &self,
         listener: &str,
     ) -> Result<(mpsc::Sender<ConnectionData>, Streaming<ConnectionData>), Status> {
@@ -206,7 +206,7 @@ impl Engine {
         connect_on(channel, listener).await
     }
 
-    fn session(&self) -> SessionHandle {
+    pub(crate) fn session(&self) -> SessionHandle {
         let token = SecretString::new("test-token").expect("non-empty");
         let connection = ReqwestLoopbackFactory
             .loopback(
@@ -391,7 +391,7 @@ fn socket_error(error: &io::Error) -> &SocketError {
         .expect("a socket error")
 }
 
-fn assert_status(error: &SocketError, expected: Code, text: &str) {
+pub(crate) fn assert_status(error: &SocketError, expected: Code, text: &str) {
     let SocketError::Status { code, message } = error else {
         panic!("expected a status, got {error:?}");
     };

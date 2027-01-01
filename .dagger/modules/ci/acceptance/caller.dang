@@ -21,4 +21,23 @@ type Caller {
       .withExec(["sh", "-ec", script])
       .stdout + gate.ask(server)
   }
+
+  """
+  Reads a private Git repository with a credential that the gate module gives out.
+  """
+  pub fetch: String! {
+    let script = "git init -q -b main /work; cd /work; echo private > file; git add file; git -c user.name=a -c user.email=a@localhost commit -q -m file; git clone -q --bare /work /srv/app.git; git -C /srv/app.git update-server-info"
+    let server = container
+      .from("alpine:3.22")
+      .withExec(["apk", "add", "-q", "git", "busybox-extras"])
+      .withExec(["sh", "-ec", script])
+      .withNewFile("/httpd.conf", "/:app:git-token\n")
+      .withExposedPort(80)
+      .withDefaultArgs(["httpd", "-f", "-h", "/srv", "-c", "/httpd.conf"])
+      .asService
+    let url = "http://" + server.hostname + "/app.git"
+    let provider = gitHttpAuthProvider(gate.credentials(url).asSocket)
+    git(url, experimentalServiceHost: server, httpAuthProvider: provider)
+      .branch("main").tree.file("file").contents
+  }
 }

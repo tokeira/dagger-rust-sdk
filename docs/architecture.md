@@ -182,6 +182,11 @@ earlier than that can break the connection. Its flow-control window as a whole i
 than any number of streams can fill, so a connection that the application does not read
 holds back only its own sender.
 
+The engine asks for registry and Git credentials on the same connection, as unary calls to
+the listener that the provider was made from. A server answers one kind of request: a
+listener that accepts connections refuses credential requests, and the reverse. The engine
+learns that a lookup failed and not why, because the reason could contain a secret.
+
 Every connection and server holds a lease on the session, as generated handles do, and
 closing the client ends them all before the session itself closes. A caller-supplied
 `EngineConnection` carries GraphQL alone, so sockets report that they are unsupported.

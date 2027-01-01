@@ -114,6 +114,7 @@ installation and application usage.
 | --- | --- |
 | Client API | Generated Core types and raw GraphQL over one owned asynchronous session |
 | Sockets | Live connections to services, processes, and host sockets, and from containers to the program that runs them |
+| Credentials | Registry and Git credentials that the program looks up when the engine needs them |
 | Connection safety | Engine floor and API-view checks, checksum-verified CLI downloads, loopback-only authenticated transport, and credential-safe diagnostics |
 | Module support | Typed authoring attributes, descriptor generation, registration, dispatch, cancellation, and single-result publication |
 | Module clients | `dagger module client add` gives a Cargo package a typed client for each module it names, on the package's own session, and gives a module its dependencies |
@@ -359,6 +360,35 @@ The whole program is
 also covers connecting to a service or a process, and giving a socket a local port. A
 module's object can serve a socket too, as
 [`docs/module-authoring.md`](docs/module-authoring.md#sockets) describes.
+
+## Private registries and repositories
+
+A program can use a private registry without putting its password in the pipeline. The
+engine asks the program for a credential when the registry demands one, and the program
+looks it up then:
+
+```rust
+let listener = query.socket_listener().await?;
+let server = registry_auth::serve(&listener, |request| async move {
+    if request.host != "registry.example.com" || request.push {
+        return Err("no credential for this registry".into());
+    }
+    Ok(Credential::new("ci", short_lived_token().await?))
+})
+.await?;
+
+let provider = query.container_registry_auth_provider(listener.socket());
+let options = ContainerFromOpts::default().with_registry_auth_provider(provider.into());
+let image = query
+    .container()
+    .from_opts("registry.example.com/team/base:v1", &options);
+```
+
+Publishing takes the same provider. The
+[`registry_auth` module's documentation](https://docs.rs/tokeira-dagger-sdk/latest/dagger_sdk/registry_auth/)
+has the whole program, and
+[`git_http_auth`](https://docs.rs/tokeira-dagger-sdk/latest/dagger_sdk/git_http_auth/) does
+the same for Git over HTTP.
 
 ## Engine compatibility
 
