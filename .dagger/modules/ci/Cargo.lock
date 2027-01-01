@@ -33,12 +33,6 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "base64"
-version = "0.21.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d297deb1925b89f2ccc13d7635fa0714f12c87adce1c75356b39ca9b7178567"
-
-[[package]]
-name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
@@ -1412,11 +1406,11 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokeira-dagger-sdk"
-version = "0.9.0"
-source = "git+https://github.com/tokeira/dagger-rust-sdk?rev=55f99afe06e6a0d338d11d19636d71268023b639#55f99afe06e6a0d338d11d19636d71268023b639"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ffaf95e1ebcc52b8c8aa6c832e20f111325fff72d5a3ff6200d31e728a598330"
 dependencies = [
  "async-trait",
- "base64 0.21.7",
  "dirs",
  "flate2",
  "futures",
@@ -1442,8 +1436,9 @@ dependencies = [
 
 [[package]]
 name = "tokeira-dagger-sdk-macros"
-version = "0.9.0"
-source = "git+https://github.com/tokeira/dagger-rust-sdk?rev=55f99afe06e6a0d338d11d19636d71268023b639#55f99afe06e6a0d338d11d19636d71268023b639"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f1f2ddaacf77d9f5b31070e60e2feb41cc099ffcc5f5b52c3a876d3428f0c804"
 dependencies = [
  "proc-macro2",
  "quote",

@@ -2,4 +2,4 @@ name = "ci"
 engineVersion = "v1.0.1"
 
 [runtime]
-  source = "github.com/tokeira/dagger-rust-sdk/runtime@55f99afe06e6a0d338d11d19636d71268023b639"
+  source = "github.com/tokeira/dagger-rust-sdk/runtime@v0.10.0"
