@@ -647,23 +647,16 @@ fn compatibility_falls_back_to_the_release_when_the_view_field_is_unknown() {
                 json!({ "version": version }),
             ))),
         );
-        let error = futures::executor::block_on(validator.validate(&connection, false))
-            .expect_err("a release alone never proves the view");
+        let error = compatibility_error(
+            futures::executor::block_on(validator.validate(&connection, false))
+                .expect_err("a release alone never proves the view"),
+        );
         assert_eq!(error.kind(), kind);
         assert_eq!(error.evidence_gap(), gap);
         assert_eq!(connection.queries(), 2);
         let waived = futures::executor::block_on(validator.validate(&connection, true));
         assert_eq!(waived.is_ok(), kind == CompatibilityErrorKind::Unverified);
     }
-
-    let connection = QueryScriptedConnection::new(rejected.clone(), Some(rejected));
-    let error = futures::executor::block_on(validator.validate(&connection, false))
-        .expect_err("no identity is unverified");
-    assert_eq!(
-        error.evidence_gap(),
-        Some(CompatibilityEvidenceGap::GraphQl)
-    );
-    assert!(futures::executor::block_on(validator.validate(&connection, true)).is_ok());
 
     let connection = QueryScriptedConnection::new(
         RawResponse::new(ResponseData::Value(json!({
@@ -674,6 +667,114 @@ fn compatibility_falls_back_to_the_release_when_the_view_field_is_unknown() {
     );
     assert!(futures::executor::block_on(validator.validate(&connection, false)).is_ok());
     assert_eq!(connection.queries(), 1, "a full statement needs one query");
+}
+
+/// The compatibility failure a validation reported, when it reported one.
+fn compatibility_error(error: ConnectError) -> CompatibilityError {
+    let ConnectError::Compatibility(error) = error else {
+        panic!("expected a compatibility failure, got {error:?}");
+    };
+    error
+}
+
+// An engine that cannot load the session's workspace answers every request with the
+// reason, as a completed response or with an HTTP error status. Neither is evidence about
+// its release, and a waiver of missing evidence does not make it serve the session.
+#[test]
+fn an_engine_that_cannot_serve_the_session_is_reported_in_its_own_words() {
+    const REASON: &str = "loading workspace: dagger.toml: expected a value at line 3";
+    let validator = CompatibilityValidator::exact().expect("generated target is valid");
+    let refusal = RawResponse::new(ResponseData::Absent).with_errors(vec![
+        GraphQlError::new(REASON),
+        GraphQlError::new("a later error"),
+    ]);
+    let replies = [
+        ("a completed response", Ok(refusal.clone())),
+        (
+            "an HTTP error status",
+            Err(EngineConnectionError::with_http_response(
+                500,
+                Some(refusal.clone()),
+            )),
+        ),
+    ];
+    for (name, reply) in replies {
+        for allow_unverified in [false, true] {
+            let connection = StaticResponseConnection(reply.clone());
+            let error =
+                futures::executor::block_on(validator.validate(&connection, allow_unverified))
+                    .expect_err(name);
+            assert_eq!(
+                error.to_string(),
+                "the Dagger engine could not serve the session",
+                "{name}"
+            );
+            assert_eq!(
+                error.source().map(ToString::to_string).as_deref(),
+                Some(REASON),
+                "{name}"
+            );
+            let ConnectError::SessionRefused(refused) = error else {
+                panic!("{name}: expected a refusal, got {error:?}");
+            };
+            assert_eq!(refused.message(), REASON, "{name}");
+            assert_eq!(refused.response(), &refusal, "{name}");
+            assert!(!format!("{refused:?}").contains(REASON), "{name}");
+        }
+    }
+}
+
+// Without GraphQL errors an HTTP error status says only that the request failed, so it
+// stays a gap in the evidence, with the connection's own failure behind it.
+#[test]
+fn an_http_failure_without_graphql_errors_stays_unverified() {
+    let validator = CompatibilityValidator::exact().expect("generated target is valid");
+    for response in [None, Some(RawResponse::new(ResponseData::Null))] {
+        let connection = StaticResponseConnection(Err(EngineConnectionError::with_http_response(
+            503, response,
+        )));
+        let error = compatibility_error(
+            futures::executor::block_on(validator.validate(&connection, false))
+                .expect_err("the engine stated nothing"),
+        );
+        assert_eq!(error.kind(), CompatibilityErrorKind::Unverified);
+        assert_eq!(
+            error.evidence_gap(),
+            Some(CompatibilityEvidenceGap::Transport)
+        );
+        let cause = error
+            .source()
+            .and_then(|source| source.downcast_ref::<EngineConnectionError>())
+            .expect("the connection's failure is the source");
+        assert_eq!(cause.http_status(), Some(503));
+        assert!(futures::executor::block_on(validator.validate(&connection, true)).is_ok());
+    }
+}
+
+// The engine rejects an unknown field with an HTTP error status, and the release alone
+// still identifies an engine that is too old.
+#[test]
+fn an_unknown_view_field_in_an_http_failure_falls_back_to_the_release() {
+    let validator = CompatibilityValidator::exact().expect("generated target is valid");
+    let connection = QueryScriptedConnection::answering(
+        Err(EngineConnectionError::with_http_response(
+            422,
+            Some(
+                RawResponse::new(ResponseData::Absent).with_errors(vec![GraphQlError::new(
+                    "Cannot query field \"__schemaVersion\" on type \"Query\".",
+                )]),
+            ),
+        )),
+        Some(RawResponse::new(ResponseData::Value(
+            json!({ "version": "v1.0.0-beta.21+abcdef12" }),
+        ))),
+    );
+    let error = compatibility_error(
+        futures::executor::block_on(validator.validate(&connection, false))
+            .expect_err("the engine is older than the target"),
+    );
+    assert_eq!(error.kind(), CompatibilityErrorKind::EngineTooOld);
+    assert_eq!(connection.queries(), 2);
 }
 
 #[test]
@@ -776,13 +877,20 @@ struct StaticResponseConnection(Result<RawResponse, EngineConnectionError>);
 
 /// Answers the combined identity query and the release-only query separately.
 struct QueryScriptedConnection {
-    combined: RawResponse,
+    combined: Result<RawResponse, EngineConnectionError>,
     release_only: Option<RawResponse>,
     queries: Mutex<usize>,
 }
 
 impl QueryScriptedConnection {
     fn new(combined: RawResponse, release_only: Option<RawResponse>) -> Self {
+        Self::answering(Ok(combined), release_only)
+    }
+
+    fn answering(
+        combined: Result<RawResponse, EngineConnectionError>,
+        release_only: Option<RawResponse>,
+    ) -> Self {
         Self {
             combined,
             release_only,
@@ -800,7 +908,7 @@ impl EngineConnection for QueryScriptedConnection {
     async fn execute(&self, request: RawRequest) -> Result<RawResponse, EngineConnectionError> {
         *self.queries.lock().expect("query counter is not poisoned") += 1;
         if request.query().contains("__schemaVersion") {
-            return Ok(self.combined.clone());
+            return self.combined.clone();
         }
         self.release_only
             .clone()

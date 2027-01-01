@@ -53,6 +53,7 @@ RequestError
 ResponseData
 ResponseDecodingError
 ResponseDecodingErrorKind
+SessionRefusedError
 SessionStartupError
 SessionStartupErrorKind
 ShutdownError

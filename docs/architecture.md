@@ -181,7 +181,9 @@ idempotent abort operation remains the no-runtime backstop.
 guards, credentials, Reqwest values, propagators, compatibility probes, clocks, and
 fixture controls are private. Public errors expose safe semantic coordinates and typed
 inspection methods; ordinary `Display` and `Debug` do not interpolate URLs, paths,
-tokens, response bodies, command output, or opaque callback text.
+tokens, response bodies, command output, or opaque callback text. Two errors are the
+engine's own message and display it: `ExecError`, and `SessionRefusedError`, which an
+engine that cannot load a session's workspace gives when a client connects.
 
 The stable surface is fenced by a normalized API manifest, compile-pass and
 compile-fail fixtures, denied rustdoc warnings, source-policy tests, deterministic

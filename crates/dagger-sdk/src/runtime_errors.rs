@@ -2,8 +2,8 @@
 //!
 //! Internal adapters retain third-party causes, raw responses, diagnostics, and
 //! command output at typed inspection boundaries. `Display` and `Debug` expose only
-//! stable semantic coordinates, except for the engine-authored execution message which
-//! is the public domain error itself.
+//! stable semantic coordinates, except for an engine-authored execution or refusal
+//! message, which is the public domain error itself.
 
 use std::error::Error;
 use std::fmt;
@@ -12,7 +12,7 @@ use std::sync::Arc;
 use semver::Version;
 use serde_json::{Map, Value};
 
-use crate::graphql::RawResponse;
+use crate::graphql::{GraphQlError, RawResponse};
 
 type SharedError = Arc<dyn Error + Send + Sync + 'static>;
 
@@ -213,7 +213,9 @@ impl Error for SessionStartupError {
 pub enum CompatibilityEvidenceGap {
     /// The compatibility request did not complete.
     Transport,
-    /// The engine returned GraphQL errors.
+    /// The engine returned GraphQL errors. Connecting reports those as the engine's own
+    /// refusal, [`SessionRefusedError`], so the runtime validator does not currently
+    /// report this gap.
     GraphQl,
     /// The response data had an unexpected shape.
     ResponseShape,
@@ -430,6 +432,54 @@ impl Error for CompatibilityError {
             .map(|source| source as &(dyn Error + 'static))
     }
 }
+
+/// The engine's refusal to serve a session, in its own words.
+///
+/// An engine that cannot load a session's workspace, as when its `dagger.toml` is
+/// invalid, answers every request with the reason, the SDK's first one included.
+/// `Display` is that reason. The complete response is an opt-in inspection field.
+#[derive(Clone)]
+pub struct SessionRefusedError {
+    response: Arc<RawResponse>,
+}
+
+impl SessionRefusedError {
+    pub(crate) fn new(response: RawResponse) -> Self {
+        Self {
+            response: Arc::new(response),
+        }
+    }
+
+    /// Returns the engine-authored message of the response's first error.
+    pub fn message(&self) -> &str {
+        self.response
+            .errors()
+            .first()
+            .map_or("the engine gave no reason", GraphQlError::message)
+    }
+
+    /// Returns the complete response, with every error the engine reported.
+    pub fn response(&self) -> &RawResponse {
+        &self.response
+    }
+}
+
+impl fmt::Display for SessionRefusedError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.message())
+    }
+}
+
+impl fmt::Debug for SessionRefusedError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("SessionRefusedError")
+            .field("error_count", &self.response.errors().len())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Error for SessionRefusedError {}
 
 /// One deterministic failure category observed while releasing a CLI session.
 #[non_exhaustive]

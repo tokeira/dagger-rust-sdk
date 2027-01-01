@@ -14,7 +14,7 @@ use std::time::Duration;
 use crate::connection::EngineConnectionError;
 use crate::graphql::RawResponse;
 use crate::runtime_errors::{
-    CompatibilityError, ExecError, ProvisioningError, SessionStartupError,
+    CompatibilityError, ExecError, ProvisioningError, SessionRefusedError, SessionStartupError,
 };
 
 type SharedError = Arc<dyn Error + Send + Sync + 'static>;
@@ -663,6 +663,11 @@ pub enum ConnectError {
     SessionStartup(SessionStartupError),
     /// The implicit engine could not prove the SDK's exact runtime target.
     Compatibility(CompatibilityError),
+    /// The engine answered the SDK's first request with errors: it cannot serve this
+    /// session, as when the workspace's `dagger.toml` does not load.
+    ///
+    /// The source is the [`SessionRefusedError`], whose message is the engine's.
+    SessionRefused(SessionRefusedError),
 }
 
 impl fmt::Display for ConnectError {
@@ -678,6 +683,7 @@ impl fmt::Display for ConnectError {
             Self::Provisioning(_) => "the Dagger CLI could not be provisioned",
             Self::SessionStartup(_) => "the Dagger CLI session could not be started",
             Self::Compatibility(_) => "the Dagger engine is not compatible with this SDK build",
+            Self::SessionRefused(_) => "the Dagger engine could not serve the session",
         })
     }
 }
@@ -707,6 +713,10 @@ impl fmt::Debug for ConnectError {
             Self::Compatibility(error) => {
                 formatter.debug_tuple("Compatibility").field(error).finish()
             }
+            Self::SessionRefused(error) => formatter
+                .debug_tuple("SessionRefused")
+                .field(error)
+                .finish(),
         }
     }
 }
@@ -723,6 +733,7 @@ impl Error for ConnectError {
             Self::Provisioning(error) => Some(error),
             Self::SessionStartup(error) => Some(error),
             Self::Compatibility(error) => Some(error),
+            Self::SessionRefused(error) => Some(error),
             Self::StartupTimeout { .. } => None,
         }
     }

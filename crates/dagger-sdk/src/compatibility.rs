@@ -7,6 +7,10 @@
 //! major version and another view are each a known mismatch. They are decided before
 //! any provenance evidence, so a known mismatch is never weakened into the explicit
 //! escape hatch for genuinely unprovable provenance.
+//!
+//! The question is also a session's first request, so an engine that cannot serve the
+//! session at all says so here. That is the engine's own failure, not evidence about its
+//! release, and is reported in its own words.
 
 use std::cmp::Ordering;
 use std::sync::Arc;
@@ -15,10 +19,11 @@ use semver::Version;
 use serde_json::Value;
 
 use crate::connection::EngineConnection;
+use crate::errors::ConnectError;
 use crate::graphql::{RawRequest, RawResponse, ResponseData};
 use crate::runtime_errors::{
     CompatibilityError, CompatibilityErrorKind, CompatibilityEvidenceGap, CompatibilityTarget,
-    ObservedIdentity,
+    ObservedIdentity, SessionRefusedError,
 };
 use crate::target::{ExactTarget, exact_target};
 
@@ -59,16 +64,16 @@ impl CompatibilityValidator {
         &self,
         connection: &C,
         allow_unverified: bool,
-    ) -> Result<(), CompatibilityError>
+    ) -> Result<(), ConnectError>
     where
         C: EngineConnection + ?Sized,
     {
         let result = match self.statement(connection).await {
-            Ok(statement) => self.check(statement),
+            Ok(statement) => self.check(statement).map_err(ConnectError::Compatibility),
             Err(error) => Err(error),
         };
         match result {
-            Err(error)
+            Err(ConnectError::Compatibility(error))
                 if error.kind() == CompatibilityErrorKind::Unverified && allow_unverified =>
             {
                 Ok(())
@@ -77,7 +82,7 @@ impl CompatibilityValidator {
         }
     }
 
-    async fn statement<C>(&self, connection: &C) -> Result<Statement, CompatibilityError>
+    async fn statement<C>(&self, connection: &C) -> Result<Statement, ConnectError>
     where
         C: EngineConnection + ?Sized,
     {
@@ -89,31 +94,26 @@ impl CompatibilityValidator {
         if response.errors().is_empty() {
             return Ok(Statement::read(response.data(), false));
         }
-        Err(self.unverified(
-            CompatibilityEvidenceGap::GraphQl,
-            ObservedIdentity::default(),
-            None,
-        ))
+        // Every engine has the release field, so these errors are not about the query.
+        Err(ConnectError::SessionRefused(SessionRefusedError::new(
+            response,
+        )))
     }
 
-    async fn execute<C>(
-        &self,
-        connection: &C,
-        query: &str,
-    ) -> Result<RawResponse, CompatibilityError>
+    async fn execute<C>(&self, connection: &C, query: &str) -> Result<RawResponse, ConnectError>
     where
         C: EngineConnection + ?Sized,
     {
-        connection
-            .execute(RawRequest::new(query))
-            .await
-            .map_err(|error| {
-                self.unverified(
+        match connection.execute(RawRequest::new(query)).await {
+            Ok(response) => Ok(response),
+            Err(error) => error.into_graphql_errors().map_err(|error| {
+                ConnectError::Compatibility(self.unverified(
                     CompatibilityEvidenceGap::Transport,
                     ObservedIdentity::default(),
                     Some(Arc::new(error)),
-                )
-            })
+                ))
+            }),
+        }
     }
 
     /// Decides one engine statement: known mismatches first, then evidence gaps.

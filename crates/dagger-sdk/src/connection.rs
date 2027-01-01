@@ -110,6 +110,23 @@ impl EngineConnectionError {
     pub const fn raw_response(&self) -> Option<&RawResponse> {
         self.response.as_ref()
     }
+
+    /// Takes the GraphQL errors the engine sent with an unsuccessful HTTP status, or
+    /// gives the failure back when it sent none.
+    ///
+    /// An engine that fails before it can run a query, as when a session's workspace does
+    /// not load, answers with an HTTP error status and the GraphQL body a completed
+    /// request would have had. `getCustomError` in Dagger's Go SDK reads that body as it
+    /// reads any other response with errors, and so do this crate's callers.
+    pub(crate) fn into_graphql_errors(mut self) -> Result<RawResponse, Self> {
+        match self.response.take() {
+            Some(response) if !response.errors().is_empty() => Ok(response),
+            response => {
+                self.response = response;
+                Err(self)
+            }
+        }
+    }
 }
 
 impl fmt::Display for EngineConnectionError {

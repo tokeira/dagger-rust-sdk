@@ -108,8 +108,7 @@ impl Connector for DefaultConnector {
                 let validator = CompatibilityValidator::exact()?;
                 validator
                     .validate(&connection, request.allow_unverified_compatibility)
-                    .await
-                    .map_err(ConnectError::Compatibility)?;
+                    .await?;
                 Ok(Box::new(connection))
             }
             ConnectionRequest::NewCli { source, request } => connect_new_cli(source, request).await,
@@ -186,7 +185,7 @@ async fn connect_new_cli(
     let validator = CompatibilityValidator::exact()?;
     if let Err(error) = validator.validate(&transport, allow_unverified).await {
         started.rollback().await;
-        return Err(ConnectError::Compatibility(error));
+        return Err(error);
     }
     let (_, resources) = started.transfer();
     Ok(Box::new(OwnedCliConnection::new(transport, resources)))

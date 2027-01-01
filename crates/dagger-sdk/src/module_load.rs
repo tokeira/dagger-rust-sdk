@@ -14,8 +14,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use tokio::sync::watch;
 
-use crate::errors::{ModuleClientError, ModuleClientErrorKind, QueryError, RequestError};
-use crate::graphql::{GraphQlError, RawResponse};
+use crate::errors::{ModuleClientError, ModuleClientErrorKind, QueryError};
+use crate::graphql::GraphQlError;
 
 /// The module a generated client's requests need the engine to serve first.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
@@ -73,16 +73,13 @@ impl ModuleRequirement {
 }
 
 /// Whether `error` carries the engine's validation error for a field the schema lacks.
-///
-/// The engine reports it in the response's error list, or in the body of an
-/// unsuccessful HTTP response.
 fn is_missing_field(error: &QueryError) -> bool {
-    let response: Option<&RawResponse> = match error {
-        QueryError::GraphQl { response } | QueryError::Exec { response, .. } => Some(response),
-        QueryError::Request(RequestError::Connection(connection)) => connection.raw_response(),
-        _ => None,
-    };
-    response.is_some_and(|response| response.errors().iter().any(is_missing_field_error))
+    match error {
+        QueryError::GraphQl { response } | QueryError::Exec { response, .. } => {
+            response.errors().iter().any(is_missing_field_error)
+        }
+        _ => false,
+    }
 }
 
 /// The validation error for an unknown field, as `missingFieldError` in Dagger's Go SDK

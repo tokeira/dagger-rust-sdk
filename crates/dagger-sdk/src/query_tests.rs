@@ -7,8 +7,9 @@ use async_trait::async_trait;
 use proptest::prelude::*;
 
 use crate::config::ClientConfig;
-use crate::connection::{EngineConnection, EngineConnectionError};
-use crate::graphql::{RawRequest, RawResponse, ResponseData};
+use crate::connection::{EngineConnection, EngineConnectionError, EngineConnectionErrorKind};
+use crate::errors::{QueryError, RequestError};
+use crate::graphql::{GraphQlError, RawRequest, RawResponse, ResponseData};
 use crate::test_support::proptest_config;
 
 #[derive(Clone, Default)]
@@ -53,7 +54,23 @@ impl EngineConnection for QueryProbe {
     fn abort(&self) {}
 }
 
-async fn client_with(probe: QueryProbe) -> crate::Client {
+/// Answers every request alike.
+struct StaticReply(Result<RawResponse, EngineConnectionError>);
+
+#[async_trait]
+impl EngineConnection for StaticReply {
+    async fn execute(&self, _request: RawRequest) -> Result<RawResponse, EngineConnectionError> {
+        self.0.clone()
+    }
+
+    async fn close(&self) -> Result<(), EngineConnectionError> {
+        Ok(())
+    }
+
+    fn abort(&self) {}
+}
+
+async fn client_with(probe: impl EngineConnection) -> crate::Client {
     let config = ClientConfig::builder()
         .connection(Box::new(probe))
         .build()
@@ -61,6 +78,80 @@ async fn client_with(probe: QueryProbe) -> crate::Client {
     crate::connect_with(config)
         .await
         .expect("explicit connection bypasses source discovery")
+}
+
+// Dagger's Go SDK classifies the same table in TestGraphQLErrorsPreserveMessagesAndStatus.
+#[tokio::test]
+async fn graphql_errors_are_classified_alike_whatever_their_http_status() {
+    const MESSAGE: &str = "loading workspace: module \"legacy\" needs migration";
+    for status in [None, Some(422), Some(500), Some(503)] {
+        for exec in [false, true] {
+            let name = format!("status={status:?} exec={exec}");
+            let extensions = if exec {
+                serde_json::json!({
+                    "_type": "EXEC_ERROR", "exitCode": 17, "cmd": ["false"],
+                    "stdout": "out\n", "stderr": "err\n",
+                })
+            } else {
+                serde_json::json!({ "code": "WORKSPACE_ERROR" })
+            };
+            let sent = RawResponse::new(ResponseData::Null).with_errors(vec![
+                GraphQlError::new(MESSAGE)
+                    .with_extensions(extensions.as_object().expect("an object").clone()),
+            ]);
+            let client = client_with(StaticReply(match status {
+                None => Ok(sent.clone()),
+                Some(status) => Err(EngineConnectionError::with_http_response(
+                    status,
+                    Some(sent.clone()),
+                )),
+            }))
+            .await;
+
+            let error = client.query().version().await.expect_err(&name);
+            match &error {
+                QueryError::GraphQl { response } if !exec => assert_eq!(response, &sent, "{name}"),
+                QueryError::Exec { error, response } if exec => {
+                    assert_eq!(response, &sent, "{name}");
+                    assert_eq!(error.exit_code(), Some(17), "{name}");
+                    assert_eq!(error.stderr(), Some("err\n"), "{name}");
+                }
+                other => panic!("{name}: unexpected error {other:?}"),
+            }
+            assert_eq!(crate::ModuleError::from(error).message(), MESSAGE, "{name}");
+
+            // A raw request reports what the connection did, the HTTP status included.
+            let raw = client.execute(RawRequest::new("{version}")).await;
+            match (raw, status) {
+                (Ok(response), None) => assert_eq!(response, sent, "{name}"),
+                (Err(RequestError::Connection(failure)), Some(status)) => {
+                    assert_eq!(failure.http_status(), Some(status), "{name}");
+                    assert_eq!(failure.raw_response(), Some(&sent), "{name}");
+                }
+                (other, _) => panic!("{name}: unexpected raw outcome {other:?}"),
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_http_failure_without_graphql_errors_stays_a_connection_failure() {
+    for response in [None, Some(RawResponse::new(ResponseData::Null))] {
+        let client = client_with(StaticReply(Err(EngineConnectionError::with_http_response(
+            503,
+            response.clone(),
+        ))))
+        .await;
+
+        let error = client.query().version().await.expect_err("HTTP failure");
+
+        let QueryError::Request(RequestError::Connection(failure)) = error else {
+            panic!("unexpected error {error:?}");
+        };
+        assert_eq!(failure.kind(), EngineConnectionErrorKind::HttpStatus);
+        assert_eq!(failure.http_status(), Some(503));
+        assert_eq!(failure.raw_response(), response.as_ref());
+    }
 }
 
 proptest! {

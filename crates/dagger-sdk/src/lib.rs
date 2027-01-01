@@ -210,8 +210,8 @@ pub use module::{
 };
 pub use runtime_errors::{
     CompatibilityError, CompatibilityErrorKind, CompatibilityEvidenceGap, ExecError,
-    ProvisioningError, ProvisioningErrorKind, SessionStartupError, SessionStartupErrorKind,
-    ShutdownError, ShutdownFailureKind,
+    ProvisioningError, ProvisioningErrorKind, SessionRefusedError, SessionStartupError,
+    SessionStartupErrorKind, ShutdownError, ShutdownFailureKind,
 };
 pub use scalar::{Id, Json, Platform};
 

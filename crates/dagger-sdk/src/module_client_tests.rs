@@ -458,9 +458,12 @@ async fn only_a_missing_field_validation_error_means_out_of_date() {
         // The request's own error is kept whole, wrapped or not.
         match (original, &reply) {
             (QueryError::GraphQl { response }, Ok(sent)) => assert_eq!(response, sent, "{name}"),
+            (QueryError::GraphQl { response }, Err(sent)) => {
+                assert_eq!(Some(response), sent.raw_response(), "{name}");
+            }
             (QueryError::Request(RequestError::Connection(connection)), Err(sent)) => {
-                assert_eq!(connection.http_status(), sent.http_status(), "{name}");
-                assert_eq!(connection.raw_response(), sent.raw_response(), "{name}");
+                assert_eq!(connection.kind(), sent.kind(), "{name}");
+                assert!(sent.raw_response().is_none(), "{name}");
             }
             (other, _) => panic!("{name}: unexpected error {other:?}"),
         }
@@ -525,8 +528,8 @@ async fn a_load_failure_names_the_module_or_the_missing_engine_support() {
             .expect("the load's query error is the source");
         match (cause, &reply) {
             (QueryError::GraphQl { response }, Ok(sent)) => assert_eq!(response, sent, "{name}"),
-            (QueryError::Request(RequestError::Connection(connection)), Err(sent)) => {
-                assert_eq!(connection.raw_response(), sent.raw_response(), "{name}");
+            (QueryError::GraphQl { response }, Err(sent)) => {
+                assert_eq!(Some(response), sent.raw_response(), "{name}");
             }
             (other, _) => panic!("{name}: unexpected cause {other:?}"),
         }

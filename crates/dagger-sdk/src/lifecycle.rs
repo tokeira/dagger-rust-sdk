@@ -247,11 +247,22 @@ impl SharedSession {
             .arg("address", requirement.address())
             .arg("refPin", requirement.pin());
         let document = selection.build().await.map_err(QueryError::Build)?;
-        let response = self
-            .execute(RawRequest::new(document))
-            .await
-            .map_err(QueryError::Request)?;
+        let response = self.query(RawRequest::new(document)).await?;
         selection.decode::<serde_json::Value>(response).map(drop)
+    }
+
+    /// Executes a generated or compositional request up to its GraphQL response.
+    ///
+    /// GraphQL errors are a response whatever the HTTP status they came with, so the
+    /// caller's decoder classifies both alike. Raw requests keep the connection's own
+    /// failure, status included.
+    async fn query(&self, request: RawRequest) -> Result<RawResponse, QueryError> {
+        match self.execute(request).await {
+            Err(RequestError::Connection(error)) => error
+                .into_graphql_errors()
+                .map_err(|error| QueryError::Request(RequestError::Connection(error))),
+            outcome => outcome.map_err(QueryError::Request),
+        }
     }
 
     fn final_lease_dropped(self: &Arc<Self>) {
@@ -326,18 +337,12 @@ impl SessionHandle {
         decode: impl FnOnce(RawResponse) -> Result<D, QueryError>,
     ) -> Result<D, QueryError> {
         let Some(module) = self.module.as_deref() else {
-            let response = self
-                .shared
-                .execute(request)
-                .await
-                .map_err(QueryError::Request)?;
-            return decode(response);
+            return self.shared.query(request).await.and_then(decode);
         };
         self.shared.ensure_module(module).await?;
         self.shared
-            .execute(request)
+            .query(request)
             .await
-            .map_err(QueryError::Request)
             .and_then(decode)
             .map_err(|error| module.request_error(error))
     }
