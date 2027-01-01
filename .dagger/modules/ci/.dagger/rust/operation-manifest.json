@@ -56,9 +56,9 @@
     "engine_source_digest": "sha256:b18385058db7535240e4076b5c675cc127694bd356e0d3a8ac418878a3acbd7b",
     "version": "0.10.0"
   },
-  "input_digest": "sha256:8ed9c9536894cc551f5cefc6346c0e2a344ef6253af4562d457e71c99bb2dd3a",
+  "input_digest": "sha256:df8046ffa29225a76a595759113897b8d405be83e5f4081b06eac512945e90aa",
   "mode": "checked-generated",
-  "module_source_digest": "sha256:6554681f6bdafa72ba0b8b6120d12a1b665a19b896ea691fba4ca44bb29f405c",
+  "module_source_digest": "sha256:d4e0a89bc733612e02558603e55f726acfdbb9a3af4c05800d0e37809e5ea236",
   "operation": "generate-module",
   "output_root": "workspace/.dagger/modules/ci",
   "post_work": [
