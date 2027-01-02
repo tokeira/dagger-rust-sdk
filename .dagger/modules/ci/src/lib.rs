@@ -381,8 +381,8 @@ async fn cargo_gates(dag: &Query, source: &Directory) -> Result<Container, Modul
             "--strip-components=1",
             binary.as_str(),
         ])
-        .with_mounted_cache(registry, "/usr/local/cargo/registry")
-        .with_mounted_cache(target, "/cargo-target")
+        .with_mounted_cache("/usr/local/cargo/registry", registry)
+        .with_mounted_cache("/cargo-target", target)
         .with_env_variable("CARGO_TARGET_DIR", "/cargo-target")
         .with_mounted_directory("/src", source.clone())
         .with_workdir("/src")
@@ -454,8 +454,8 @@ async fn cargo_gates(dag: &Query, source: &Directory) -> Result<Container, Modul
 fn go_gates(dag: &Query, source: &Directory) -> Container {
     dag.container()
         .from(GO_IMAGE)
-        .with_mounted_cache(dag.cache_volume("ci-go-modules"), "/go/pkg/mod")
-        .with_mounted_cache(dag.cache_volume("ci-go-build"), "/root/.cache/go-build")
+        .with_mounted_cache("/go/pkg/mod", dag.cache_volume("ci-go-modules"))
+        .with_mounted_cache("/root/.cache/go-build", dag.cache_volume("ci-go-build"))
         .with_mounted_directory("/src", source.clone())
         .with_workdir("/src/runtime")
         .with_exec(vec!["go", "vet", "./..."])
@@ -539,11 +539,11 @@ async fn module_flows(
             "/ws/.dagger/modules/gate/src/lib.rs",
             fixtures.file("gate.rs"),
         )
-        .with_new_file("rust module gate\n", "/ws/gate-input/note.txt")
+        .with_new_file("/ws/gate-input/note.txt", "rust module gate\n")
         // The greeter's default directory leaves Markdown files out.
         .with_new_file(
-            "left out of the greeter's default directory\n",
             "/ws/notes.md",
+            "left out of the greeter's default directory\n",
         );
     let workspace = with_caller(&workspace, fixtures, "/ws", "gate");
     // The authored source is newer than the generated files until the client is added,
@@ -957,7 +957,7 @@ async fn query(container: &Container, document: &str) -> Result<Value, ModuleErr
 async fn query_via(via: Via, container: &Container, document: &str) -> Result<Value, ModuleError> {
     let output = dagger_via(
         via,
-        &container.with_new_file(document, "/query.graphql"),
+        &container.with_new_file("/query.graphql", document),
         &["api", "query", "--doc", "/query.graphql"],
     )
     .stdout()
@@ -1018,26 +1018,26 @@ async fn package_clients(
     let greeter = format!("{REPOSITORY}/.dagger/modules/ci/acceptance/greeter@{commit}");
     let cli = cli
         .with_mounted_cache(
-            dag.cache_volume("cargo-registry"),
             "/usr/local/cargo/registry",
+            dag.cache_volume("cargo-registry"),
         )
         // The package depends on the SDK at the commit, which Cargo fetches from the
         // repository.
-        .with_mounted_cache(dag.cache_volume("cargo-git"), "/usr/local/cargo/git")
+        .with_mounted_cache("/usr/local/cargo/git", dag.cache_volume("cargo-git"))
         // Outside the workspace, which holds only what the author commits.
         .with_env_variable("CARGO_TARGET_DIR", "/app-target");
     let package = commit_all(
         &installed(&cli, root, runtime)
             .with_new_file(
-                dang_manifest("naming-app"),
                 "/clients/.dagger/modules/naming-app/dagger-module.toml",
+                dang_manifest("naming-app"),
             )
             .with_file(
                 "/clients/.dagger/modules/naming-app/main.dang",
                 tree.file(NAMING_APP_SOURCE),
             )
-            .with_new_file(APP_MANIFEST, "/clients/app/Cargo.toml")
-            .with_new_file("fn main() {}\n", "/clients/app/src/main.rs"),
+            .with_new_file("/clients/app/Cargo.toml", APP_MANIFEST)
+            .with_new_file("/clients/app/src/main.rs", "fn main() {}\n"),
         "application and a module beside it",
     )
     .with_workdir(app);
@@ -1187,7 +1187,7 @@ async fn package_clients(
     let generated = file_contents(&removed, style.as_str()).await?;
     let edited = commit_all(
         &removed
-            .with_new_file(format!("{generated}// Edited by hand.\n"), style.as_str())
+            .with_new_file(style.as_str(), format!("{generated}// Edited by hand.\n"))
             .with_workdir(root),
         "client without naming-app, and an edited generated file",
     );
@@ -1314,8 +1314,8 @@ fn client_project(
             "iptables",
         ])
         .with_mounted_cache(
-            dag.cache_volume("cargo-registry"),
             "/usr/local/cargo/registry",
+            dag.cache_volume("cargo-registry"),
         )
         .with_directory("/sdk", tree.clone())
         .with_directory("/client", fixtures.directory("client"));
@@ -1370,8 +1370,8 @@ async fn adoption(
         let existing = commit_all(
             &installed(cli, "/adopt", runtime)
                 .with_new_file(
-                    EXISTING_MANIFEST,
                     "/adopt/.dagger/modules/existing/Cargo.toml",
+                    EXISTING_MANIFEST,
                 )
                 .with_file("/adopt/.dagger/modules/existing/src/lib.rs", source.clone()),
             "existing crate",
@@ -1409,12 +1409,12 @@ async fn adoption(
         let rootless = commit_all(
             &installed(cli, "/rootless", runtime)
                 .with_new_file(
-                    crate_manifest("rootless"),
                     "/rootless/.dagger/modules/rootless/Cargo.toml",
+                    crate_manifest("rootless"),
                 )
                 .with_new_file(
-                    "pub fn caller_owned() {}\n",
                     "/rootless/.dagger/modules/rootless/src/lib.rs",
+                    "pub fn caller_owned() {}\n",
                 ),
             "crate without a root object",
         );
@@ -1446,16 +1446,16 @@ async fn crate_dependencies(
     let cargo = file_contents(&module, format!("{root}/Cargo.toml")).await?;
     let configuration = file_contents(&module, format!("{root}/dagger-module.toml")).await?;
     let module = module
-        .with_new_file(crate_manifest("shared"), "/crates/libs/shared/Cargo.toml")
-        .with_new_file(shared_crate("shared"), "/crates/libs/shared/src/lib.rs")
+        .with_new_file("/crates/libs/shared/Cargo.toml", crate_manifest("shared"))
+        .with_new_file("/crates/libs/shared/src/lib.rs", shared_crate("shared"))
         .with_file(format!("{root}/src/lib.rs"), fixtures.file("crates.rs"))
         .with_new_file(
+            format!("{root}/Cargo.toml"),
             cargo.replacen(
                 "[dependencies]\n",
                 "[dependencies]\nhex = \"0.4\"\nshared = { path = \"../../../libs/shared\" }\n",
                 1,
             ),
-            format!("{root}/Cargo.toml"),
         );
     refused(
         &module,
@@ -1467,8 +1467,8 @@ async fn crate_dependencies(
     // A key before the file's first table.
     let module = dagger(
         &module.with_new_file(
-            format!("include = [\"../../../libs/shared\"]\n{configuration}"),
             format!("{root}/dagger-module.toml"),
+            format!("include = [\"../../../libs/shared\"]\n{configuration}"),
         ),
         &["generate", "-y"],
     );
@@ -1493,7 +1493,7 @@ async fn crate_dependencies(
     .await?;
 
     // The builds share a target directory, which spares the next one the other crate.
-    let edited = module.with_new_file(shared_crate("edited"), "/crates/libs/shared/src/lib.rs");
+    let edited = module.with_new_file("/crates/libs/shared/src/lib.rs", shared_crate("edited"));
     let args = ["generate", "-y", "--progress=plain", "-vvvv"];
     let edited = dagger(&edited, &args);
     let progress = edited.combined_output().await.map_err(step_failure)?;
@@ -1547,8 +1547,8 @@ async fn load_refusals(
             .await
             .map_err(step_failure)?;
         let module = module.with_new_file(
-            manifest.replacen("[dependencies]\n", "[dependencies]\nanyhow = \"1\"\n", 1),
             "/stale/.dagger/modules/stale/Cargo.toml",
+            manifest.replacen("[dependencies]\n", "[dependencies]\nanyhow = \"1\"\n", 1),
         );
         refused(&module, &["functions", "stale"], "GENERATED_STALE").await
     };
@@ -1556,8 +1556,8 @@ async fn load_refusals(
     let toolchain = async {
         let module = dagger(
             &initialized(cli, "toolchain", runtime).with_new_file(
-                OLD_TOOLCHAIN,
                 "/toolchain/.dagger/modules/toolchain/rust-toolchain.toml",
+                OLD_TOOLCHAIN,
             ),
             &["generate", "-y"],
         );
@@ -1612,12 +1612,12 @@ async fn load_refusals(
         let manifest =
             declares_target(&module, path, "dagger module init rust --name earlier").await?;
         let module = module.with_new_file(
+            path,
             manifest.replacen(
                 &target_declaration(),
                 "engineVersion = \"v1.0.0-beta.21\"\n",
                 1,
             ),
-            path,
         );
         refused(
             &module,
@@ -1718,16 +1718,16 @@ async fn init_refusals(
         let occupied = commit_all(
             &installed(cli, "/collision", runtime)
                 .with_new_file(
-                    crate_manifest("collision"),
                     "/collision/.dagger/modules/collision/Cargo.toml",
+                    crate_manifest("collision"),
                 )
                 .with_file(
                     "/collision/.dagger/modules/collision/src/lib.rs",
                     fixtures.file("collision.rs"),
                 )
                 .with_new_file(
-                    "fn caller_owned() {}\n",
                     "/collision/.dagger/modules/collision/src/bin/dagger-module.rs",
+                    "fn caller_owned() {}\n",
                 ),
             "crate with its own src/bin/dagger-module.rs",
         );
@@ -1750,12 +1750,12 @@ async fn init_refusals(
         let fixture = commit_all(
             &installed(cli, "/credential", runtime)
                 .with_new_file(
-                    manifest,
                     "/credential/.dagger/modules/credential/Cargo.toml",
+                    manifest,
                 )
                 .with_new_file(
-                    "pub fn caller_owned() {}\n",
                     "/credential/.dagger/modules/credential/src/lib.rs",
+                    "pub fn caller_owned() {}\n",
                 ),
             "crate whose dependency URL carries a credential",
         );
@@ -1823,7 +1823,7 @@ async fn legacy_module(
                 "/legacy/modules/legacy/src/lib.rs",
                 fixtures.file("legacy.rs"),
             )
-            .with_new_file(config.to_string(), "/legacy/modules/legacy/dagger.json"),
+            .with_new_file("/legacy/modules/legacy/dagger.json", config.to_string()),
         "legacy module",
     );
     let called = prints(
@@ -1860,7 +1860,7 @@ async fn readme_module(
         &dagger(&service, &["-y", "module", "init", "rust", "--name", "ci"]),
         "initialize ci module",
     )
-    .with_new_file(module, "/api/.dagger/modules/ci/src/lib.rs");
+    .with_new_file("/api/.dagger/modules/ci/src/lib.rs", module);
     let service = commit_all(
         &dagger(&service, &["generate", "-y"]),
         "ci module functions",
@@ -2017,8 +2017,8 @@ fn later_engine_service(dag: &Query) -> Service {
         .from(ENGINE_IMAGE)
         .with_env_variable("_EXPERIMENTAL_DAGGER_VERSION", LATER_ENGINE_VERSION)
         .with_mounted_cache_opts(
-            dag.cache_volume("ci-later-engine-state"),
             "/var/lib/dagger",
+            dag.cache_volume("ci-later-engine-state"),
             &ContainerWithMountedCacheOpts::default().with_sharing(CacheSharingMode::Locked),
         )
         .with_exposed_port(1234)
@@ -2073,7 +2073,7 @@ async fn later_module(
                 "/gate/.dagger/modules/gate/src/lib.rs",
                 fixtures.file("gate.rs"),
             )
-            .with_new_file("rust module gate\n", "/gate/gate-input/note.txt");
+            .with_new_file("/gate/gate-input/note.txt", "rust module gate\n");
         // The gate module's source calls the greeter, so it gets the greeter as its client
         // here too.
         let workspace = with_greeter(via, &workspace, fixtures, "/gate", "gate").await?;
@@ -2117,12 +2117,12 @@ async fn later_module(
         )
         .await?;
         let module = module.with_new_file(
+            path,
             manifest.replacen(
                 &target_declaration(),
                 &format!("engineVersion = \"v{LATER_VERSION}\"\n"),
                 1,
             ),
-            path,
         );
         refused_via(
             via,
@@ -2157,8 +2157,8 @@ async fn later_client(client: &Container) -> Result<(), ModuleError> {
 /// The pinned toolchain with Cargo's download cache.
 fn rust(dag: &Query) -> Container {
     dag.container().from(RUST_IMAGE).with_mounted_cache(
-        dag.cache_volume("cargo-registry"),
         "/usr/local/cargo/registry",
+        dag.cache_volume("cargo-registry"),
     )
 }
 
@@ -2318,7 +2318,7 @@ async fn archives(
             .map_err(step_failure)?;
         let archive = format!("target/package/{name}-{version}.crate");
         release = release
-            .with_new_file(files, format!("/release/{name}-{version}.files"))
+            .with_new_file(format!("/release/{name}-{version}.files"), files)
             .with_exec(vec!["cp", archive.as_str(), "/release/"]);
     }
     let release = release.with_workdir("/release").with_exec(vec![
@@ -2370,12 +2370,12 @@ async fn consumer(
     let mut app = dagger_cli(dag)
         .await?
         .with_mounted_cache(
-            dag.cache_volume("cargo-registry"),
             "/usr/local/cargo/registry",
+            dag.cache_volume("cargo-registry"),
         )
         .with_new_file(
-            consumer_manifest(version, archives.is_some()),
             "/consumer/Cargo.toml",
+            consumer_manifest(version, archives.is_some()),
         )
         .with_file(
             "/consumer/src/main.rs",
@@ -2674,11 +2674,11 @@ fn with_caller(workspace: &Container, fixtures: &Directory, root: &str, name: &s
     let caller = format!("{root}/.dagger/modules/caller");
     workspace
         .with_new_file(
+            format!("{caller}/dagger-module.toml"),
             format!(
                 "{}\n[[dependencies]]\nname = \"{name}\"\nsource = \"../{name}\"\n",
                 dang_manifest("caller")
             ),
-            format!("{caller}/dagger-module.toml"),
         )
         .with_file(format!("{caller}/main.dang"), fixtures.file("caller.dang"))
 }
@@ -2785,7 +2785,7 @@ async fn prints_via(
 async fn described(container: &Container, path: &str, expected: &str) -> Result<(), ModuleError> {
     let query = format!("{{ moduleSource(refString: {path:?}) {{ asModule {{ description }} }} }}");
     let output = dagger(
-        &container.with_new_file(query, "/description.graphql"),
+        &container.with_new_file("/description.graphql", query),
         &["api", "query", "--doc", "/description.graphql"],
     )
     .stdout()

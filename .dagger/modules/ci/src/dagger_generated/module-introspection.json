@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "sha256:ef1b939b1b666ec908afc036d86987c5b43fc85b51691e32c39d0449d9444761",
+  "descriptor_digest": "sha256:5ba70d3bfb6b902f67a246c0daa4fd07f35157e2ae5d867378dadd83dbad655d",
   "documentation": "Continuous integration for the Rust SDK for Dagger, built with the SDK itself.\n\nEvery function runs inside the Dagger engine, so the same calls work from a laptop, a CI\nrunner, or a managed engine. Orchestration, secrets, and engine provisioning stay outside\nthe module, in `.dagger/engine.sh` and the pipelines that call it. The one engine the\nmodule starts itself is the later-engine step's, a service of the engine that runs it.\nPublishing stays outside too: `package` prepares a release's archives, and `published`\nproves the release afterwards.",
   "format_version": 1,
   "types": {
